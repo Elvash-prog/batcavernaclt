@@ -27,7 +27,7 @@ final class Retrospective {
  static final class Summary {int year,finished,platinum,started,abandoned,media;double hours;final List<JSONObject> mostPlayed=new ArrayList<>(),completed=new ArrayList<>(),bestRated=new ArrayList<>();JSONObject longest;String genre="",platform="",busiestMonth="";int busiestCount;}
 
  static Summary compute(JSONArray rows,int year){
-  Summary s=new Summary();s.year=year;List<JSONObject> active=new ArrayList<>();Map<String,Double> genres=new HashMap<>();Map<String,Integer> platforms=new HashMap<>();int[] months=new int[12];
+  Summary s=new Summary();s.year=year;List<JSONObject> active=new ArrayList<>();Map<String,Double> genres=new LinkedHashMap<>();Map<String,Integer> platforms=new LinkedHashMap<>();int[] months=new int[12];
   for(int i=0;rows!=null&&i<rows.length();i++){JSONObject item=rows.optJSONObject(i);if(item==null)continue;boolean game="jogos".equals(item.optString("categoria"));
    if(!game){if(done(item,true)&&yearOf(date(item))==year)s.media++;continue;}
    boolean touched=false;for(String f:new String[]{"data","inicio","updated_at","created_at"})if(yearOf(item.optString(f,""))==year)touched=true;
