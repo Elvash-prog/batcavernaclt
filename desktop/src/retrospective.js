@@ -119,6 +119,7 @@
   if(view==='retrospective'){state.current=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.body.dataset.screen=view;try{await render()}catch(e){if(typeof errorCard==='function')errorCard(e)}return}
   const result=await base.call(this,view,...args);invite();return result;
  };
+ window.BatRetrospective.card=card;
  installEntry();new MutationObserver(installEntry).observe(document.querySelector('#mainNav')||document.body,{childList:true,subtree:true});
  new MutationObserver(()=>invite()).observe(document.querySelector('#content')||document.body,{childList:true});
 })();

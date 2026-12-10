@@ -1,0 +1,26 @@
+package dev.gamersclt.batcaverna.nativeapp;
+import android.app.Activity;
+import android.graphics.Bitmap;
+import org.json.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.Config;
+import java.util.*;
+import static org.junit.Assert.*;
+@RunWith(RobolectricTestRunner.class) @Config(sdk={23,35},manifest=Config.NONE)
+public class RetrospectiveTest {
+ private static JSONObject game(String nome,String status,String data,Object horas,String nota)throws JSONException{return new JSONObject().put("nome",nome).put("categoria","jogos").put("status",status).put("data",data).put("horas",horas).put("nota",nota).put("generos","RPG • Ação").put("plataforma","💻 PC");}
+ @Test public void onlyDecemberShowsTheRetrospective(){Calendar c=Calendar.getInstance();c.set(2026,Calendar.DECEMBER,1);assertTrue(Retrospective.available(c.getTimeInMillis()));c.set(2026,Calendar.NOVEMBER,30);assertFalse(Retrospective.available(c.getTimeInMillis()));}
+ @Test public void ratingsBecomeComparableScores(){assertEquals(6,Retrospective.score("💎 Lenda (GOTY)"),0);assertEquals(4.5,Retrospective.score("⭐⭐⭐⭐½ Excelente"),0);assertEquals(4.5,Retrospective.score("❤️ Excelente"),0);assertEquals(0,Retrospective.score("Sem avaliação"),0);}
+ @Test public void yearSummaryUsesStatusDatesHoursAndRatings()throws JSONException{
+  JSONArray rows=new JSONArray().put(game("A","✅ Zerado","2026-03-10",40,"⭐⭐⭐⭐ Muito bom")).put(game("B","🏆 100% (Platina)","2026-03-22","80,5","💎 Lenda (GOTY)")).put(game("D","✅ Zerado","2025-12-30",99,""))
+   .put(new JSONObject().put("nome","C").put("categoria","jogos").put("status","🎮 Em Progresso").put("inicio","2026-07-01").put("horas",12))
+   .put(new JSONObject().put("nome","F").put("categoria","filmes").put("status","✅ Assistido").put("data","2026-02-01"));
+  Retrospective.Summary s=Retrospective.compute(rows,2026);
+  assertEquals(1,s.finished);assertEquals(1,s.platinum);assertEquals(1,s.started);assertEquals(133,Math.round(s.hours));assertEquals(1,s.media);
+  assertEquals("B",s.mostPlayed.get(0).optString("nome"));assertEquals("A",s.completed.get(0).optString("nome"));assertEquals("B",s.bestRated.get(0).optString("nome"));
+  assertEquals("B",s.longest.optString("nome"));assertEquals("RPG",s.genre);assertEquals("PC",s.platform);assertEquals("março",s.busiestMonth);
+ }
+ @Test public void shareCardIsPortraitAndDrawsWithoutCovers()throws JSONException{Activity a=Robolectric.buildActivity(Activity.class).setup().get();Retrospective.Summary s=Retrospective.compute(new JSONArray().put(game("A","✅ Zerado","2026-03-10",40,"")),2026);Bitmap b=Retrospective.card(a,s,new HashMap<>());assertEquals(1080,b.getWidth());assertEquals(1350,b.getHeight());a.finish();}
+}

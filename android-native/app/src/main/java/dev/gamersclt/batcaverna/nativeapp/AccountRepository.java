@@ -182,6 +182,10 @@ public final class AccountRepository {
         execute((user,token,config)->get(profile?"/rest/v1/perfis?select=id,nome,slug,bio,status_personalizado,avatar_url,banner_url,codigo_convite,steam_id,titulo_destaque_nivel,jogos_destaque,conquistas_destaque&id=eq."+encode(user)+"&limit=1"
             :"/rest/v1/itens?select=id,nome,status,plataforma,horas,nota,capa_adulta,capa,steam_appid,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=created_at.desc,id.desc&limit=50&offset="+offset,token,config),callback);
     }
+    /** Coleção completa (até 20 mil itens) com os campos que a Retrospectiva usa. */
+    public void retrospectiveItems(Callback callback){
+        execute((user,token,config)->{JSONArray all=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,tipo,status,nota,horas,data,inicio,generos,plataforma,capa,capa_adulta,steam_appid,created_at,updated_at&user_id=eq."+encode(user)+"&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)all.put(page.optJSONObject(i));if(page.length()<250)break;}return all;},callback);
+    }
     public void library(int category,int offset,Callback callback){
         if(category<0||category>3){callback.done(null,"Categoria inválida.");return;}
         execute((user,token,config)->{
