@@ -23,4 +23,8 @@ public class RetrospectiveTest {
   assertEquals("B",s.longest.optString("nome"));assertEquals("RPG",s.genre);assertEquals("PC",s.platform);assertEquals("março",s.busiestMonth);
  }
  @Test public void shareCardIsPortraitAndDrawsWithoutCovers()throws JSONException{Activity a=Robolectric.buildActivity(Activity.class).setup().get();Retrospective.Summary s=Retrospective.compute(new JSONArray().put(game("A","✅ Zerado","2026-03-10",40,"")),2026);Bitmap b=Retrospective.card(a,s,new HashMap<>());assertEquals(1080,b.getWidth());assertEquals(1350,b.getHeight());a.finish();}
+ @Test public void onlineGamesStayOutOfHoursAndMostPlayed()throws JSONException{
+  JSONArray rows=new JSONArray().put(game("Warspear Online","✅ Zerado","2026-05-01",1197,"").put("generos","RPG • Massively Multiplayer")).put(game("Guild Wars 2","✅ Zerado","2026-06-01",432,"").put("generos","MMORPG")).put(game("Elden Ring","✅ Zerado","2026-04-01",200,"").put("generos","RPG"));
+  Retrospective.Summary s=Retrospective.compute(rows,2026);assertEquals(200,Math.round(s.hours));assertEquals(1,s.mostPlayed.size());assertEquals("Elden Ring",s.mostPlayed.get(0).optString("nome"));assertEquals("Elden Ring",s.longest.optString("nome"));assertEquals(3,s.finished);
+ }
 }

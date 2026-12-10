@@ -21,6 +21,9 @@ final class Retrospective {
  /** Nota em escala 0–6: Lenda vale 6; estrelas contam 1 cada e ½ vale meia. */
  static double score(String nota){String t=nota==null?"":nota;if(t.matches("(?is).*(lenda|goty).*"))return 6;int stars=0;for(int i=t.indexOf("⭐");i>=0;i=t.indexOf("⭐",i+1))stars++;double s=stars+(t.contains("½")?.5:0);if(s>0)return s;String l=t.toLowerCase(Locale.ROOT);
   if(l.contains("obra-prima"))return 5;if(l.contains("excelente"))return 4.5;if(l.contains("muito bom"))return 4;if(l.matches(".*\\bbom\\b.*"))return 3.5;if(l.matches(".*\\bok\\b.*"))return 3;if(l.contains("fraco"))return 2;if(l.contains("ruim"))return 1;return 0;}
+ /** Jogos online (MMO, MOBA, battle royale…) ficam fora das horas e dos mais jogados. */
+ private static final java.util.regex.Pattern ONLINE=java.util.regex.Pattern.compile("\\b(mmo|mmorpg|massively|multijogador massivo|moba|battle royale|online)\\b",java.util.regex.Pattern.CASE_INSENSITIVE|java.util.regex.Pattern.UNICODE_CASE);
+ static boolean online(JSONObject item){return ONLINE.matcher(item.optString("generos","")).find()||ONLINE.matcher(item.optString("nome","")).find();}
  private static String group(JSONObject item){return LibraryStatus.group(item.optString("status"),false);}
  private static boolean done(JSONObject item,boolean media){return LibraryStatus.finished(item.optString("status"),media);}
 
@@ -32,14 +35,14 @@ final class Retrospective {
    if(!game){if(done(item,true)&&yearOf(date(item))==year)s.media++;continue;}
    boolean touched=false;for(String f:new String[]{"data","inicio","updated_at","created_at"})if(yearOf(item.optString(f,""))==year)touched=true;
    if(yearOf(item.optString("inicio","").isEmpty()?item.optString("created_at",""):item.optString("inicio",""))==year)s.started++;
-   if(!touched)continue;active.add(item);s.hours+=hours(item);String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
+   if(!touched)continue;active.add(item);if(!online(item))s.hours+=hours(item);String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
    if(done(item,false)&&yearOf(date(item))==year){s.completed.add(item);if(g.equals("Platinados"))s.platinum++;else s.finished++;int m=monthOf(date(item));if(m>=0)months[m]++;}
    for(String name:item.optString("generos","").replaceAll("[\\[\\]\"]","").split("\\s*[•,|]\\s*")){String n=name.trim();if(!n.isEmpty()){Double old=genres.get(n);genres.put(n,(old==null?0:old)+Math.max(1,hours(item)));}}
    String p=item.optString("plataforma","").replaceAll("^[^\\p{L}\\p{N}]+","").trim();if(!p.isEmpty()){Integer old=platforms.get(p);platforms.put(p,(old==null?0:old)+1);}
   }
-  for(JSONObject g:active)if(hours(g)>0)s.mostPlayed.add(g);Collections.sort(s.mostPlayed,(a,b)->Double.compare(hours(b),hours(a)));while(s.mostPlayed.size()>5)s.mostPlayed.remove(5);
+  for(JSONObject g:active)if(hours(g)>0&&!online(g))s.mostPlayed.add(g);Collections.sort(s.mostPlayed,(a,b)->Double.compare(hours(b),hours(a)));while(s.mostPlayed.size()>5)s.mostPlayed.remove(5);
   for(JSONObject g:active)if(score(g.optString("nota"))>0)s.bestRated.add(g);Collections.sort(s.bestRated,(a,b)->{int c=Double.compare(score(b.optString("nota")),score(a.optString("nota")));return c!=0?c:Double.compare(hours(b),hours(a));});while(s.bestRated.size()>5)s.bestRated.remove(5);
-  Collections.sort(s.completed,(a,b)->date(a).compareTo(date(b)));for(JSONObject g:s.completed)if(s.longest==null||hours(g)>hours(s.longest))s.longest=g;
+  Collections.sort(s.completed,(a,b)->date(a).compareTo(date(b)));for(JSONObject g:s.completed)if(!online(g)&&(s.longest==null||hours(g)>hours(s.longest)))s.longest=g;
   double best=0;for(Map.Entry<String,Double> e:genres.entrySet())if(e.getValue()>best){best=e.getValue();s.genre=e.getKey();}
   int most=0;for(Map.Entry<String,Integer> e:platforms.entrySet())if(e.getValue()>most){most=e.getValue();s.platform=e.getKey();}
   for(int m=0;m<12;m++)if(months[m]>s.busiestCount){s.busiestCount=months[m];s.busiestMonth=MONTHS[m];}
@@ -70,7 +73,7 @@ final class Retrospective {
   TextView big=NativeSheet.text(c,String.valueOf(s.year),64,0xfff3effa);big.setTypeface(null,Typeface.BOLD);hero.addView(big);
   hero.addView(NativeSheet.text(c,"Seu ano em jogos, histórias e conquistas.",14,0xffb2a9c1));
   GridLayout stats=new GridLayout(c);stats.setColumnCount(2);stats.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,6));
-  String[][] values={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"jogadas"},{String.valueOf(s.started),"começados"}};
+  String[][] values={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"em jogos de história"},{String.valueOf(s.started),"começados"}};
   for(String[] v:values){LinearLayout cell=new LinearLayout(c);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(0,NativeSheet.dp(c,6),NativeSheet.dp(c,24),NativeSheet.dp(c,6));TextView n=NativeSheet.text(c,v[0],30,0xfff3effa);n.setTypeface(null,Typeface.BOLD);cell.addView(n);cell.addView(NativeSheet.text(c,v[1],13,0xffb2a9c1));GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));lp.width=0;stats.addView(cell,lp);}
   hero.addView(stats);
   Button save=new Button(c);save.setText("Salvar como imagem");save.setTag("retrospective-save");AppStyle.button(save,true);hero.addView(save);TextView status=NativeSheet.text(c,"",12,0xffb2a9c1);hero.addView(status);
@@ -107,7 +110,7 @@ final class Retrospective {
   p.setShader(new RadialGradient(W*.85f,120,620,(accent&0xffffff)|0x66000000,accent&0xffffff,Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);p.setShader(null);
   Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);t.setColor(accent);t.setTextSize(26);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText("RETROSPECTIVA BATCAVERNA",80,120,t);
   t.setColor(text);t.setTextSize(220);x.drawText(String.valueOf(s.year),70,330,t);
-  String[][] stats={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"jogadas"},{String.valueOf(s.started),"começados"}};
+  String[][] stats={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"em jogos de história"},{String.valueOf(s.started),"começados"}};
   for(int i=0;i<4;i++){float cx=80+(i%2)*470,cy=450+(i/2)*150;t.setColor(text);t.setTextSize(72);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(stats[i][0],cx,cy,t);t.setColor(muted);t.setTextSize(30);t.setTypeface(Typeface.DEFAULT);x.drawText(stats[i][1],cx,cy+44,t);}
   List<JSONObject> list=s.mostPlayed.isEmpty()?s.completed:s.mostPlayed;t.setColor(text);t.setTextSize(34);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(s.mostPlayed.isEmpty()?"Zerados no ano":"Mais jogados",80,820,t);
   int cw=172,ch=258,gap=20;for(int i=0;i<Math.min(5,list.size());i++){float px=80+i*(cw+gap),py=860;RectF r=new RectF(px,py,px+cw,py+ch);Path clip=new Path();clip.addRoundRect(r,16,16,Path.Direction.CW);x.save();x.clipPath(clip);Paint ph=new Paint();ph.setColor((accent&0xffffff)|0x33000000);x.drawRect(r,ph);

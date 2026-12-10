@@ -9,6 +9,10 @@
  // Nota em escala 0–6: Lenda vale 6; estrelas contam 1 cada e ½ vale meia.
  function score(nota){const t=String(nota||'');if(/lenda|goty/i.test(t))return 6;const stars=(t.match(/⭐/g)||[]).length+(t.includes('½')?.5:0);if(stars)return stars;if(/obra-prima/i.test(t))return 5;if(/excelente/i.test(t))return 4.5;if(/muito bom/i.test(t))return 4;if(/\bbom\b/i.test(t))return 3.5;if(/\bok\b/i.test(t))return 3;if(/fraco/i.test(t))return 2;if(/ruim/i.test(t))return 1;return 0}
  const hours=item=>Math.max(0,Number(String(item.horas??'').replace(',','.'))||0);
+ // Jogos online (MMO, MOBA, battle royale…) não entram nas horas nem nos mais jogados:
+ // a retrospectiva conta o tempo em jogos de história.
+ const ONLINE=/\b(mmo|mmorpg|massively|multijogador massivo|moba|battle royale|online)\b/i;
+ const online=item=>ONLINE.test(genres(item).join(' '))||ONLINE.test(String(item.nome||''));
  const genres=item=>(Array.isArray(item.generos)?item.generos:String(item.generos||'').split(/\s*[•,|]\s*/)).map(g=>String(g).trim()).filter(Boolean);
  function top(map){let best='',value=0;for(const [k,v] of map)if(v>value){best=k;value=v}return best?{name:best,value}:null}
  /** Resumo de um ano a partir das linhas da coleção, agrupadas por categoria. */
@@ -28,18 +32,18 @@
    platinum:finished.filter(g=>statusOf(g.status)==='platinum').length,
    started:games.filter(g=>yearOf(g.inicio||g.created_at)===year).length,
    abandoned:active.filter(g=>statusOf(g.status)==='abandoned').length,
-   hours:Math.round(active.reduce((s,g)=>s+hours(g),0)),
-   mostPlayed:[...active].filter(g=>hours(g)>0).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
+   hours:Math.round(active.filter(g=>!online(g)).reduce((s,g)=>s+hours(g),0)),
+   mostPlayed:[...active].filter(g=>hours(g)>0&&!online(g)).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
    completed:[...finished].sort((a,b)=>String(a.data||a.updated_at).localeCompare(String(b.data||b.updated_at))),
    bestRated:[...active].filter(g=>score(g.nota)>0).sort((a,b)=>score(b.nota)-score(a.nota)||hours(b)-hours(a)).slice(0,5),
-   longest:[...finished].sort((a,b)=>hours(b)-hours(a))[0]||null,
+   longest:[...finished].filter(g=>!online(g)).sort((a,b)=>hours(b)-hours(a))[0]||null,
    genre:top(genreHours),platform:top(platforms),
    busiestMonth:busiest>=0?{name:MONTHS[busiest],count:months[busiest]}:null,
    media:Object.fromEntries(media.map(m=>[m.key,m.rows.length]))
   };
  }
  const available=(date=new Date())=>date.getMonth()===11;
- window.BatRetrospective={compute,score,available};
+ window.BatRetrospective={compute,score,available,online};
  if(typeof document==='undefined'||typeof navigate!=='function')return;
 
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,7 +63,7 @@
   const stat=(value,label)=>`<div class="retro-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
   content.innerHTML=`
    <section class="retro-hero"><small>RETROSPECTIVA</small><h1>${year}</h1><p>Seu ano em jogos, histórias e conquistas.</p>
-    <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'jogadas')}${stat(data.started,'começados')}</div>
+    <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'em jogos de história')}${stat(data.started,'começados')}</div>
     <button class="primary retro-save" id="retroSave">Salvar como imagem</button><p class="retro-save-status" role="status"></p></section>
    ${data.mostPlayed.length?`<section class="retro-block"><h2>Mais jogados</h2><div class="retro-row">${data.mostPlayed.map((g,i)=>poster(g,i,fmtHours(Number(String(g.horas).replace(',','.'))||0))).join('')}</div></section>`:''}
    ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.slice(0,12).map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
@@ -88,7 +92,7 @@
   await document.fonts?.ready;const font=(w,s)=>`${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
   x.fillStyle=accent;x.font=font(700,26);x.fillText('RETROSPECTIVA BATCAVERNA',80,120);
   x.fillStyle=text;x.font=font(800,220);x.fillText(String(data.year),70,330);
-  const stats=[[data.finished+data.platinum,'zerados'],[data.platinum,'platinados'],[fmtHours(data.hours),'jogadas'],[data.started,'começados']];
+  const stats=[[data.finished+data.platinum,'zerados'],[data.platinum,'platinados'],[fmtHours(data.hours),'em jogos de história'],[data.started,'começados']];
   stats.forEach(([v,l],i)=>{const cx=80+(i%2)*470,cy=450+Math.floor(i/2)*150;x.fillStyle=text;x.font=font(800,72);x.fillText(String(v),cx,cy);x.globalAlpha=.7;x.font=font(500,30);x.fillText(l,cx,cy+44);x.globalAlpha=1});
   x.fillStyle=text;x.font=font(700,34);x.fillText(data.mostPlayed.length?'Mais jogados':'Zerados no ano',80,820);
   const list=(data.mostPlayed.length?data.mostPlayed:data.completed).slice(0,5),cw=172,ch=258,gap=20;
