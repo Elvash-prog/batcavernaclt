@@ -2,7 +2,7 @@
 // Os números saem da coleção (status, nota, horas e datas); nada é enviado ao servidor.
 // "Salvar imagem" desenha um cartão 1080×1350 em canvas e grava na pasta Downloads.
 (()=>{'use strict';
- const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+ const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
  const yearOf=value=>{const m=/^(\d{4})-\d{2}/.exec(String(value||''));return m?Number(m[1]):0};
  const monthOf=value=>{const m=/^\d{4}-(\d{2})/.exec(String(value||''));return m?Number(m[1])-1:-1};
  const statusOf=value=>{const v=String(value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(/platina|100%/.test(v))return 'platinum';if(/zerado|finaliz|conclu|assistido/.test(v))return 'finished';if(/abandon|dropp/.test(v))return 'abandoned';if(/progresso|jogando|assistindo/.test(v))return 'progress';return 'other'};
@@ -22,7 +22,8 @@
   const finishedYear=item=>done(item)&&yearOf(item.data||item.updated_at)===year;
   const active=games.filter(touched),finished=games.filter(finishedYear);
   const genreHours=new Map(),platforms=new Map(),months=new Array(12).fill(0);
-  for(const g of active){for(const name of genres(g))genreHours.set(name,(genreHours.get(name)||0)+Math.max(1,hours(g)));const p=String(g.plataforma||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();if(p)platforms.set(p,(platforms.get(p)||0)+1)}
+  // Tudo que é "do ano" olha só para os jogos zerados ou platinados naquele ano.
+  for(const g of finished){for(const name of genres(g))genreHours.set(name,(genreHours.get(name)||0)+Math.max(1,hours(g)));const p=String(g.plataforma||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();if(p)platforms.set(p,(platforms.get(p)||0)+1)}
   for(const g of finished){const m=monthOf(g.data||g.updated_at);if(m>=0)months[m]++}
   const busiest=months.some(Boolean)?months.indexOf(Math.max(...months)):-1;
   const media=['filmes','series','animes'].map(key=>({key,rows:(collections[key]||[]).filter(r=>r&&done(r)&&yearOf(r.data||r.updated_at)===year)}));
@@ -32,10 +33,10 @@
    platinum:finished.filter(g=>statusOf(g.status)==='platinum').length,
    started:games.filter(g=>yearOf(g.inicio||g.created_at)===year).length,
    abandoned:active.filter(g=>statusOf(g.status)==='abandoned').length,
-   hours:Math.round(active.filter(g=>!online(g)).reduce((s,g)=>s+hours(g),0)),
-   mostPlayed:[...active].filter(g=>hours(g)>0&&!online(g)).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
+   hours:Math.round(finished.filter(g=>!online(g)).reduce((s,g)=>s+hours(g),0)),
+   mostPlayed:[...finished].filter(g=>hours(g)>0&&!online(g)).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
    completed:[...finished].sort((a,b)=>String(a.data||a.updated_at).localeCompare(String(b.data||b.updated_at))),
-   bestRated:[...active].filter(g=>score(g.nota)>0).sort((a,b)=>score(b.nota)-score(a.nota)||hours(b)-hours(a)).slice(0,5),
+   bestRated:[...finished].filter(g=>score(g.nota)>0).sort((a,b)=>score(b.nota)-score(a.nota)||hours(b)-hours(a)).slice(0,5),
    longest:[...finished].filter(g=>!online(g)).sort((a,b)=>hours(b)-hours(a))[0]||null,
    genre:top(genreHours),platform:top(platforms),
    busiestMonth:busiest>=0?{name:MONTHS[busiest],count:months[busiest]}:null,
@@ -49,10 +50,9 @@
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmtHours=h=>Math.round(h).toLocaleString('pt-BR')+' h';
  const cover=item=>{try{return typeof coverUrl==='function'?coverUrl(item.capa):item.capa}catch{return ''}};
- async function image(item){const url=cover(item);if(!url)return '';try{return typeof loadPublicCover==='function'?await loadPublicCover(url,5,false):await api.coverImage(url)}catch{return ''}}
  async function collections(){const keys=['jogos','filmes','series','animes'],rows=await Promise.all(keys.map(k=>api.library(k).then(r=>Array.isArray(r)?r.flat():[]).catch(()=>[])));return Object.fromEntries(keys.map((k,i)=>[k,rows[i]]))}
 
- function poster(item,index,extra=''){return `<figure class="retro-poster" style="--i:${index}"><div class="retro-poster-art"><img alt="" data-retro-cover="${index}"></div><figcaption><b>${esc(item.nome)}</b>${extra?`<small>${esc(extra)}</small>`:''}</figcaption></figure>`}
+ function poster(item,index,extra=''){return `<figure class="retro-poster" style="--i:${index}"><div class="retro-poster-art"><img alt="" src="icon.png" data-retro-cover="${index}" data-cover="${esc(cover(item))}" data-cover-name="${esc(item.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(item.steam_appid||'')}"></div><figcaption><b>${esc(item.nome)}</b>${extra?`<small>${esc(extra)}</small>`:''}</figcaption></figure>`}
  async function render(){
   const year=new Date().getFullYear();
   if(typeof setPage==='function')setPage('Retrospectiva '+year,'SEU ANO NA CAVERNA');
@@ -76,10 +76,12 @@
     <div><span>Filmes, séries e animes</span><b>${data.media.filmes+data.media.series+data.media.animes}</b><small>${data.media.filmes} filmes · ${data.media.series} séries · ${data.media.animes} animes</small></div>
    </div></section>
    ${!items.length?`<p class="empty">Ainda não há jogos com datas em ${year}. Atualize status e datas na sua biblioteca para montar a retrospectiva.</p>`:''}`;
-  const covers=new Map();
-  items.forEach((item,i)=>{void image(item).then(src=>{covers.set(item,src);const img=content.querySelector(`[data-retro-cover="${i}"]`);if(src&&img){img.src=src;img.closest('.retro-poster')?.classList.add('ready')}})});
+  // Mesmo carregamento das capas da biblioteca (capa salva, Steam ou busca), para a imagem ser a mesma.
+  content.querySelectorAll('[data-retro-cover]').forEach(img=>{const ready=()=>{if(!/icon\.png$/.test(img.src))img.closest('.retro-poster')?.classList.add('ready')};img.addEventListener('load',ready);ready()});
+  if(typeof hydrateCovers==='function')hydrateCovers(content);
+  const covers=new Map();const collect=()=>items.forEach((item,i)=>{const img=content.querySelector(`[data-retro-cover="${i}"]`);if(img&&img.complete&&img.naturalWidth&&!/icon\.png$/.test(img.src)&&!covers.has(item))covers.set(item,img.src)});
   content.querySelector('#retroSave').onclick=async event=>{const button=event.currentTarget,status=content.querySelector('.retro-save-status');button.disabled=true;status.textContent='Gerando imagem…';
-   try{const png=await card(data,covers);const saved=await invoke('save_retrospective_image',{input:{year,base64:png.split(',')[1]}});status.textContent='Imagem salva em Downloads: '+(saved?.name||'');}catch(e){status.textContent=typeof failure==='function'?failure(e):String(e?.message||e)}finally{button.disabled=false}};
+   try{collect();const png=await card(data,covers);const saved=await invoke('save_retrospective_image',{input:{year,base64:png.split(',')[1]}});status.textContent='Imagem salva em Downloads: '+(saved?.name||'');}catch(e){status.textContent=typeof failure==='function'?failure(e):String(e?.message||e)}finally{button.disabled=false}};
  }
 
  // Cartão para compartilhar: cores do tema atual, números grandes e até 5 capas.
@@ -97,7 +99,7 @@
   x.fillStyle=text;x.font=font(700,34);x.fillText(data.mostPlayed.length?'Mais jogados':'Zerados no ano',80,820);
   const list=(data.mostPlayed.length?data.mostPlayed:data.completed).slice(0,5),cw=172,ch=258,gap=20;
   for(let i=0;i<list.length;i++){const px=80+i*(cw+gap),py=860;x.save();roundRect(x,px,py,cw,ch,16);x.clip();x.fillStyle=accent+'33';x.fillRect(px,py,cw,ch);
-   const src=covers.get(list[i]);if(src){try{const im=await load(src);const r=Math.max(cw/im.width,ch/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}
+   const src=covers.get(list[i]);if(src&&!/^https?:/i.test(src)){try{const im=await load(src);const r=Math.max(cw/im.width,ch/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}
    x.restore();x.fillStyle=text;x.font=font(600,22);x.fillText(clip(x,list[i].nome,cw),px,py+ch+34)}
   const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name]].filter(Boolean);
   facts.forEach(([l,v],i)=>{const cx=80+i*470;x.globalAlpha=.7;x.fillStyle=text;x.font=font(500,26);x.fillText(l,cx,1230);x.globalAlpha=1;x.font=font(700,34);x.fillText(clip(x,v,430),cx,1272)});

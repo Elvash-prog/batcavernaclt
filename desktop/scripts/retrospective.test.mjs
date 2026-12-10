@@ -16,10 +16,10 @@ test('resumo do ano usa status, datas, horas e notas da coleção',()=>{
  ];
  const r=compute({jogos,filmes:[{status:'✅ Assistido',data:'2026-02-01'}],series:[],animes:[]},2026);
  assert.equal(r.finished,1);assert.equal(r.platinum,1);assert.equal(r.started,1);assert.equal(r.abandoned,1);
- assert.equal(r.hours,136);assert.deepEqual([...r.mostPlayed.map(g=>g.nome)],['B','A','C','E']);
+ assert.equal(r.hours,121,'só jogos zerados no ano');assert.deepEqual([...r.mostPlayed.map(g=>g.nome)],['B','A']);
  assert.deepEqual([...r.completed.map(g=>g.nome)],['A','B']);assert.equal(r.bestRated[0].nome,'B');
  assert.equal(r.longest.nome,'B');assert.equal(r.genre.name,'RPG');assert.equal(r.platform.name,'PC');
- assert.equal(r.busiestMonth.name,'março');assert.equal(r.media.filmes,1);
+ assert.equal(r.busiestMonth.name,'Março');assert.equal(r.media.filmes,1);
 });
 test('jogos online ficam fora das horas, dos mais jogados e da jornada mais longa',()=>{
  const jogos=[{nome:'Warspear Online',status:'✅ Zerado',data:'2026-05-01',horas:1197,generos:'RPG • Massively Multiplayer'},{nome:'Guild Wars 2',status:'🎮 Em Progresso',updated_at:'2026-06-01',horas:432,generos:['MMORPG']},{nome:'Elden Ring',status:'✅ Zerado',data:'2026-04-01',horas:200,generos:'RPG'}];
