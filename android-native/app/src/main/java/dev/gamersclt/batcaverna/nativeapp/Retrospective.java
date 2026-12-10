@@ -1,0 +1,129 @@
+package dev.gamersclt.batcaverna.nativeapp;
+import android.content.Context;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
+
+/** Retrospectiva do ano: só em dezembro. Os números saem da coleção; o cartão é salvo na galeria. */
+final class Retrospective {
+ private Retrospective(){}
+ static final String[] MONTHS={"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"};
+
+ static boolean available(long now){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);return c.get(Calendar.MONTH)==Calendar.DECEMBER;}
+ static int year(long now){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);return c.get(Calendar.YEAR);}
+ private static int yearOf(String value){return value!=null&&value.matches("^[12][0-9]{3}-[0-9]{2}.*")?Integer.parseInt(value.substring(0,4)):0;}
+ private static int monthOf(String value){return value!=null&&value.matches("^[12][0-9]{3}-[0-9]{2}.*")?Integer.parseInt(value.substring(5,7))-1:-1;}
+ private static String date(JSONObject item){String d=item.optString("data","");return d.isEmpty()?item.optString("updated_at",""):d;}
+ static double hours(JSONObject item){Object raw=item.opt("horas");if(raw==null||raw==JSONObject.NULL)return 0;try{double v=Double.parseDouble(String.valueOf(raw).replace(',','.'));return Double.isNaN(v)||Double.isInfinite(v)||v<0?0:v;}catch(NumberFormatException e){return 0;}}
+ /** Nota em escala 0–6: Lenda vale 6; estrelas contam 1 cada e ½ vale meia. */
+ static double score(String nota){String t=nota==null?"":nota;if(t.matches("(?is).*(lenda|goty).*"))return 6;int stars=0;for(int i=t.indexOf("⭐");i>=0;i=t.indexOf("⭐",i+1))stars++;double s=stars+(t.contains("½")?.5:0);if(s>0)return s;String l=t.toLowerCase(Locale.ROOT);
+  if(l.contains("obra-prima"))return 5;if(l.contains("excelente"))return 4.5;if(l.contains("muito bom"))return 4;if(l.matches(".*\\bbom\\b.*"))return 3.5;if(l.matches(".*\\bok\\b.*"))return 3;if(l.contains("fraco"))return 2;if(l.contains("ruim"))return 1;return 0;}
+ private static String group(JSONObject item){return LibraryStatus.group(item.optString("status"),false);}
+ private static boolean done(JSONObject item,boolean media){return LibraryStatus.finished(item.optString("status"),media);}
+
+ static final class Summary {int year,finished,platinum,started,abandoned,media;double hours;final List<JSONObject> mostPlayed=new ArrayList<>(),completed=new ArrayList<>(),bestRated=new ArrayList<>();JSONObject longest;String genre="",platform="",busiestMonth="";int busiestCount;}
+
+ static Summary compute(JSONArray rows,int year){
+  Summary s=new Summary();s.year=year;List<JSONObject> active=new ArrayList<>();Map<String,Double> genres=new LinkedHashMap<>();Map<String,Integer> platforms=new LinkedHashMap<>();int[] months=new int[12];
+  for(int i=0;rows!=null&&i<rows.length();i++){JSONObject item=rows.optJSONObject(i);if(item==null)continue;boolean game="jogos".equals(item.optString("categoria"));
+   if(!game){if(done(item,true)&&yearOf(date(item))==year)s.media++;continue;}
+   boolean touched=false;for(String f:new String[]{"data","inicio","updated_at","created_at"})if(yearOf(item.optString(f,""))==year)touched=true;
+   if(yearOf(item.optString("inicio","").isEmpty()?item.optString("created_at",""):item.optString("inicio",""))==year)s.started++;
+   if(!touched)continue;active.add(item);s.hours+=hours(item);String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
+   if(done(item,false)&&yearOf(date(item))==year){s.completed.add(item);if(g.equals("Platinados"))s.platinum++;else s.finished++;int m=monthOf(date(item));if(m>=0)months[m]++;}
+   for(String name:item.optString("generos","").replaceAll("[\\[\\]\"]","").split("\\s*[•,|]\\s*")){String n=name.trim();if(!n.isEmpty()){Double old=genres.get(n);genres.put(n,(old==null?0:old)+Math.max(1,hours(item)));}}
+   String p=item.optString("plataforma","").replaceAll("^[^\\p{L}\\p{N}]+","").trim();if(!p.isEmpty()){Integer old=platforms.get(p);platforms.put(p,(old==null?0:old)+1);}
+  }
+  for(JSONObject g:active)if(hours(g)>0)s.mostPlayed.add(g);Collections.sort(s.mostPlayed,(a,b)->Double.compare(hours(b),hours(a)));while(s.mostPlayed.size()>5)s.mostPlayed.remove(5);
+  for(JSONObject g:active)if(score(g.optString("nota"))>0)s.bestRated.add(g);Collections.sort(s.bestRated,(a,b)->{int c=Double.compare(score(b.optString("nota")),score(a.optString("nota")));return c!=0?c:Double.compare(hours(b),hours(a));});while(s.bestRated.size()>5)s.bestRated.remove(5);
+  Collections.sort(s.completed,(a,b)->date(a).compareTo(date(b)));for(JSONObject g:s.completed)if(s.longest==null||hours(g)>hours(s.longest))s.longest=g;
+  double best=0;for(Map.Entry<String,Double> e:genres.entrySet())if(e.getValue()>best){best=e.getValue();s.genre=e.getKey();}
+  int most=0;for(Map.Entry<String,Integer> e:platforms.entrySet())if(e.getValue()>most){most=e.getValue();s.platform=e.getKey();}
+  for(int m=0;m<12;m++)if(months[m]>s.busiestCount){s.busiestCount=months[m];s.busiestMonth=MONTHS[m];}
+  return s;
+ }
+ static String fmtHours(double h){return String.format(new Locale("pt","BR"),"%,d h",Math.round(h));}
+
+ // Convite no Início.
+ static View invite(Context c){
+  int year=year(System.currentTimeMillis());LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);box.setTag("retrospective-invite");box.setFocusable(true);box.setClickable(true);
+  int pad=NativeSheet.dp(c,18);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.32f),NativeTheme.panel(c)});bg.setCornerRadius(NativeSheet.dp(c,18));bg.setStroke(NativeSheet.dp(c,1),NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.5f));box.setBackground(bg);
+  TextView tag=NativeSheet.text(c,"CHEGOU",11,NativeTheme.accent(c));tag.setLetterSpacing(.25f);box.addView(tag);
+  TextView title=NativeSheet.text(c,"Sua Retrospectiva "+year,20,0xfff3effa);title.setTypeface(null,Typeface.BOLD);title.setPadding(0,NativeSheet.dp(c,4),0,NativeSheet.dp(c,4));box.addView(title);
+  box.addView(NativeSheet.text(c,"Mais jogados, zerados do ano e um cartão para salvar ›",13,0xffb2a9c1));
+  box.setContentDescription("Sua Retrospectiva "+year+". Abrir");box.setOnClickListener(v->show(c));
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,12),0,NativeSheet.dp(c,4));box.setLayoutParams(lp);return box;
+ }
+
+ // Tela da Retrospectiva.
+ static void show(Context c){
+  int year=year(System.currentTimeMillis());NativeSheet sheet=new NativeSheet(c,"Retrospectiva "+year);TextView state=NativeSheet.text(c,"Montando sua retrospectiva…",14,0xffb2a9c1);sheet.body.addView(state);sheet.show();
+  new AccountRepository(c).retrospectiveItems((rows,error)->{if(error!=null){state.setText(error);return;}sheet.body.removeView(state);Summary s=compute(rows,year);render(c,sheet.body,s);});
+ }
+ private static void render(Context c,LinearLayout body,Summary s){
+  LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,20);hero.setPadding(pad,pad,pad,pad);
+  GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TR_BL,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.38f),NativeTheme.backgroundEnd(c)});bg.setCornerRadius(NativeSheet.dp(c,20));hero.setBackground(bg);
+  TextView tag=NativeSheet.text(c,"RETROSPECTIVA",11,NativeTheme.accent(c));tag.setLetterSpacing(.3f);hero.addView(tag);
+  TextView big=NativeSheet.text(c,String.valueOf(s.year),64,0xfff3effa);big.setTypeface(null,Typeface.BOLD);hero.addView(big);
+  hero.addView(NativeSheet.text(c,"Seu ano em jogos, histórias e conquistas.",14,0xffb2a9c1));
+  GridLayout stats=new GridLayout(c);stats.setColumnCount(2);stats.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,6));
+  String[][] values={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"jogadas"},{String.valueOf(s.started),"começados"}};
+  for(String[] v:values){LinearLayout cell=new LinearLayout(c);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(0,NativeSheet.dp(c,6),NativeSheet.dp(c,24),NativeSheet.dp(c,6));TextView n=NativeSheet.text(c,v[0],30,0xfff3effa);n.setTypeface(null,Typeface.BOLD);cell.addView(n);cell.addView(NativeSheet.text(c,v[1],13,0xffb2a9c1));GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));lp.width=0;stats.addView(cell,lp);}
+  hero.addView(stats);
+  Button save=new Button(c);save.setText("Salvar como imagem");save.setTag("retrospective-save");AppStyle.button(save,true);hero.addView(save);TextView status=NativeSheet.text(c,"",12,0xffb2a9c1);hero.addView(status);
+  body.addView(hero);
+  Map<JSONObject,ImageView> covers=new LinkedHashMap<>();
+  section(c,body,"Mais jogados",s.mostPlayed,covers,g->fmtHours(hours(g)));
+  section(c,body,"Zerados em "+s.year,s.completed.size()>12?s.completed.subList(0,12):s.completed,covers,g->group(g).equals("Platinados")?"Platina":"Zerado");
+  section(c,body,"Melhor avaliados",s.bestRated,covers,g->g.optString("nota").replaceAll("^[^\\p{L}]+",""));
+  TextView facts=NativeSheet.text(c,"Seu perfil",18,0xfff3effa);facts.setTypeface(null,Typeface.BOLD);facts.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));body.addView(facts);
+  if(!s.genre.isEmpty())fact(c,body,"Gênero favorito",s.genre);if(!s.platform.isEmpty())fact(c,body,"Plataforma",s.platform);
+  if(!s.busiestMonth.isEmpty())fact(c,body,"Mês mais ativo",s.busiestMonth+" · "+s.busiestCount+" zerados");if(s.longest!=null)fact(c,body,"Jornada mais longa",s.longest.optString("nome")+" · "+fmtHours(hours(s.longest)));
+  fact(c,body,"Filmes, séries e animes",s.media+" concluídos");
+  if(s.mostPlayed.isEmpty()&&s.completed.isEmpty())body.addView(NativeSheet.text(c,"Ainda não há jogos com datas em "+s.year+". Atualize status e datas na biblioteca para montar a retrospectiva.",13,0xffb2a9c1));
+  save.setOnClickListener(v->{save.setEnabled(false);status.setText("Gerando imagem…");try{Bitmap card=card(c,s,covers);String where=saveImage(c,card,s.year);status.setText("Imagem salva em "+where);}catch(Exception e){status.setText("Não foi possível salvar a imagem.");}finally{save.setEnabled(true);}});
+ }
+ interface Caption {String of(JSONObject g);}
+ private static void section(Context c,LinearLayout body,String title,List<JSONObject> games,Map<JSONObject,ImageView> covers,Caption caption){
+  if(games.isEmpty())return;TextView h=NativeSheet.text(c,title,18,0xfff3effa);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,10));body.addView(h);
+  HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);LinearLayout row=new LinearLayout(c);scroll.addView(row);body.addView(scroll);
+  int w=NativeSheet.dp(c,112);for(JSONObject g:games){LinearLayout item=new LinearLayout(c);item.setOrientation(LinearLayout.VERTICAL);item.setContentDescription(g.optString("nome")+", "+caption.of(g));
+   ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f),NativeTheme.panel(c)});ph.setCornerRadius(NativeSheet.dp(c,12));img.setBackground(ph);img.setClipToOutline(true);
+   item.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,g,false,true);if(!covers.containsKey(g))covers.put(g,img);
+   TextView name=NativeSheet.text(c,g.optString("nome"),13,0xfff3effa);name.setTypeface(null,Typeface.BOLD);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(0,NativeSheet.dp(c,6),0,0);item.addView(name,new LinearLayout.LayoutParams(w,-2));
+   TextView sub=NativeSheet.text(c,caption.of(g),11,0xffb2a9c1);sub.setSingleLine(true);item.addView(sub,new LinearLayout.LayoutParams(w,-2));
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.setMargins(0,0,NativeSheet.dp(c,12),0);row.addView(item,lp);}
+ }
+ private static void fact(Context c,LinearLayout body,String label,String value){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.panel(c));box.setBackground(bg);
+  box.addView(NativeSheet.text(c,label.toUpperCase(new Locale("pt","BR")),11,0xffb2a9c1));TextView v=NativeSheet.text(c,value,17,0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setPadding(0,NativeSheet.dp(c,4),0,0);box.addView(v);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
+
+ // Cartão 1080×1350 nas cores do tema, com até 5 capas já carregadas na tela.
+ static Bitmap card(Context c,Summary s,Map<JSONObject,ImageView> covers){
+  int W=1080,H=1350;Bitmap out=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);Canvas x=new Canvas(out);int accent=NativeTheme.accent(c),text=NativeTheme.light(c)?0xff242033:0xfff3effa,muted=NativeTheme.light(c)?0xff62596f:0xffb2a9c1;
+  Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setShader(new LinearGradient(0,0,W,H,NativeTheme.panel(c),NativeTheme.backgroundEnd(c),Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);
+  p.setShader(new RadialGradient(W*.85f,120,620,(accent&0xffffff)|0x66000000,accent&0xffffff,Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);p.setShader(null);
+  Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);t.setColor(accent);t.setTextSize(26);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText("RETROSPECTIVA BATCAVERNA",80,120,t);
+  t.setColor(text);t.setTextSize(220);x.drawText(String.valueOf(s.year),70,330,t);
+  String[][] stats={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"jogadas"},{String.valueOf(s.started),"começados"}};
+  for(int i=0;i<4;i++){float cx=80+(i%2)*470,cy=450+(i/2)*150;t.setColor(text);t.setTextSize(72);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(stats[i][0],cx,cy,t);t.setColor(muted);t.setTextSize(30);t.setTypeface(Typeface.DEFAULT);x.drawText(stats[i][1],cx,cy+44,t);}
+  List<JSONObject> list=s.mostPlayed.isEmpty()?s.completed:s.mostPlayed;t.setColor(text);t.setTextSize(34);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(s.mostPlayed.isEmpty()?"Zerados no ano":"Mais jogados",80,820,t);
+  int cw=172,ch=258,gap=20;for(int i=0;i<Math.min(5,list.size());i++){float px=80+i*(cw+gap),py=860;RectF r=new RectF(px,py,px+cw,py+ch);Path clip=new Path();clip.addRoundRect(r,16,16,Path.Direction.CW);x.save();x.clipPath(clip);Paint ph=new Paint();ph.setColor((accent&0xffffff)|0x33000000);x.drawRect(r,ph);
+   ImageView view=covers.get(list.get(i));if(view!=null&&view.getDrawable()!=null&&view.getDrawable().getIntrinsicWidth()>0){android.graphics.drawable.Drawable d=view.getDrawable();int iw=d.getIntrinsicWidth(),ih=d.getIntrinsicHeight();float sc=Math.max(cw/(float)iw,ch/(float)ih);int dw=Math.round(iw*sc),dh=Math.round(ih*sc);int left=Math.round(px+(cw-dw)/2f),top=Math.round(py+(ch-dh)/2f);android.graphics.Rect old=d.copyBounds();d.setBounds(left,top,left+dw,top+dh);d.draw(x);d.setBounds(old);}
+   x.restore();t.setColor(text);t.setTextSize(22);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(ellipsize(t,list.get(i).optString("nome"),cw),px,py+ch+34,t);}
+  String[][] facts={{"Gênero favorito",s.genre},{"Mês mais ativo",s.busiestMonth}};int col=0;for(String[] f:facts){if(f[1].isEmpty())continue;float cx=80+col*470;t.setColor(muted);t.setTextSize(26);t.setTypeface(Typeface.DEFAULT);x.drawText(f[0],cx,1230,t);t.setColor(text);t.setTextSize(34);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(ellipsize(t,f[1],430),cx,1272,t);col++;}
+  return out;
+ }
+ private static String ellipsize(Paint p,String value,float width){String t=value==null?"":value;if(p.measureText(t)<=width)return t;while(t.length()>1&&p.measureText(t+"…")>width)t=t.substring(0,t.length()-1);return t+"…";}
+
+ /** Grava o PNG em Imagens/BatCaverna (Android 10+) ou na pasta de imagens do app. */
+ static String saveImage(Context c,Bitmap bitmap,int year)throws java.io.IOException{
+  String name="BatCaverna-Retrospectiva-"+year+"-"+System.currentTimeMillis()+".png";
+  if(android.os.Build.VERSION.SDK_INT>=29){android.content.ContentValues v=new android.content.ContentValues();v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,name);v.put(android.provider.MediaStore.Images.Media.MIME_TYPE,"image/png");v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,"Pictures/BatCaverna");v.put(android.provider.MediaStore.Images.Media.IS_PENDING,1);
+   android.content.ContentResolver r=c.getContentResolver();android.net.Uri uri=r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);if(uri==null)throw new java.io.IOException("sem destino");
+   try(java.io.OutputStream o=r.openOutputStream(uri)){if(o==null||!bitmap.compress(Bitmap.CompressFormat.PNG,100,o))throw new java.io.IOException("falha");}v.clear();v.put(android.provider.MediaStore.Images.Media.IS_PENDING,0);r.update(uri,v,null,null);return "Imagens › BatCaverna";}
+  java.io.File dir=c.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);if(dir==null)dir=c.getFilesDir();java.io.File file=new java.io.File(dir,name);try(java.io.FileOutputStream o=new java.io.FileOutputStream(file)){if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,o))throw new java.io.IOException("falha");}return file.getAbsolutePath();
+ }
+}
