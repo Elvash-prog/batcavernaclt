@@ -21,3 +21,8 @@ test('resumo do ano usa status, datas, horas e notas da coleção',()=>{
  assert.equal(r.longest.nome,'B');assert.equal(r.genre.name,'RPG');assert.equal(r.platform.name,'PC');
  assert.equal(r.busiestMonth.name,'março');assert.equal(r.media.filmes,1);
 });
+test('jogos online ficam fora das horas, dos mais jogados e da jornada mais longa',()=>{
+ const jogos=[{nome:'Warspear Online',status:'✅ Zerado',data:'2026-05-01',horas:1197,generos:'RPG • Massively Multiplayer'},{nome:'Guild Wars 2',status:'🎮 Em Progresso',updated_at:'2026-06-01',horas:432,generos:['MMORPG']},{nome:'Elden Ring',status:'✅ Zerado',data:'2026-04-01',horas:200,generos:'RPG'}];
+ const r=compute({jogos},2026);
+ assert.equal(r.hours,200);assert.deepEqual([...r.mostPlayed.map(g=>g.nome)],['Elden Ring']);assert.equal(r.longest.nome,'Elden Ring');assert.equal(r.finished,2,'zerados continuam contando');
+});
