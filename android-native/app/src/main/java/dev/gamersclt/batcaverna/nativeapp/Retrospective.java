@@ -34,12 +34,12 @@ final class Retrospective {
    if(yearOf(item.optString("inicio","").isEmpty()?item.optString("created_at",""):item.optString("inicio",""))==year)s.started++;
    if(!touched)continue;active.add(item);s.hours+=hours(item);String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
    if(done(item,false)&&yearOf(date(item))==year){s.completed.add(item);if(g.equals("Platinados"))s.platinum++;else s.finished++;int m=monthOf(date(item));if(m>=0)months[m]++;}
-   for(String name:item.optString("generos","").replaceAll("[\\[\\]\"]","").split("\\s*[•,|]\\s*")){String n=name.trim();if(!n.isEmpty())genres.merge(n,Math.max(1,hours(item)),Double::sum);}
-   String p=item.optString("plataforma","").replaceAll("^[^\\p{L}\\p{N}]+","").trim();if(!p.isEmpty())platforms.merge(p,1,Integer::sum);
+   for(String name:item.optString("generos","").replaceAll("[\\[\\]\"]","").split("\\s*[•,|]\\s*")){String n=name.trim();if(!n.isEmpty()){Double old=genres.get(n);genres.put(n,(old==null?0:old)+Math.max(1,hours(item)));}}
+   String p=item.optString("plataforma","").replaceAll("^[^\\p{L}\\p{N}]+","").trim();if(!p.isEmpty()){Integer old=platforms.get(p);platforms.put(p,(old==null?0:old)+1);}
   }
-  for(JSONObject g:active)if(hours(g)>0)s.mostPlayed.add(g);s.mostPlayed.sort((a,b)->Double.compare(hours(b),hours(a)));while(s.mostPlayed.size()>5)s.mostPlayed.remove(5);
-  for(JSONObject g:active)if(score(g.optString("nota"))>0)s.bestRated.add(g);s.bestRated.sort((a,b)->{int c=Double.compare(score(b.optString("nota")),score(a.optString("nota")));return c!=0?c:Double.compare(hours(b),hours(a));});while(s.bestRated.size()>5)s.bestRated.remove(5);
-  s.completed.sort(Comparator.comparing(Retrospective::date));for(JSONObject g:s.completed)if(s.longest==null||hours(g)>hours(s.longest))s.longest=g;
+  for(JSONObject g:active)if(hours(g)>0)s.mostPlayed.add(g);Collections.sort(s.mostPlayed,(a,b)->Double.compare(hours(b),hours(a)));while(s.mostPlayed.size()>5)s.mostPlayed.remove(5);
+  for(JSONObject g:active)if(score(g.optString("nota"))>0)s.bestRated.add(g);Collections.sort(s.bestRated,(a,b)->{int c=Double.compare(score(b.optString("nota")),score(a.optString("nota")));return c!=0?c:Double.compare(hours(b),hours(a));});while(s.bestRated.size()>5)s.bestRated.remove(5);
+  Collections.sort(s.completed,(a,b)->date(a).compareTo(date(b)));for(JSONObject g:s.completed)if(s.longest==null||hours(g)>hours(s.longest))s.longest=g;
   double best=0;for(Map.Entry<String,Double> e:genres.entrySet())if(e.getValue()>best){best=e.getValue();s.genre=e.getKey();}
   int most=0;for(Map.Entry<String,Integer> e:platforms.entrySet())if(e.getValue()>most){most=e.getValue();s.platform=e.getKey();}
   for(int m=0;m<12;m++)if(months[m]>s.busiestCount){s.busiestCount=months[m];s.busiestMonth=MONTHS[m];}
