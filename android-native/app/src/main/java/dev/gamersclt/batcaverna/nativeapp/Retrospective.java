@@ -10,7 +10,7 @@ import java.util.*;
 /** Retrospectiva do ano: só em dezembro. Os números saem da coleção; o cartão é salvo na galeria. */
 final class Retrospective {
  private Retrospective(){}
- static final String[] MONTHS={"janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"};
+ static final String[] MONTHS={"Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"};
 
  static boolean available(long now){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);return c.get(Calendar.MONTH)==Calendar.DECEMBER;}
  static int year(long now){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);return c.get(Calendar.YEAR);}
@@ -35,8 +35,10 @@ final class Retrospective {
    if(!game){if(done(item,true)&&yearOf(date(item))==year)s.media++;continue;}
    boolean touched=false;for(String f:new String[]{"data","inicio","updated_at","created_at"})if(yearOf(item.optString(f,""))==year)touched=true;
    if(yearOf(item.optString("inicio","").isEmpty()?item.optString("created_at",""):item.optString("inicio",""))==year)s.started++;
-   if(!touched)continue;active.add(item);if(!online(item))s.hours+=hours(item);String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
-   if(done(item,false)&&yearOf(date(item))==year){s.completed.add(item);if(g.equals("Platinados"))s.platinum++;else s.finished++;int m=monthOf(date(item));if(m>=0)months[m]++;}
+   if(!touched)continue;String g=group(item);if(g.toLowerCase(Locale.ROOT).startsWith("abandon"))s.abandoned++;
+   // Tudo que é "do ano" olha só para os jogos zerados ou platinados naquele ano.
+   if(!(done(item,false)&&yearOf(date(item))==year))continue;
+   active.add(item);if(!online(item))s.hours+=hours(item);s.completed.add(item);if(g.equals("Platinados"))s.platinum++;else s.finished++;int m=monthOf(date(item));if(m>=0)months[m]++;
    for(String name:item.optString("generos","").replaceAll("[\\[\\]\"]","").split("\\s*[•,|]\\s*")){String n=name.trim();if(!n.isEmpty()){Double old=genres.get(n);genres.put(n,(old==null?0:old)+Math.max(1,hours(item)));}}
    String p=item.optString("plataforma","").replaceAll("^[^\\p{L}\\p{N}]+","").trim();if(!p.isEmpty()){Integer old=platforms.get(p);platforms.put(p,(old==null?0:old)+1);}
   }
@@ -95,7 +97,7 @@ final class Retrospective {
   HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);LinearLayout row=new LinearLayout(c);scroll.addView(row);body.addView(scroll);
   int w=NativeSheet.dp(c,112);for(JSONObject g:games){LinearLayout item=new LinearLayout(c);item.setOrientation(LinearLayout.VERTICAL);item.setContentDescription(g.optString("nome")+", "+caption.of(g));
    ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f),NativeTheme.panel(c)});ph.setCornerRadius(NativeSheet.dp(c,12));img.setBackground(ph);img.setClipToOutline(true);
-   item.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,g,false,true);if(!covers.containsKey(g))covers.put(g,img);
+   item.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,g,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));if(!covers.containsKey(g))covers.put(g,img);
    TextView name=NativeSheet.text(c,g.optString("nome"),13,0xfff3effa);name.setTypeface(null,Typeface.BOLD);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(0,NativeSheet.dp(c,6),0,0);item.addView(name,new LinearLayout.LayoutParams(w,-2));
    TextView sub=NativeSheet.text(c,caption.of(g),11,0xffb2a9c1);sub.setSingleLine(true);item.addView(sub,new LinearLayout.LayoutParams(w,-2));
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.setMargins(0,0,NativeSheet.dp(c,12),0);row.addView(item,lp);}

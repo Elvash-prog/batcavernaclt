@@ -18,9 +18,9 @@ public class RetrospectiveTest {
    .put(new JSONObject().put("nome","C").put("categoria","jogos").put("status","🎮 Em Progresso").put("inicio","2026-07-01").put("horas",12))
    .put(new JSONObject().put("nome","F").put("categoria","filmes").put("status","✅ Assistido").put("data","2026-02-01"));
   Retrospective.Summary s=Retrospective.compute(rows,2026);
-  assertEquals(1,s.finished);assertEquals(1,s.platinum);assertEquals(1,s.started);assertEquals(133,Math.round(s.hours));assertEquals(1,s.media);
+  assertEquals(1,s.finished);assertEquals(1,s.platinum);assertEquals(1,s.started);assertEquals(121,Math.round(s.hours));assertEquals(1,s.media);
   assertEquals("B",s.mostPlayed.get(0).optString("nome"));assertEquals("A",s.completed.get(0).optString("nome"));assertEquals("B",s.bestRated.get(0).optString("nome"));
-  assertEquals("B",s.longest.optString("nome"));assertEquals("RPG",s.genre);assertEquals("PC",s.platform);assertEquals("março",s.busiestMonth);
+  assertEquals("B",s.longest.optString("nome"));assertEquals("RPG",s.genre);assertEquals("PC",s.platform);assertEquals("Março",s.busiestMonth);
  }
  @Test public void shareCardIsPortraitAndDrawsWithoutCovers()throws JSONException{Activity a=Robolectric.buildActivity(Activity.class).setup().get();Retrospective.Summary s=Retrospective.compute(new JSONArray().put(game("A","✅ Zerado","2026-03-10",40,"")),2026);Bitmap b=Retrospective.card(a,s,new HashMap<>());assertEquals(1080,b.getWidth());assertEquals(1350,b.getHeight());a.finish();}
  @Test public void onlineGamesStayOutOfHoursAndMostPlayed()throws JSONException{
