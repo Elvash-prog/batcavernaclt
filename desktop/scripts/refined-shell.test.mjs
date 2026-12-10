@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8')
 test('visual refinado carrega por último e sobrepõe as camadas anteriores',()=>{
  const main=read('main.tsx');
  assert.ok(main.indexOf("import './refined-shell.css'")>main.indexOf("import './card-layout.css'"));
- assert.match(main,/\{name:'Visual refinado',src:refinedShell\}\n?\];/);
+ assert.match(main,/\{name:'Visual refinado',src:refinedShell\},\{name:'Retrospectiva do ano',src:retrospective\}\n?\];/);
 });
 test('painel de amigos fixável e acessível, com botão fora do rodapé redesenhado',()=>{
  const js=read('refined-shell.js'),css=read('refined-shell.css');

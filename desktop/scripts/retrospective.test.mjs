@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../src/retrospective.js',import.meta.url),'utf8'),context);
+const {compute,score,available}=context.window.BatRetrospective;
+test('retrospectiva aparece só em dezembro',()=>{assert.equal(available(new Date(2026,11,1)),true);assert.equal(available(new Date(2026,10,30)),false);});
+test('notas viram pontuação comparável',()=>{assert.equal(score('💎 Lenda (GOTY)'),6);assert.equal(score('⭐⭐⭐⭐½ Excelente'),4.5);assert.equal(score('❤️ Excelente'),4.5);assert.equal(score('Sem avaliação'),0);});
+test('resumo do ano usa status, datas, horas e notas da coleção',()=>{
+ const jogos=[
+  {nome:'A',status:'✅ Zerado',data:'2026-03-10',horas:40,nota:'⭐⭐⭐⭐ Muito bom',generos:'RPG • Ação',plataforma:'💻 PC'},
+  {nome:'B',status:'🏆 100% (Platina)',data:'2026-03-22',horas:'80,5',nota:'💎 Lenda (GOTY)',generos:['RPG'],plataforma:'💻 PC'},
+  {nome:'C',status:'🎮 Em Progresso',inicio:'2026-07-01',horas:12,generos:'Plataforma'},
+  {nome:'D',status:'✅ Zerado',data:'2025-12-30',horas:99},
+  {nome:'E',status:'❌ Abandonado',updated_at:'2026-05-01T00:00:00Z',horas:3}
+ ];
+ const r=compute({jogos,filmes:[{status:'✅ Assistido',data:'2026-02-01'}],series:[],animes:[]},2026);
+ assert.equal(r.finished,1);assert.equal(r.platinum,1);assert.equal(r.started,1);assert.equal(r.abandoned,1);
+ assert.equal(r.hours,136);assert.deepEqual([...r.mostPlayed.map(g=>g.nome)],['B','A','C','E']);
+ assert.deepEqual([...r.completed.map(g=>g.nome)],['A','B']);assert.equal(r.bestRated[0].nome,'B');
+ assert.equal(r.longest.nome,'B');assert.equal(r.genre.name,'RPG');assert.equal(r.platform.name,'PC');
+ assert.equal(r.busiestMonth.name,'março');assert.equal(r.media.filmes,1);
+});

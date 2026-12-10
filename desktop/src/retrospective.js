@@ -1,0 +1,124 @@
+// Retrospectiva do ano: aparece só em dezembro, no menu e como convite no Início.
+// Os números saem da coleção (status, nota, horas e datas); nada é enviado ao servidor.
+// "Salvar imagem" desenha um cartão 1080×1350 em canvas e grava na pasta Downloads.
+(()=>{'use strict';
+ const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+ const yearOf=value=>{const m=/^(\d{4})-\d{2}/.exec(String(value||''));return m?Number(m[1]):0};
+ const monthOf=value=>{const m=/^\d{4}-(\d{2})/.exec(String(value||''));return m?Number(m[1])-1:-1};
+ const statusOf=value=>{const v=String(value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(/platina|100%/.test(v))return 'platinum';if(/zerado|finaliz|conclu|assistido/.test(v))return 'finished';if(/abandon|dropp/.test(v))return 'abandoned';if(/progresso|jogando|assistindo/.test(v))return 'progress';return 'other'};
+ // Nota em escala 0–6: Lenda vale 6; estrelas contam 1 cada e ½ vale meia.
+ function score(nota){const t=String(nota||'');if(/lenda|goty/i.test(t))return 6;const stars=(t.match(/⭐/g)||[]).length+(t.includes('½')?.5:0);if(stars)return stars;if(/obra-prima/i.test(t))return 5;if(/excelente/i.test(t))return 4.5;if(/muito bom/i.test(t))return 4;if(/\bbom\b/i.test(t))return 3.5;if(/\bok\b/i.test(t))return 3;if(/fraco/i.test(t))return 2;if(/ruim/i.test(t))return 1;return 0}
+ const hours=item=>Math.max(0,Number(String(item.horas??'').replace(',','.'))||0);
+ const genres=item=>(Array.isArray(item.generos)?item.generos:String(item.generos||'').split(/\s*[•,|]\s*/)).map(g=>String(g).trim()).filter(Boolean);
+ function top(map){let best='',value=0;for(const [k,v] of map)if(v>value){best=k;value=v}return best?{name:best,value}:null}
+ /** Resumo de um ano a partir das linhas da coleção, agrupadas por categoria. */
+ function compute(collections,year){
+  const games=(collections.jogos||[]).filter(Boolean),done=item=>['finished','platinum'].includes(statusOf(item.status));
+  const touched=item=>[item.data,item.inicio,item.updated_at,item.created_at].some(d=>yearOf(d)===year);
+  const finishedYear=item=>done(item)&&yearOf(item.data||item.updated_at)===year;
+  const active=games.filter(touched),finished=games.filter(finishedYear);
+  const genreHours=new Map(),platforms=new Map(),months=new Array(12).fill(0);
+  for(const g of active){for(const name of genres(g))genreHours.set(name,(genreHours.get(name)||0)+Math.max(1,hours(g)));const p=String(g.plataforma||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();if(p)platforms.set(p,(platforms.get(p)||0)+1)}
+  for(const g of finished){const m=monthOf(g.data||g.updated_at);if(m>=0)months[m]++}
+  const busiest=months.some(Boolean)?months.indexOf(Math.max(...months)):-1;
+  const media=['filmes','series','animes'].map(key=>({key,rows:(collections[key]||[]).filter(r=>r&&done(r)&&yearOf(r.data||r.updated_at)===year)}));
+  return {
+   year,
+   finished:finished.filter(g=>statusOf(g.status)==='finished').length,
+   platinum:finished.filter(g=>statusOf(g.status)==='platinum').length,
+   started:games.filter(g=>yearOf(g.inicio||g.created_at)===year).length,
+   abandoned:active.filter(g=>statusOf(g.status)==='abandoned').length,
+   hours:Math.round(active.reduce((s,g)=>s+hours(g),0)),
+   mostPlayed:[...active].filter(g=>hours(g)>0).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
+   completed:[...finished].sort((a,b)=>String(a.data||a.updated_at).localeCompare(String(b.data||b.updated_at))),
+   bestRated:[...active].filter(g=>score(g.nota)>0).sort((a,b)=>score(b.nota)-score(a.nota)||hours(b)-hours(a)).slice(0,5),
+   longest:[...finished].sort((a,b)=>hours(b)-hours(a))[0]||null,
+   genre:top(genreHours),platform:top(platforms),
+   busiestMonth:busiest>=0?{name:MONTHS[busiest],count:months[busiest]}:null,
+   media:Object.fromEntries(media.map(m=>[m.key,m.rows.length]))
+  };
+ }
+ const available=(date=new Date())=>date.getMonth()===11;
+ window.BatRetrospective={compute,score,available};
+ if(typeof document==='undefined'||typeof navigate!=='function')return;
+
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmtHours=h=>Math.round(h).toLocaleString('pt-BR')+' h';
+ const cover=item=>{try{return typeof coverUrl==='function'?coverUrl(item.capa):item.capa}catch{return ''}};
+ async function image(item){const url=cover(item);if(!url)return '';try{return typeof loadPublicCover==='function'?await loadPublicCover(url,5,false):await api.coverImage(url)}catch{return ''}}
+ async function collections(){const keys=['jogos','filmes','series','animes'],rows=await Promise.all(keys.map(k=>api.library(k).then(r=>Array.isArray(r)?r.flat():[]).catch(()=>[])));return Object.fromEntries(keys.map((k,i)=>[k,rows[i]]))}
+
+ function poster(item,index,extra=''){return `<figure class="retro-poster" style="--i:${index}"><div class="retro-poster-art"><img alt="" data-retro-cover="${index}"></div><figcaption><b>${esc(item.nome)}</b>${extra?`<small>${esc(extra)}</small>`:''}</figcaption></figure>`}
+ async function render(){
+  const year=new Date().getFullYear();
+  if(typeof setPage==='function')setPage('Retrospectiva '+year,'SEU ANO NA CAVERNA');
+  const content=document.querySelector('#content');content.className='content retro-year';
+  content.innerHTML='<div class="loading">Montando sua retrospectiva…</div>';
+  const data=compute(await collections(),year);if(state.current!=='retrospective')return;
+  const items=[...data.mostPlayed,...data.completed.slice(0,12),...data.bestRated];
+  const stat=(value,label)=>`<div class="retro-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
+  content.innerHTML=`
+   <section class="retro-hero"><small>RETROSPECTIVA</small><h1>${year}</h1><p>Seu ano em jogos, histórias e conquistas.</p>
+    <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'jogadas')}${stat(data.started,'começados')}</div>
+    <button class="primary retro-save" id="retroSave">Salvar como imagem</button><p class="retro-save-status" role="status"></p></section>
+   ${data.mostPlayed.length?`<section class="retro-block"><h2>Mais jogados</h2><div class="retro-row">${data.mostPlayed.map((g,i)=>poster(g,i,fmtHours(Number(String(g.horas).replace(',','.'))||0))).join('')}</div></section>`:''}
+   ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.slice(0,12).map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
+   ${data.bestRated.length?`<section class="retro-block"><h2>Melhor avaliados</h2><div class="retro-row">${data.bestRated.map((g,i)=>poster(g,data.mostPlayed.length+Math.min(12,data.completed.length)+i,String(g.nota||'').replace(/^[^\p{L}]+/u,''))).join('')}</div></section>`:''}
+   <section class="retro-block retro-facts"><h2>Seu perfil</h2><div class="retro-fact-grid">
+    ${data.genre?`<div><span>Gênero favorito</span><b>${esc(data.genre.name)}</b></div>`:''}
+    ${data.platform?`<div><span>Plataforma</span><b>${esc(data.platform.name)}</b></div>`:''}
+    ${data.busiestMonth?`<div><span>Mês mais ativo</span><b>${esc(data.busiestMonth.name)}</b><small>${data.busiestMonth.count} zerados</small></div>`:''}
+    ${data.longest?`<div><span>Jornada mais longa</span><b>${esc(data.longest.nome)}</b><small>${fmtHours(Number(String(data.longest.horas).replace(',','.'))||0)}</small></div>`:''}
+    <div><span>Filmes, séries e animes</span><b>${data.media.filmes+data.media.series+data.media.animes}</b><small>${data.media.filmes} filmes · ${data.media.series} séries · ${data.media.animes} animes</small></div>
+   </div></section>
+   ${!items.length?`<p class="empty">Ainda não há jogos com datas em ${year}. Atualize status e datas na sua biblioteca para montar a retrospectiva.</p>`:''}`;
+  const covers=new Map();
+  items.forEach((item,i)=>{void image(item).then(src=>{covers.set(item,src);const img=content.querySelector(`[data-retro-cover="${i}"]`);if(src&&img){img.src=src;img.closest('.retro-poster')?.classList.add('ready')}})});
+  content.querySelector('#retroSave').onclick=async event=>{const button=event.currentTarget,status=content.querySelector('.retro-save-status');button.disabled=true;status.textContent='Gerando imagem…';
+   try{const png=await card(data,covers);const saved=await invoke('save_retrospective_image',{input:{year,base64:png.split(',')[1]}});status.textContent='Imagem salva em Downloads: '+(saved?.name||'');}catch(e){status.textContent=typeof failure==='function'?failure(e):String(e?.message||e)}finally{button.disabled=false}};
+ }
+
+ // Cartão para compartilhar: cores do tema atual, números grandes e até 5 capas.
+ async function card(data,covers){
+  const W=1080,H=1350,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const x=canvas.getContext('2d');
+  const css=getComputedStyle(document.documentElement),token=(n,f)=>css.getPropertyValue(n).trim()||f;
+  const hex=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f,bg=hex(token('--bg',''),'#07121b'),panel=hex(token('--panel',''),'#101f2b'),accent=hex(token('--accent',''),'#7947f5'),text=hex(token('--text',''),'#edf4fa');
+  const grad=x.createLinearGradient(0,0,W,H);grad.addColorStop(0,panel);grad.addColorStop(1,bg);x.fillStyle=grad;x.fillRect(0,0,W,H);
+  const glow=x.createRadialGradient(W*.85,120,10,W*.85,120,620);glow.addColorStop(0,accent+'66');glow.addColorStop(1,accent+'00');x.fillStyle=glow;x.fillRect(0,0,W,H);
+  await document.fonts?.ready;const font=(w,s)=>`${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
+  x.fillStyle=accent;x.font=font(700,26);x.fillText('RETROSPECTIVA BATCAVERNA',80,120);
+  x.fillStyle=text;x.font=font(800,220);x.fillText(String(data.year),70,330);
+  const stats=[[data.finished+data.platinum,'zerados'],[data.platinum,'platinados'],[fmtHours(data.hours),'jogadas'],[data.started,'começados']];
+  stats.forEach(([v,l],i)=>{const cx=80+(i%2)*470,cy=450+Math.floor(i/2)*150;x.fillStyle=text;x.font=font(800,72);x.fillText(String(v),cx,cy);x.globalAlpha=.7;x.font=font(500,30);x.fillText(l,cx,cy+44);x.globalAlpha=1});
+  x.fillStyle=text;x.font=font(700,34);x.fillText(data.mostPlayed.length?'Mais jogados':'Zerados no ano',80,820);
+  const list=(data.mostPlayed.length?data.mostPlayed:data.completed).slice(0,5),cw=172,ch=258,gap=20;
+  for(let i=0;i<list.length;i++){const px=80+i*(cw+gap),py=860;x.save();roundRect(x,px,py,cw,ch,16);x.clip();x.fillStyle=accent+'33';x.fillRect(px,py,cw,ch);
+   const src=covers.get(list[i]);if(src){try{const im=await load(src);const r=Math.max(cw/im.width,ch/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}
+   x.restore();x.fillStyle=text;x.font=font(600,22);x.fillText(clip(x,list[i].nome,cw),px,py+ch+34)}
+  const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name]].filter(Boolean);
+  facts.forEach(([l,v],i)=>{const cx=80+i*470;x.globalAlpha=.7;x.fillStyle=text;x.font=font(500,26);x.fillText(l,cx,1230);x.globalAlpha=1;x.font=font(700,34);x.fillText(clip(x,v,430),cx,1272)});
+  return canvas.toDataURL('image/png');
+ }
+ const load=src=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=src});
+ const clip=(x,t,w)=>{t=String(t||'');if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+ function roundRect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+
+ // Entrada no menu e convite no Início, só em dezembro.
+ function installEntry(){
+  if(!available())return;
+  const anchor=document.querySelector('#mainNav [data-view="recommendations"]');
+  if(anchor&&!document.querySelector('#mainNav [data-view="retrospective"]')){const b=anchor.cloneNode(true);b.dataset.view='retrospective';b.classList.remove('active');b.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/></svg><span>Retrospectiva</span>';b.onclick=()=>navigate('retrospective');anchor.after(b)}
+ }
+ function invite(){
+  if(!available()||state.current!=='home')return;const content=document.querySelector('#content');if(!content||content.querySelector('.retro-invite'))return;
+  const year=new Date().getFullYear(),box=document.createElement('button');box.type='button';box.className='retro-invite';box.innerHTML=`<small>CHEGOU</small><b>Sua Retrospectiva ${year}</b><span>Veja seus mais jogados, zerados do ano e salve como imagem ›</span>`;box.onclick=()=>navigate('retrospective');
+  const first=content.querySelector('.studio-welcome');first?first.after(box):content.prepend(box);
+ }
+ const base=navigate;
+ navigate=async function(view,...args){
+  if(view==='retrospective'){state.current=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.body.dataset.screen=view;try{await render()}catch(e){if(typeof errorCard==='function')errorCard(e)}return}
+  const result=await base.call(this,view,...args);invite();return result;
+ };
+ installEntry();new MutationObserver(installEntry).observe(document.querySelector('#mainNav')||document.body,{childList:true,subtree:true});
+ new MutationObserver(()=>invite()).observe(document.querySelector('#content')||document.body,{childList:true});
+})();
