@@ -14,7 +14,7 @@ final class TitleDetailsHero {
   int pad=NativeSheet.dp(c,14);hero.setPadding(pad,pad,pad,pad);hero.setBackground(AppStyle.surface(hero,NativeTheme.panelDark(c),20));
   FrameLayout artwork=new FrameLayout(c);artwork.setTag("title-details-artwork");artwork.setBackground(AppStyle.shape(artwork,NativeTheme.panelDark(c),14));artwork.setClipToOutline(true);
   TextView placeholder=NativeSheet.text(c,media?"▶":"🎮",32,NativeTheme.accent(c));placeholder.setGravity(Gravity.CENTER);artwork.addView(placeholder,new FrameLayout.LayoutParams(-1,-1));
-  ImageView art=new ImageView(c);art.setScaleType(ImageView.ScaleType.FIT_CENTER);art.setContentDescription("Capa de "+value(item,"nome","título"));artwork.addView(art,new FrameLayout.LayoutParams(-1,-1));
+  ImageView art=new ImageView(c);art.setScaleType(ImageView.ScaleType.CENTER_CROP);art.setContentDescription("Capa de "+value(item,"nome","título"));artwork.addView(art,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout.LayoutParams imageLayout=new LinearLayout.LayoutParams(NativeSheet.dp(c,stacked?104:88),NativeSheet.dp(c,stacked?156:132));imageLayout.gravity=Gravity.CENTER_HORIZONTAL;hero.addView(artwork,imageLayout);MobileArtworkLoader.load(art,item,media,true);
   LinearLayout heading=new LinearLayout(c);heading.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(stacked?-1:0,-2,stacked?0:1);lp.setMargins(stacked?0:pad,stacked?pad:0,0,0);hero.addView(heading,lp);
   TextView eyebrow=NativeSheet.text(c,readOnly?"COLEÇÃO DESTE PERFIL":media?"NA SUA COLEÇÃO":"NA SUA BIBLIOTECA",10,NativeTheme.accent(c));eyebrow.setLetterSpacing(.06f);heading.addView(eyebrow);
