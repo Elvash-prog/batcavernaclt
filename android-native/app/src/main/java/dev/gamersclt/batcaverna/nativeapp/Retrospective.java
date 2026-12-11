@@ -98,8 +98,13 @@ final class Retrospective {
   int w=NativeSheet.dp(c,112);for(JSONObject g:games){LinearLayout item=new LinearLayout(c);item.setOrientation(LinearLayout.VERTICAL);item.setContentDescription(g.optString("nome")+", "+caption.of(g));
    ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f),NativeTheme.panel(c)});ph.setCornerRadius(NativeSheet.dp(c,12));img.setBackground(ph);img.setClipToOutline(true);
    item.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,g,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));if(!covers.containsKey(g))covers.put(g,img);
-   TextView name=NativeSheet.text(c,g.optString("nome"),13,0xfff3effa);name.setTypeface(null,Typeface.BOLD);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(0,NativeSheet.dp(c,6),0,0);item.addView(name,new LinearLayout.LayoutParams(w,-2));
-   TextView sub=NativeSheet.text(c,caption.of(g),11,0xffb2a9c1);sub.setSingleLine(true);item.addView(sub,new LinearLayout.LayoutParams(w,-2));
+   TextView name=NativeSheet.text(c,g.optString("nome"),14,0xfff3effa);name.setTypeface(null,Typeface.BOLD);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(0,NativeSheet.dp(c,8),0,0);item.addView(name,new LinearLayout.LayoutParams(w,-2));
+   String cap=caption.of(g);boolean plat=cap.startsWith("Platina"),fin=cap.startsWith("Zerado"),hrs=cap.endsWith(" h");
+   TextView sub=NativeSheet.text(c,(plat?"🏆 ":fin?"✓ ":hrs?"⏱ ":"")+cap,12,plat?0xfff5d77a:fin?0xff6ee7a8:0xfff3effa);sub.setTypeface(null,Typeface.BOLD);sub.setSingleLine(true);sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+   int px=NativeSheet.dp(c,9),py=NativeSheet.dp(c,4);sub.setPadding(px,py,px,py);GradientDrawable pill=new GradientDrawable();pill.setCornerRadius(NativeSheet.dp(c,999));pill.setColor(plat?0x24f5d77a:fin?0x216ee7a8:(NativeTheme.accent(c)&0xffffff)|0x38000000);sub.setBackground(pill);
+   LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-2,-2);sp.topMargin=NativeSheet.dp(c,6);item.addView(sub,sp);
+   // Toque abre os detalhes só para leitura.
+   item.setClickable(true);item.setFocusable(true);item.setOnClickListener(v->{try{JSONObject view=new JSONObject(g.toString());view.put("_readonly",true);TitleDetailsDialog.show(c,view,false,(i,d)->{});}catch(JSONException ignored){}});
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.setMargins(0,0,NativeSheet.dp(c,12),0);row.addView(item,lp);}
  }
  private static void fact(Context c,LinearLayout body,String label,String value){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.panel(c));box.setBackground(bg);

@@ -20,9 +20,18 @@ body #appShell #content.retro-year > * { max-width: none !important; margin-inli
 .retro-poster-art { aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, var(--panel)), var(--panel)); }
 .retro-poster-art img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
 .retro-poster.ready img { opacity: 1; }
-.retro-poster figcaption { margin-top: 10px; display: grid; gap: 2px; }
-.retro-poster figcaption b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.retro-poster figcaption small { font-size: 12px; color: color-mix(in srgb, var(--text) 62%, transparent); }
+.retro-poster { cursor: pointer; border-radius: 16px; outline: none; }
+.retro-poster-art { transition: transform .2s ease, box-shadow .2s ease; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); }
+.retro-poster:hover .retro-poster-art, .retro-poster:focus-visible .retro-poster-art { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0, 0, 0, .38), 0 0 0 2px var(--accent); }
+.retro-poster figcaption { margin-top: 12px; display: grid; gap: 8px; justify-items: start; }
+.retro-poster figcaption b { max-width: 100%; font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.retro-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; letter-spacing: .01em;
+  color: color-mix(in srgb, var(--text) 85%, transparent); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.retro-tag-platinum { color: #f5d77a; background: rgba(245, 215, 122, .14); }
+.retro-tag-finished { color: #6ee7a8; background: rgba(110, 231, 168, .13); }
+.retro-tag-hours { color: var(--text); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+body.light-theme .retro-tag-platinum { color: #8a6400; background: rgba(184, 134, 11, .14); }
+body.light-theme .retro-tag-finished { color: #0f7a46; background: rgba(15, 122, 70, .12); }
 .retro-fact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .retro-fact-grid > div { display: grid; gap: 4px; padding: 20px; border-radius: 16px; background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .retro-fact-grid span { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 60%, transparent); }
