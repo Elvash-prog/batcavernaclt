@@ -110,21 +110,35 @@ final class Retrospective {
  private static void fact(Context c,LinearLayout body,String label,String value){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.panel(c));box.setBackground(bg);
   box.addView(NativeSheet.text(c,label.toUpperCase(new Locale("pt","BR")),11,0xffb2a9c1));TextView v=NativeSheet.text(c,value,17,0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setPadding(0,NativeSheet.dp(c,4),0,0);box.addView(v);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
 
- // Cartão 1080×1350 nas cores do tema, com até 5 capas já carregadas na tela.
+ // Cartão story 9:16 (1620×2880) nas cores do tema: números, mais jogados, grade dos zerados e perfil.
  static Bitmap card(Context c,Summary s,Map<JSONObject,ImageView> covers){
-  int W=1080,H=1350;Bitmap out=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);Canvas x=new Canvas(out);int accent=NativeTheme.accent(c),text=NativeTheme.light(c)?0xff242033:0xfff3effa,muted=NativeTheme.light(c)?0xff62596f:0xffb2a9c1;
+  final int W=1080,H=1920;final float S=1.5f;Bitmap out=Bitmap.createBitmap(Math.round(W*S),Math.round(H*S),Bitmap.Config.ARGB_8888);Canvas x=new Canvas(out);x.scale(S,S);
+  int accent=NativeTheme.accent(c),text=NativeTheme.light(c)?0xff242033:0xfff3effa,muted=NativeTheme.light(c)?0xff62596f:0xffb2a9c1;
   Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setShader(new LinearGradient(0,0,W,H,NativeTheme.panel(c),NativeTheme.backgroundEnd(c),Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);
-  p.setShader(new RadialGradient(W*.85f,120,620,(accent&0xffffff)|0x66000000,accent&0xffffff,Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);p.setShader(null);
-  Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);t.setColor(accent);t.setTextSize(26);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText("RETROSPECTIVA BATCAVERNA",80,120,t);
-  t.setColor(text);t.setTextSize(220);x.drawText(String.valueOf(s.year),70,330,t);
+  p.setShader(new RadialGradient(W*.85f,140,700,(accent&0xffffff)|0x66000000,accent&0xffffff,Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);p.setShader(null);
+  Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);Typeface bold=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);
+  t.setColor(accent);t.setTextSize(28);t.setTypeface(bold);x.drawText("RETROSPECTIVA BATCAVERNA",80,130,t);
+  t.setColor(text);t.setTextSize(230);x.drawText(String.valueOf(s.year),66,350,t);
   String[][] stats={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"em jogos de história"},{String.valueOf(s.started),"começados"}};
-  for(int i=0;i<4;i++){float cx=80+(i%2)*470,cy=450+(i/2)*150;t.setColor(text);t.setTextSize(72);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(stats[i][0],cx,cy,t);t.setColor(muted);t.setTextSize(30);t.setTypeface(Typeface.DEFAULT);x.drawText(stats[i][1],cx,cy+44,t);}
-  List<JSONObject> list=s.mostPlayed.isEmpty()?s.completed:s.mostPlayed;t.setColor(text);t.setTextSize(34);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(s.mostPlayed.isEmpty()?"Zerados no ano":"Mais jogados",80,820,t);
-  int cw=172,ch=258,gap=20;for(int i=0;i<Math.min(5,list.size());i++){float px=80+i*(cw+gap),py=860;RectF r=new RectF(px,py,px+cw,py+ch);Path clip=new Path();clip.addRoundRect(r,16,16,Path.Direction.CW);x.save();x.clipPath(clip);Paint ph=new Paint();ph.setColor((accent&0xffffff)|0x33000000);x.drawRect(r,ph);
-   ImageView view=covers.get(list.get(i));if(view!=null&&view.getDrawable()!=null&&view.getDrawable().getIntrinsicWidth()>0){android.graphics.drawable.Drawable d=view.getDrawable();int iw=d.getIntrinsicWidth(),ih=d.getIntrinsicHeight();float sc=Math.max(cw/(float)iw,ch/(float)ih);int dw=Math.round(iw*sc),dh=Math.round(ih*sc);int left=Math.round(px+(cw-dw)/2f),top=Math.round(py+(ch-dh)/2f);android.graphics.Rect old=d.copyBounds();d.setBounds(left,top,left+dw,top+dh);d.draw(x);d.setBounds(old);}
-   x.restore();t.setColor(text);t.setTextSize(22);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(ellipsize(t,list.get(i).optString("nome"),cw),px,py+ch+34,t);}
-  String[][] facts={{"Gênero favorito",s.genre},{"Mês mais ativo",s.busiestMonth}};int col=0;for(String[] f:facts){if(f[1].isEmpty())continue;float cx=80+col*470;t.setColor(muted);t.setTextSize(26);t.setTypeface(Typeface.DEFAULT);x.drawText(f[0],cx,1230,t);t.setColor(text);t.setTextSize(34);t.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));x.drawText(ellipsize(t,f[1],430),cx,1272,t);col++;}
+  for(int i=0;i<4;i++){float cx=80+(i%2)*470,cy=480+(i/2)*150;t.setColor(text);t.setTextSize(76);t.setTypeface(bold);x.drawText(stats[i][0],cx,cy,t);t.setColor(muted);t.setTextSize(30);t.setTypeface(Typeface.DEFAULT);x.drawText(stats[i][1],cx,cy+44,t);}
+  float y=820;
+  if(!s.mostPlayed.isEmpty()){t.setColor(text);t.setTextSize(38);t.setTypeface(bold);x.drawText("Mais jogados",80,y,t);float cw=170,ch=255,gap=17;
+   for(int i=0;i<Math.min(5,s.mostPlayed.size());i++){JSONObject g=s.mostPlayed.get(i);float px=80+i*(cw+gap);poster(x,covers.get(g),px,y+30,cw,ch,16,accent);t.setColor(text);t.setTextSize(22);t.setTypeface(bold);x.drawText(ellipsize(t,g.optString("nome"),cw),px,y+30+ch+34,t);t.setColor(muted);t.setTextSize(20);t.setTypeface(Typeface.DEFAULT);x.drawText(fmtHours(hours(g)),px,y+30+ch+62,t);}
+   y+=30+255+110;}
+  if(!s.completed.isEmpty()){int total=s.completed.size(),shown=Math.min(total,total>16?15:16);t.setColor(text);t.setTextSize(38);t.setTypeface(bold);String title="Zerados em "+s.year;x.drawText(title,80,y,t);float tw=t.measureText(title);t.setColor(muted);t.setTextSize(26);t.setTypeface(Typeface.DEFAULT);x.drawText(total+" jogos",80+tw+20,y,t);
+   int cols=8;float gap=12,cw=(W-160-gap*(cols-1))/cols,ch=cw*1.5f;
+   for(int i=0;i<shown;i++){float px=80+(i%cols)*(cw+gap),py=y+30+(i/cols)*(ch+gap);poster(x,covers.get(s.completed.get(i)),px,py,cw,ch,10,accent);}
+   if(total>shown){int i=shown;float px=80+(i%cols)*(cw+gap),py=y+30+(i/cols)*(ch+gap);Paint box=new Paint(Paint.ANTI_ALIAS_FLAG);box.setColor((accent&0xffffff)|0x40000000);x.drawRoundRect(new RectF(px,py,px+cw,py+ch),10,10,box);t.setColor(text);t.setTextSize(30);t.setTypeface(bold);t.setTextAlign(Paint.Align.CENTER);x.drawText("+"+(total-shown),px+cw/2,py+ch/2+10,t);t.setTextAlign(Paint.Align.LEFT);}
+   y+=30+(float)Math.ceil(Math.min(16,total)/(double)cols)*(ch+gap)+70;}
+  List<String[]> facts=new ArrayList<>();if(!s.genre.isEmpty())facts.add(new String[]{"Gênero favorito",s.genre});if(!s.busiestMonth.isEmpty())facts.add(new String[]{"Mês mais ativo",s.busiestMonth});if(s.longest!=null)facts.add(new String[]{"Jornada mais longa",s.longest.optString("nome")});
+  float fy=Math.max(y,H-230);for(int i=0;i<facts.size();i++){float cx=80+i*310;t.setColor(muted);t.setTextSize(24);t.setTypeface(Typeface.DEFAULT);x.drawText(facts.get(i)[0],cx,fy,t);t.setColor(text);t.setTextSize(32);t.setTypeface(bold);x.drawText(ellipsize(t,facts.get(i)[1],290),cx,fy+42,t);}
+  t.setColor(muted);t.setTextSize(22);t.setTypeface(bold);x.drawText("BatCaverna CLT",80,H-60,t);
   return out;
+ }
+ private static void poster(Canvas x,ImageView view,float px,float py,float cw,float ch,float r,int accent){
+  RectF rect=new RectF(px,py,px+cw,py+ch);Path clip=new Path();clip.addRoundRect(rect,r,r,Path.Direction.CW);x.save();x.clipPath(clip);Paint ph=new Paint();ph.setColor((accent&0xffffff)|0x33000000);x.drawRect(rect,ph);
+  if(view!=null&&view.getDrawable()!=null&&view.getDrawable().getIntrinsicWidth()>0){android.graphics.drawable.Drawable d=view.getDrawable();int iw=d.getIntrinsicWidth(),ih=d.getIntrinsicHeight();float sc=Math.max(cw/iw,ch/ih);int dw=Math.round(iw*sc),dh=Math.round(ih*sc);int left=Math.round(px+(cw-dw)/2f),top=Math.round(py+(ch-dh)/2f);android.graphics.Rect old=d.copyBounds();d.setBounds(left,top,left+dw,top+dh);d.draw(x);d.setBounds(old);}
+  x.restore();
  }
  private static String ellipsize(Paint p,String value,float width){String t=value==null?"":value;if(p.measureText(t)<=width)return t;while(t.length()>1&&p.measureText(t+"…")>width)t=t.substring(0,t.length()-1);return t+"…";}
 

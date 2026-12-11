@@ -4,7 +4,7 @@ use super::*;
 pub struct RetrospectiveImage { year: u32, base64: String }
 #[tauri::command]
 pub fn save_retrospective_image(app: AppHandle, input: RetrospectiveImage) -> Result<Value, String> {
-    if !(2000..=2200).contains(&input.year) || input.base64.len() > 16_000_000 { return Err("Imagem inválida.".into()); }
+    if !(2000..=2200).contains(&input.year) || input.base64.len() > 32_000_000 { return Err("Imagem inválida.".into()); }
     let bytes = base64::engine::general_purpose::STANDARD.decode(input.base64.as_bytes()).map_err(|_| "Imagem inválida.".to_string())?;
     if !bytes.starts_with(&[137, 80, 78, 71, 13, 10, 26, 10]) { return Err("Imagem inválida.".into()); }
     let downloads = app.path().download_dir().map_err(|_| "Pasta Downloads indisponível.")?;
