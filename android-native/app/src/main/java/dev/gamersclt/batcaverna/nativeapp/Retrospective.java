@@ -124,7 +124,7 @@ final class Retrospective {
   float y=820;
   if(!s.mostPlayed.isEmpty()){t.setColor(text);t.setTextSize(38);t.setTypeface(bold);x.drawText("Mais jogados",80,y,t);float cw=170,ch=255,gap=17;
    for(int i=0;i<Math.min(5,s.mostPlayed.size());i++){JSONObject g=s.mostPlayed.get(i);float px=80+i*(cw+gap);poster(x,covers.get(g),px,y+30,cw,ch,16,accent);t.setColor(text);t.setTextSize(22);t.setTypeface(bold);x.drawText(ellipsize(t,g.optString("nome"),cw),px,y+30+ch+34,t);t.setColor(muted);t.setTextSize(20);t.setTypeface(Typeface.DEFAULT);x.drawText(fmtHours(hours(g)),px,y+30+ch+62,t);}
-   y+=30+255+110;}
+   y+=30+255+150;}
   if(!s.completed.isEmpty()){int total=s.completed.size(),shown=Math.min(total,total>16?15:16);t.setColor(text);t.setTextSize(38);t.setTypeface(bold);String title="Zerados em "+s.year;x.drawText(title,80,y,t);float tw=t.measureText(title);t.setColor(muted);t.setTextSize(26);t.setTypeface(Typeface.DEFAULT);x.drawText(total+" jogos",80+tw+20,y,t);
    int cols=8;float gap=12,cw=(W-160-gap*(cols-1))/cols,ch=cw*1.5f;
    for(int i=0;i<shown;i++){float px=80+(i%cols)*(cw+gap),py=y+30+(i/cols)*(ch+gap);poster(x,covers.get(s.completed.get(i)),px,py,cw,ch,10,accent);}

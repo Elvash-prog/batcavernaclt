@@ -107,7 +107,7 @@
   let y=820;
   if(data.mostPlayed.length){x.fillStyle=text;x.font=font(700,38);x.fillText('Mais jogados',80,y);const list=data.mostPlayed.slice(0,5),cw=170,ch=255,gap=17;
    for(let i=0;i<list.length;i++){const px=80+i*(cw+gap);await poster(list[i],px,y+30,cw,ch,16);x.fillStyle=text;x.font=font(650,22);x.fillText(clip(x,list[i].nome,cw),px,y+30+ch+34);muted();x.font=font(500,20);x.fillText(fmtHours(Number(String(list[i].horas).replace(',','.'))||0),px,y+30+ch+62);solid()}
-   y+=30+255+110}
+   y+=30+255+150}
   if(data.completed.length){const total=data.completed.length,shown=data.completed.slice(0,total>16?15:16);x.fillStyle=text;x.font=font(700,38);const title=`Zerados em ${data.year}`,tw=x.measureText(title).width;x.fillText(title,80,y);muted();x.font=font(500,26);x.fillText(`${total} jogos`,80+tw+20,y);solid();
    const cols=8,gap=12,cw=(W-160-gap*(cols-1))/cols,ch=cw*1.5;
    for(let i=0;i<shown.length;i++){const px=80+(i%cols)*(cw+gap),py=y+30+Math.floor(i/cols)*(ch+gap);await poster(shown[i],px,py,cw,ch,10)}
