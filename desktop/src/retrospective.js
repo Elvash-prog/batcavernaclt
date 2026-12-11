@@ -88,24 +88,34 @@
  }
 
  // Cartão para compartilhar: cores do tema atual, números grandes e até 5 capas.
+ // Cartão para compartilhar (formato story 9:16, 1620×2880): números, mais jogados,
+ // grade com os zerados do ano e perfil, nas cores do tema atual.
  async function card(data,covers){
-  const W=1080,H=1350,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const x=canvas.getContext('2d');
+  const W=1080,H=1920,S=1.5,canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;const x=canvas.getContext('2d');x.scale(S,S);
   const css=getComputedStyle(document.documentElement),token=(n,f)=>css.getPropertyValue(n).trim()||f;
   const hex=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f,bg=hex(token('--bg',''),'#07121b'),panel=hex(token('--panel',''),'#101f2b'),accent=hex(token('--accent',''),'#7947f5'),text=hex(token('--text',''),'#edf4fa');
   const grad=x.createLinearGradient(0,0,W,H);grad.addColorStop(0,panel);grad.addColorStop(1,bg);x.fillStyle=grad;x.fillRect(0,0,W,H);
-  const glow=x.createRadialGradient(W*.85,120,10,W*.85,120,620);glow.addColorStop(0,accent+'66');glow.addColorStop(1,accent+'00');x.fillStyle=glow;x.fillRect(0,0,W,H);
-  await document.fonts?.ready;const font=(w,s)=>`${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
-  x.fillStyle=accent;x.font=font(700,26);x.fillText('RETROSPECTIVA BATCAVERNA',80,120);
-  x.fillStyle=text;x.font=font(800,220);x.fillText(String(data.year),70,330);
+  const glow=x.createRadialGradient(W*.85,140,10,W*.85,140,700);glow.addColorStop(0,accent+'66');glow.addColorStop(1,accent+'00');x.fillStyle=glow;x.fillRect(0,0,W,H);
+  await document.fonts?.ready;const family=getComputedStyle(document.body).fontFamily,font=(w,s)=>`${w} ${s}px ${family}`;
+  const muted=()=>{x.globalAlpha=.68},solid=()=>{x.globalAlpha=1};
+  const poster=async(item,px,py,cw,ch,r)=>{x.save();roundRect(x,px,py,cw,ch,r);x.clip();x.fillStyle=accent+'33';x.fillRect(px,py,cw,ch);const src=covers.get(item);
+   if(src&&!/^https?:/i.test(src)){try{const im=await load(src);const k=Math.max(cw/im.width,ch/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}x.restore()};
+  x.fillStyle=accent;x.font=font(700,28);x.fillText('RETROSPECTIVA BATCAVERNA',80,130);
+  x.fillStyle=text;x.font=font(800,230);x.fillText(String(data.year),66,350);
   const stats=[[data.finished+data.platinum,'zerados'],[data.platinum,'platinados'],[fmtHours(data.hours),'em jogos de história'],[data.started,'começados']];
-  stats.forEach(([v,l],i)=>{const cx=80+(i%2)*470,cy=450+Math.floor(i/2)*150;x.fillStyle=text;x.font=font(800,72);x.fillText(String(v),cx,cy);x.globalAlpha=.7;x.font=font(500,30);x.fillText(l,cx,cy+44);x.globalAlpha=1});
-  x.fillStyle=text;x.font=font(700,34);x.fillText(data.mostPlayed.length?'Mais jogados':'Zerados no ano',80,820);
-  const list=(data.mostPlayed.length?data.mostPlayed:data.completed).slice(0,5),cw=172,ch=258,gap=20;
-  for(let i=0;i<list.length;i++){const px=80+i*(cw+gap),py=860;x.save();roundRect(x,px,py,cw,ch,16);x.clip();x.fillStyle=accent+'33';x.fillRect(px,py,cw,ch);
-   const src=covers.get(list[i]);if(src&&!/^https?:/i.test(src)){try{const im=await load(src);const r=Math.max(cw/im.width,ch/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}
-   x.restore();x.fillStyle=text;x.font=font(600,22);x.fillText(clip(x,list[i].nome,cw),px,py+ch+34)}
-  const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name]].filter(Boolean);
-  facts.forEach(([l,v],i)=>{const cx=80+i*470;x.globalAlpha=.7;x.fillStyle=text;x.font=font(500,26);x.fillText(l,cx,1230);x.globalAlpha=1;x.font=font(700,34);x.fillText(clip(x,v,430),cx,1272)});
+  stats.forEach(([v,l],i)=>{const cx=80+(i%2)*470,cy=480+Math.floor(i/2)*150;x.fillStyle=text;solid();x.font=font(800,76);x.fillText(String(v),cx,cy);muted();x.font=font(500,30);x.fillText(l,cx,cy+44);solid()});
+  let y=820;
+  if(data.mostPlayed.length){x.fillStyle=text;x.font=font(700,38);x.fillText('Mais jogados',80,y);const list=data.mostPlayed.slice(0,5),cw=170,ch=255,gap=17;
+   for(let i=0;i<list.length;i++){const px=80+i*(cw+gap);await poster(list[i],px,y+30,cw,ch,16);x.fillStyle=text;x.font=font(650,22);x.fillText(clip(x,list[i].nome,cw),px,y+30+ch+34);muted();x.font=font(500,20);x.fillText(fmtHours(Number(String(list[i].horas).replace(',','.'))||0),px,y+30+ch+62);solid()}
+   y+=30+255+150}
+  if(data.completed.length){const total=data.completed.length,shown=data.completed.slice(0,total>16?15:16);x.fillStyle=text;x.font=font(700,38);const title=`Zerados em ${data.year}`,tw=x.measureText(title).width;x.fillText(title,80,y);muted();x.font=font(500,26);x.fillText(`${total} jogos`,80+tw+20,y);solid();
+   const cols=8,gap=12,cw=(W-160-gap*(cols-1))/cols,ch=cw*1.5;
+   for(let i=0;i<shown.length;i++){const px=80+(i%cols)*(cw+gap),py=y+30+Math.floor(i/cols)*(ch+gap);await poster(shown[i],px,py,cw,ch,10)}
+   if(total>shown.length){const i=shown.length,px=80+(i%cols)*(cw+gap),py=y+30+Math.floor(i/cols)*(ch+gap);x.save();roundRect(x,px,py,cw,ch,10);x.fillStyle=accent+'40';x.fill();x.fillStyle=text;x.font=font(800,30);x.textAlign='center';x.fillText('+'+(total-shown.length),px+cw/2,py+ch/2+10);x.restore()}
+   y+=30+Math.ceil(Math.min(16,total)/cols)*(ch+gap)+70}
+  const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name],data.longest&&['Jornada mais longa',data.longest.nome]].filter(Boolean);
+  const fy=Math.max(y,H-230);facts.forEach(([l,v],i)=>{const cx=80+i*310;muted();x.fillStyle=text;x.font=font(500,24);x.fillText(l,cx,fy);solid();x.font=font(700,32);x.fillText(clip(x,v,290),cx,fy+42)});
+  muted();x.fillStyle=text;x.font=font(600,22);x.fillText('BatCaverna CLT',80,H-60);solid();
   return canvas.toDataURL('image/png');
  }
  const load=src=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=src});

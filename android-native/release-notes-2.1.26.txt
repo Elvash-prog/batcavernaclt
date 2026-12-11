@@ -1,1 +1,0 @@
-Detalhes do jogo: a capa preenche o quadro, sem faixas nos cantos.
