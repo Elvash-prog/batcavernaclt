@@ -52,7 +52,7 @@
  const cover=item=>{try{return typeof coverUrl==='function'?coverUrl(item.capa):item.capa}catch{return ''}};
  async function collections(){const keys=['jogos','filmes','series','animes'],rows=await Promise.all(keys.map(k=>api.library(k).then(r=>Array.isArray(r)?r.flat():[]).catch(()=>[])));return Object.fromEntries(keys.map((k,i)=>[k,rows[i]]))}
 
- function poster(item,index,extra=''){return `<figure class="retro-poster" style="--i:${index}"><div class="retro-poster-art"><img alt="" src="icon.png" data-retro-cover="${index}" data-cover="${esc(cover(item))}" data-cover-name="${esc(item.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(item.steam_appid||'')}"></div><figcaption><b>${esc(item.nome)}</b>${extra?`<small>${esc(extra)}</small>`:''}</figcaption></figure>`}
+ function poster(item,index,extra=''){const kind=/platina/i.test(extra)?'platinum':/zerado/i.test(extra)?'finished':/ h$/.test(extra)?'hours':'note';return `<figure class="retro-poster" style="--i:${index}" tabindex="0" role="button" data-retro-open="${index}" aria-label="Ver detalhes de ${esc(item.nome)}"><div class="retro-poster-art"><img alt="" src="icon.png" data-retro-cover="${index}" data-cover="${esc(cover(item))}" data-cover-name="${esc(item.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(item.steam_appid||'')}"></div><figcaption><b title="${esc(item.nome)}">${esc(item.nome)}</b>${extra?`<span class="retro-tag retro-tag-${kind}">${kind==='hours'?'<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>':kind==='platinum'?'🏆 ':kind==='finished'?'✓ ':''}${esc(extra)}</span>`:''}</figcaption></figure>`}
  async function render(){
   const year=new Date().getFullYear();
   if(typeof setPage==='function')setPage('Retrospectiva '+year,'SEU ANO NA CAVERNA');
@@ -79,6 +79,9 @@
   // Mesmo carregamento das capas da biblioteca (capa salva, Steam ou busca), para a imagem ser a mesma.
   content.querySelectorAll('[data-retro-cover]').forEach(img=>{const ready=()=>{if(!/icon\.png$/.test(img.src))img.closest('.retro-poster')?.classList.add('ready')};img.addEventListener('load',ready);ready()});
   if(typeof hydrateCovers==='function')hydrateCovers(content);
+  // Clique abre os detalhes só para leitura (sem editar status, nota ou horas).
+  const open=i=>{const item=items[Number(i)];if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item},true)};
+  content.querySelectorAll('[data-retro-open]').forEach(el=>{el.addEventListener('click',()=>open(el.dataset.retroOpen));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.dataset.retroOpen)}})});
   const covers=new Map();const collect=()=>items.forEach((item,i)=>{const img=content.querySelector(`[data-retro-cover="${i}"]`);if(img&&img.complete&&img.naturalWidth&&!/icon\.png$/.test(img.src)&&!covers.has(item))covers.set(item,img.src)});
   content.querySelector('#retroSave').onclick=async event=>{const button=event.currentTarget,status=content.querySelector('.retro-save-status');button.disabled=true;status.textContent='Gerando imagem…';
    try{collect();const png=await card(data,covers);const saved=await invoke('save_retrospective_image',{input:{year,base64:png.split(',')[1]}});status.textContent='Imagem salva em Downloads: '+(saved?.name||'');}catch(e){status.textContent=typeof failure==='function'?failure(e):String(e?.message||e)}finally{button.disabled=false}};
