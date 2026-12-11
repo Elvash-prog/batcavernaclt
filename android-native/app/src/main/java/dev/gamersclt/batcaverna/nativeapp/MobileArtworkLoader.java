@@ -21,10 +21,19 @@ final class MobileArtworkLoader {
  private static void remember(android.content.SharedPreferences prefs,String owner,String key,String source){try{JSONObject choices=new JSONObject(prefs.getString("artwork_choices_v2:"+owner,"{}"));choices.put(key,source);while(choices.length()>512)choices.remove(choices.keys().next());prefs.edit().putString("artwork_choices_v2:"+owner,choices.toString()).apply();}catch(Exception ignored){}}
  private static void display(ImageView image,JSONObject item,boolean media,boolean vertical,String source){if(source!=null&&!source.isEmpty())AccountImageLoader.loadArtwork(image,source,item.optString("capa"));else AccountImageLoader.loadMobile(image,item.optString("capa"),media?"":item.optString("steam_appid"),vertical,media?null:()->steamFallback(image,item));}
  interface SelectedImage {void display(ImageView image,String source);}
- static void load(ImageView image,JSONObject item,boolean media,boolean vertical){SensitiveCover.load(image,item,()->load(image,item,media,vertical,AccountImageLoader::load));}
+ // A capa salva pode ter saído do ar (a Steam mudou o endereço de muitas artes): se ela
+ // falhar, procura outra pelo nome e App ID, sem alterar o que está salvo.
+ static void load(ImageView image,JSONObject item,boolean media,boolean vertical){SensitiveCover.load(image,item,()->{String capa=item.optString("capa");
+  if(capa.trim().isEmpty()||capa.equals("null")){load(image,item,media,vertical,AccountImageLoader::load);return;}
+  AccountImageLoader.loadMobile(image,capa,media?"":item.optString("steam_appid"),vertical,()->lookup(image,item,media,vertical));});}
  static void load(ImageView image,JSONObject item,boolean media,boolean vertical,SelectedImage selected){
   String fallback=item.optString("capa");
   if(!fallback.trim().isEmpty()&&!fallback.equals("null")){selected.display(image,fallback);return;}
+  lookup(image,item,media,vertical);
+ }
+ /** Escolhe a arte pela busca (Steam, IGDB), guardando a escolha no aparelho. */
+ static void lookup(ImageView image,JSONObject item,boolean media,boolean vertical){
+  String fallback=item.optString("capa");
   android.content.SharedPreferences prefs=SessionPreferences.get(image.getContext());String owner=prefs.getString("user_id",""),choice=choiceKey(item,media,vertical),key=owner+":"+choice;
   String cached=saved(prefs,owner,choice);if(cached!=null){display(image,item,media,vertical,cached);return;}
   image.setTag(new Object());
