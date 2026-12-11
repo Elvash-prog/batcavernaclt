@@ -1,2 +1,0 @@
-Retrospectiva: toque ou clique num jogo para ver os detalhes (só leitura).
-Etiquetas de Platina, Zerado e horas com ícone e cor própria; nomes maiores.

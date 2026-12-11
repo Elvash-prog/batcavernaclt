@@ -181,3 +181,6 @@ body.refined-ui #content .game-feed-art { aspect-ratio: 2 / 3; max-height: 300px
 
 /* Menu compacto: o botão de status vira o pontinho no canto da foto e o resto da foto abre o perfil. */
 .sidebar-compact .account-status-toggle { inset: auto 6px 6px auto !important; width: 18px !important; height: 18px !important; border-radius: 50% !important; }
+
+/* Detalhes: a capa assume o próprio formato (sem faixas nos cantos); a altura segue o layout. */
+body.refined-ui .detail-poster > img { width: auto !important; max-width: 100%; object-fit: contain; background: none !important; display: block; margin-inline: auto; }
