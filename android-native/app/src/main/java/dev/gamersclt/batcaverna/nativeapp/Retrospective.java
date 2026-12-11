@@ -82,7 +82,7 @@ final class Retrospective {
   body.addView(hero);
   Map<JSONObject,ImageView> covers=new LinkedHashMap<>();
   section(c,body,"Mais jogados",s.mostPlayed,covers,g->fmtHours(hours(g)));
-  section(c,body,"Zerados em "+s.year,s.completed.size()>12?s.completed.subList(0,12):s.completed,covers,g->group(g).equals("Platinados")?"Platina":"Zerado");
+  section(c,body,"Zerados em "+s.year,s.completed,covers,g->group(g).equals("Platinados")?"Platina":"Zerado");
   section(c,body,"Melhor avaliados",s.bestRated,covers,g->g.optString("nota").replaceAll("^[^\\p{L}]+",""));
   TextView facts=NativeSheet.text(c,"Seu perfil",18,0xfff3effa);facts.setTypeface(null,Typeface.BOLD);facts.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));body.addView(facts);
   if(!s.genre.isEmpty())fact(c,body,"Gênero favorito",s.genre);if(!s.platform.isEmpty())fact(c,body,"Plataforma",s.platform);
