@@ -59,15 +59,15 @@
   const content=document.querySelector('#content');content.className='content retro-year';
   content.innerHTML='<div class="loading">Montando sua retrospectiva…</div>';
   const data=compute(await collections(),year);if(state.current!=='retrospective')return;
-  const items=[...data.mostPlayed,...data.completed.slice(0,12),...data.bestRated];
+  const items=[...data.mostPlayed,...data.completed,...data.bestRated];
   const stat=(value,label)=>`<div class="retro-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
   content.innerHTML=`
    <section class="retro-hero"><small>RETROSPECTIVA</small><h1>${year}</h1><p>Seu ano em jogos, histórias e conquistas.</p>
     <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'em jogos de história')}${stat(data.started,'começados')}</div>
     <button class="primary retro-save" id="retroSave">Salvar como imagem</button><p class="retro-save-status" role="status"></p></section>
    ${data.mostPlayed.length?`<section class="retro-block"><h2>Mais jogados</h2><div class="retro-row">${data.mostPlayed.map((g,i)=>poster(g,i,fmtHours(Number(String(g.horas).replace(',','.'))||0))).join('')}</div></section>`:''}
-   ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.slice(0,12).map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
-   ${data.bestRated.length?`<section class="retro-block"><h2>Melhor avaliados</h2><div class="retro-row">${data.bestRated.map((g,i)=>poster(g,data.mostPlayed.length+Math.min(12,data.completed.length)+i,String(g.nota||'').replace(/^[^\p{L}]+/u,''))).join('')}</div></section>`:''}
+   ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
+   ${data.bestRated.length?`<section class="retro-block"><h2>Melhor avaliados</h2><div class="retro-row">${data.bestRated.map((g,i)=>poster(g,data.mostPlayed.length+data.completed.length+i,String(g.nota||'').replace(/^[^\p{L}]+/u,''))).join('')}</div></section>`:''}
    <section class="retro-block retro-facts"><h2>Seu perfil</h2><div class="retro-fact-grid">
     ${data.genre?`<div><span>Gênero favorito</span><b>${esc(data.genre.name)}</b></div>`:''}
     ${data.platform?`<div><span>Plataforma</span><b>${esc(data.platform.name)}</b></div>`:''}
