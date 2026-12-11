@@ -24,8 +24,10 @@ function installRefinement(env){
  const isGame=item=>item.categoria==='jogos'||!item.categoria;
  const format=()=>ui.theme.cardFormat==='landscape'?'landscape':'poster';
  const coverFallback=async(url,name,appid,game,orientation,kind,year)=>{
-  if(url)return await api.coverImage(requiresMediaSigning(url)?await signed(url):url);
-  if(game&&name){try{const preferred=await chooseCover({nome:name,steam_appid:appid,categoria:'jogos'},orientation);if(preferred)return await api.coverImage(preferred)}catch{}}
+  // A capa salva pode ter saído do ar (a Steam mudou o endereço de muitas artes):
+  // se ela falhar, procura outra pelo nome e pelo App ID, sem alterar o que está salvo.
+  if(url){try{return await api.coverImage(requiresMediaSigning(url)?await signed(url):url)}catch{}}
+  if(game&&name){try{const preferred=await chooseCover({nome:name,steam_appid:appid,categoria:'jogos'},orientation);if(preferred&&preferred!==url)if(preferred)return await api.coverImage(preferred)}catch{}}
   if(game&&appid){const steam=`https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${appid}/${orientation==='poster'?'library_600x900.jpg':'header.jpg'}`;try{return await api.coverImage(steam)}catch{}}
   if(!game&&name){try{const provider=kind==='anime'?'anilist':'tmdb',mediaKind=kind==='series'?'tv':'movie',result=await api.catalog({provider,kind:mediaKind,query:name}),list=provider==='anilist'?result.data?.Page?.media:result.results,clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),exact=(list||[]).filter(x=>[x.name,x.original_name,x.original_title,x.title?.english,x.title?.romaji,typeof x.title==='string'?x.title:''].some(v=>clean(v)===clean(name))),release=x=>String(x.release_date||x.first_air_date||x.startDate?.year||'').slice(0,4),hit=exact.find(x=>year&&release(x)===String(year).slice(0,4))||(exact.length===1?exact[0]:null);if(!hit)throw Error('Correspondência ambígua');let source;if(provider==='anilist')source=orientation==='landscape'?hit.bannerImage||(hit.coverImage?.extraLarge||hit.coverImage?.large||hit.coverImage?.medium):(hit.coverImage?.extraLarge||hit.coverImage?.large||hit.coverImage?.medium);else{const path=orientation==='landscape'?hit.backdrop_path||hit.poster_path:hit.poster_path||hit.backdrop_path;if(path)source=`https://image.tmdb.org/t/p/${orientation==='landscape'?'w1280':'w500'}${path}`}if(source)return await api.coverImage(source)}catch{}}
   if(url){try{return await api.coverImage(requiresMediaSigning(url)?await signed(url):url)}catch{}}

@@ -1,3 +1,0 @@
-Retrospectiva mostra só os jogos zerados ou platinados no ano: horas, mais jogados, melhor avaliados, gênero e plataforma.
-Mês mais ativo com inicial maiúscula.
-Capas da retrospectiva usam as mesmas imagens da biblioteca.

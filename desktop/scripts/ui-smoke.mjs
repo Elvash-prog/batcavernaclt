@@ -2590,7 +2590,12 @@ try {
   });
   assert.equal(fixedCoverChoices.frames,6);assert.equal(oldHintRequests,0);
   assert.ok(fixedCoverChoices.healthy.every(x=>x.c==='cover_image'&&['https://images.igdb.com/igdb/image/upload/t_1080p/pinned-choice.jpg','https://cdn2.steamgriddb.com/grid/pinned-choice.png'].includes(x.p.url)));
-  assert.ok(fixedCoverChoices.failed.length>0&&fixedCoverChoices.failed.every(x=>x.c==='cover_image'&&x.p.url.endsWith('/pinned-offline.jpg')));
+  // Capa salva fora do ar: primeiro tenta a própria capa e depois procura outra pelo App ID/nome,
+  // sem voltar a uma escolha antiga guardada no PC.
+  const failedUrls=fixedCoverChoices.failed.filter(x=>x.c==='cover_image').map(x=>x.p.url);
+  assert.ok(failedUrls[0]?.endsWith('/pinned-offline.jpg'),failedUrls.join(','));
+  assert.ok(failedUrls.some(url=>url.includes('/424242/')),'saved cover failure looks up current artwork: '+failedUrls.join(','));
+  assert.ok(!failedUrls.some(url=>url.includes('previous-cover-must-not-load')));
   await page.evaluate(() => showLogin());
   await page.locator("#loginScreen").waitFor({ state: "visible" });
   await page.locator('[data-auth="recover"]').click();

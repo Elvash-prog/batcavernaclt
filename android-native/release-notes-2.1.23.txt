@@ -1,0 +1,1 @@
+Capas que saíram do ar são substituídas automaticamente por outra arte (Steam, SteamGridDB ou IGDB), sem alterar a capa salva.
