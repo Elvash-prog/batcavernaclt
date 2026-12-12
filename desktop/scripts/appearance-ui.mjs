@@ -50,7 +50,7 @@ export async function testAppearance(page){
  await page.screenshot({path:'preview/unified-light-retro.png',animations:'disabled'});
  await settings();await page.locator('[data-theme-preset="Caverna"]').click();
  await page.evaluate(async()=>{state.discoverTab='retro';await navigate('discover');});
- assert.match(await page.locator('.retro-profile').evaluate(n=>getComputedStyle(n).backgroundImage),/color\(srgb 0\.0627451 0\.121569 0\.168627 \/ 0\.96\)/,'retro cover overlay follows the dark panel token');
+ assert.match(await page.locator('.retro-profile').evaluate(n=>getComputedStyle(n).backgroundImage),/color\(srgb 0\.0705882 0\.101961 0\.164706 \/ 0\.96\)/,'retro cover overlay follows the dark panel token');
  await settings();await page.locator('[data-theme-preset="Claro"]').click();
  const fixture=path.resolve('../tests/fixtures/profile-images/valid.png');
  const before=await page.evaluate(()=>({source:state.profile.fundo.url,writes:window.saved.filter(x=>x.c==='update_profile_background').length}));

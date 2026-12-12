@@ -1,0 +1,2 @@
+Fundo dos temas com brilho suave na cor do tema.
+Capas: a busca na IGDB também tenta a primeira parte de nomes com barra (ex.: Umbrella Corps).

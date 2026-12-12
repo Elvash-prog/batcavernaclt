@@ -1,3 +1,0 @@
-Retrospectiva conta como zerado no ano só quem tem data de conclusão naquele ano.
-Ao marcar um jogo como Zerado ou Platina, a data de conclusão é preenchida automaticamente e fica salva.
-Capa principal dos jogos vem da IGDB; a mesma capa aparece na lista e nos detalhes.

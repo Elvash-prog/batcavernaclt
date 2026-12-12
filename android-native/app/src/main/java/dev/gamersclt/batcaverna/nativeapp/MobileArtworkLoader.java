@@ -21,6 +21,8 @@ final class MobileArtworkLoader {
  private static void remember(android.content.SharedPreferences prefs,String owner,String key,String source){try{JSONObject choices=new JSONObject(prefs.getString("artwork_choices_v3:"+owner,"{}"));choices.put(key,source);while(choices.length()>512)choices.remove(choices.keys().next());prefs.edit().putString("artwork_choices_v3:"+owner,choices.toString()).apply();}catch(Exception ignored){}}
  private static void display(ImageView image,JSONObject item,boolean media,boolean vertical,String source){if(source!=null&&!source.isEmpty())AccountImageLoader.loadArtwork(image,source,item.optString("capa"));else AccountImageLoader.loadMobile(image,item.optString("capa"),media?"":item.optString("steam_appid"),vertical,media?null:()->steamFallback(image,item));}
  private static final java.util.regex.Pattern STEAM_CDN=java.util.regex.Pattern.compile("^https://(?:shared|cdn)\\.(?:akamai|cloudflare|fastly)\\.steamstatic\\.com/|^https://steamcdn-a\\.akamaihd\\.net/");
+ /** Faz as linhas achadas pelo nome curto valerem para o nome completo salvo na biblioteca. */
+ private static org.json.JSONArray renamed(org.json.JSONArray rows,String from,String to){org.json.JSONArray out=new org.json.JSONArray();for(int i=0;i<rows.length();i++){org.json.JSONObject row=rows.optJSONObject(i);if(row==null)continue;try{org.json.JSONObject copy=new org.json.JSONObject(row.toString());if(MobileCoverPolicy.titleKey(copy.optString("name",copy.optString("nome"))).equals(MobileCoverPolicy.titleKey(from)))copy.put("name",to);out.put(copy);}catch(org.json.JSONException ignored){}}return out;}
  interface SelectedImage {void display(ImageView image,String source);}
  // A capa salva pode ter saído do ar (a Steam mudou o endereço de muitas artes): se ela
  // falhar, procura outra pelo nome e App ID, sem alterar o que está salvo.
@@ -50,6 +52,11 @@ final class MobileArtworkLoader {
   };
   AccountRepository repo=new AccountRepository(image.getContext());if(media){repo.searchMedia(item.optString("nome"),LibraryCategory.classify(item.optString("tipo")).equals("filme")?0:1,complete);return;}
   // Jogos: primeiro a IGDB; se não houver correspondência exata, a SteamGridDB.
-  repo.searchGames(item.optString("nome"),(rows,error)->{if(error==null&&rows!=null&&!MobileCoverPolicy.artwork(rows,item.optString("nome"),item.optString("ano"),false,vertical).isEmpty())complete.done(rows,null);else repo.searchGameArtwork(item,vertical,complete);});
+  // Nomes como "Umbrella Corps / Biohazard Umbrella Corps" também tentam só a primeira parte.
+  String full=item.optString("nome"),shortName=full.split("\\s*[/|]\\s*")[0].trim();
+  repo.searchGames(full,(rows,error)->{
+   if(error==null&&rows!=null&&!MobileCoverPolicy.artwork(rows,full,item.optString("ano"),false,vertical).isEmpty()){complete.done(rows,null);return;}
+   if(shortName.length()>=2&&!shortName.equals(full)){repo.searchGames(shortName,(alt,e2)->{if(e2==null&&alt!=null&&!MobileCoverPolicy.artwork(alt,shortName,item.optString("ano"),false,vertical).isEmpty())complete.done(renamed(alt,shortName,full),null);else repo.searchGameArtwork(item,vertical,complete);});return;}
+   repo.searchGameArtwork(item,vertical,complete);});
  }
 }
