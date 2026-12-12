@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 public class FixedArtworkChoiceTest {
  @Test public void savedCoverBypassesOldChoicesAndEveryCatalogLookup()throws Exception{
   android.content.Context c=RuntimeEnvironment.getApplication();
-  SessionPreferences.get(c).edit().putString("user_id","owner").putString("artwork_choices_v2:owner","{\"legacy\":\"https://cdn2.steamgriddb.com/grid/old.png\"}").apply();
+  SessionPreferences.get(c).edit().putString("user_id","owner").putString("artwork_choices_v3:owner","{\"legacy\":\"https://cdn2.steamgriddb.com/grid/old.png\"}").apply();
   Field pending=MobileArtworkLoader.class.getDeclaredField("PENDING");pending.setAccessible(true);
   int before=((Map<?,?>)pending.get(null)).size();
   for(String source:new String[]{"https://images.igdb.com/igdb/image/upload/t_cover_big/a.jpg","https://cdn2.steamgriddb.com/grid/b.png","https://example.test/custom.jpg"}){

@@ -19,14 +19,15 @@
  function compute(collections,year){
   const games=(collections.jogos||[]).filter(Boolean),done=item=>['finished','platinum'].includes(statusOf(item.status));
   const touched=item=>[item.data,item.inicio,item.updated_at,item.created_at].some(d=>yearOf(d)===year);
-  const finishedYear=item=>done(item)&&yearOf(item.data||item.updated_at)===year;
+  // Só conta como zerado no ano quem tem data de conclusão naquele ano.
+  const finishedYear=item=>done(item)&&yearOf(item.data)===year;
   const active=games.filter(touched),finished=games.filter(finishedYear);
   const genreHours=new Map(),platforms=new Map(),months=new Array(12).fill(0);
   // Tudo que é "do ano" olha só para os jogos zerados ou platinados naquele ano.
   for(const g of finished){for(const name of genres(g))genreHours.set(name,(genreHours.get(name)||0)+Math.max(1,hours(g)));const p=String(g.plataforma||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();if(p)platforms.set(p,(platforms.get(p)||0)+1)}
-  for(const g of finished){const m=monthOf(g.data||g.updated_at);if(m>=0)months[m]++}
+  for(const g of finished){const m=monthOf(g.data);if(m>=0)months[m]++}
   const busiest=months.some(Boolean)?months.indexOf(Math.max(...months)):-1;
-  const media=['filmes','series','animes'].map(key=>({key,rows:(collections[key]||[]).filter(r=>r&&done(r)&&yearOf(r.data||r.updated_at)===year)}));
+  const media=['filmes','series','animes'].map(key=>({key,rows:(collections[key]||[]).filter(r=>r&&done(r)&&yearOf(r.data)===year)}));
   return {
    year,
    finished:finished.filter(g=>statusOf(g.status)==='finished').length,
@@ -35,7 +36,7 @@
    abandoned:active.filter(g=>statusOf(g.status)==='abandoned').length,
    hours:Math.round(finished.filter(g=>!online(g)).reduce((s,g)=>s+hours(g),0)),
    mostPlayed:[...finished].filter(g=>hours(g)>0&&!online(g)).sort((a,b)=>hours(b)-hours(a)).slice(0,5),
-   completed:[...finished].sort((a,b)=>String(a.data||a.updated_at).localeCompare(String(b.data||b.updated_at))),
+   completed:[...finished].sort((a,b)=>String(a.data).localeCompare(String(b.data))),
    bestRated:[...finished].filter(g=>score(g.nota)>0).sort((a,b)=>score(b.nota)-score(a.nota)||hours(b)-hours(a)).slice(0,5),
    longest:[...finished].filter(g=>!online(g)).sort((a,b)=>hours(b)-hours(a))[0]||null,
    genre:top(genreHours),platform:top(platforms),

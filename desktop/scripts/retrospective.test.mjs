@@ -26,3 +26,7 @@ test('jogos online ficam fora das horas, dos mais jogados e da jornada mais long
  const r=compute({jogos},2026);
  assert.equal(r.hours,200);assert.deepEqual([...r.mostPlayed.map(g=>g.nome)],['Elden Ring']);assert.equal(r.longest.nome,'Elden Ring');assert.equal(r.finished,2,'zerados continuam contando');
 });
+test('zerado sem data de conclusão não entra na retrospectiva do ano',()=>{
+ const r=compute({jogos:[{nome:'Com data',status:'✅ Zerado',data:'2026-02-01',horas:10},{nome:'Sem data',status:'✅ Zerado',updated_at:'2026-11-01T00:00:00Z',horas:99}]},2026);
+ assert.equal(r.finished,1);assert.deepEqual([...r.completed.map(g=>g.nome)],['Com data']);assert.equal(r.hours,10);
+});

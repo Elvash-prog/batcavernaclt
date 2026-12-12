@@ -27,4 +27,8 @@ public class RetrospectiveTest {
   JSONArray rows=new JSONArray().put(game("Warspear Online","✅ Zerado","2026-05-01",1197,"").put("generos","RPG • Massively Multiplayer")).put(game("Guild Wars 2","✅ Zerado","2026-06-01",432,"").put("generos","MMORPG")).put(game("Elden Ring","✅ Zerado","2026-04-01",200,"").put("generos","RPG"));
   Retrospective.Summary s=Retrospective.compute(rows,2026);assertEquals(200,Math.round(s.hours));assertEquals(1,s.mostPlayed.size());assertEquals("Elden Ring",s.mostPlayed.get(0).optString("nome"));assertEquals("Elden Ring",s.longest.optString("nome"));assertEquals(3,s.finished);
  }
+ @Test public void finishedWithoutCompletionDateIsNotCountedInTheYear()throws JSONException{
+  JSONArray rows=new JSONArray().put(game("Com data","✅ Zerado","2026-02-01",10,"")).put(new JSONObject().put("nome","Sem data").put("categoria","jogos").put("status","✅ Zerado").put("updated_at","2026-11-01T00:00:00Z").put("horas",99));
+  Retrospective.Summary s=Retrospective.compute(rows,2026);assertEquals(1,s.finished);assertEquals(1,s.completed.size());assertEquals(10,Math.round(s.hours));
+ }
 }
