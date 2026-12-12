@@ -16,7 +16,8 @@ final class Retrospective {
  static int year(long now){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);return c.get(Calendar.YEAR);}
  private static int yearOf(String value){return value!=null&&value.matches("^[12][0-9]{3}-[0-9]{2}.*")?Integer.parseInt(value.substring(0,4)):0;}
  private static int monthOf(String value){return value!=null&&value.matches("^[12][0-9]{3}-[0-9]{2}.*")?Integer.parseInt(value.substring(5,7))-1:-1;}
- private static String date(JSONObject item){String d=item.optString("data","");return d.isEmpty()?item.optString("updated_at",""):d;}
+ /** Data de conclusão salva; sem ela o título não entra como zerado no ano. */
+ private static String date(JSONObject item){String d=item.optString("data","");return d.equals("null")?"":d;}
  static double hours(JSONObject item){Object raw=item.opt("horas");if(raw==null||raw==JSONObject.NULL)return 0;try{double v=Double.parseDouble(String.valueOf(raw).replace(',','.'));return Double.isNaN(v)||Double.isInfinite(v)||v<0?0:v;}catch(NumberFormatException e){return 0;}}
  /** Nota em escala 0–6: Lenda vale 6; estrelas contam 1 cada e ½ vale meia. */
  static double score(String nota){String t=nota==null?"":nota;if(t.matches("(?is).*(lenda|goty).*"))return 6;int stars=0;for(int i=t.indexOf("⭐");i>=0;i=t.indexOf("⭐",i+1))stars++;double s=stars+(t.contains("½")?.5:0);if(s>0)return s;String l=t.toLowerCase(Locale.ROOT);
