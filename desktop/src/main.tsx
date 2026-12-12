@@ -57,6 +57,7 @@ import './cover-quality.css';
 import './library-profile-polish.css';
 import './card-layout.css';
 import './retrospective.css';
+import './themes.css';
 import './refined-shell.css';
 import refinedShell from './refined-shell.js?url';
 import retrospective from './retrospective.js?url';
