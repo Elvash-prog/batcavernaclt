@@ -61,6 +61,13 @@ final class NativeTheme {
  private static double luminance(int color){return .2126*channel(Color.red(color))+.7152*channel(Color.green(color))+.0722*channel(Color.blue(color));}
  private static double channel(int value){double v=value/255.;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}
  static GradientDrawable imageShade(Context c){int base=light(c)?panel(c):0xff10141c;return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{base&0xffffff,(base&0xffffff)|0xee000000});}
- static GradientDrawable background(Context c){return new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{backgroundStart(c),backgroundEnd(c)});}
+ /** Fundo do app: degradê do tema com dois brilhos suaves (destaque no topo, tom escuro embaixo). */
+ static android.graphics.drawable.Drawable background(Context c){
+  GradientDrawable base=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{backgroundStart(c),backgroundEnd(c)});
+  float density=c.getResources().getDisplayMetrics().density;int alpha=light(c)?0x22:0x40;
+  GradientDrawable top=new GradientDrawable();top.setGradientType(GradientDrawable.RADIAL_GRADIENT);top.setGradientCenter(.9f,0f);top.setGradientRadius(420*density);top.setColors(new int[]{(accent(c)&0xffffff)|(alpha<<24),accent(c)&0xffffff});
+  GradientDrawable bottom=new GradientDrawable();bottom.setGradientType(GradientDrawable.RADIAL_GRADIENT);bottom.setGradientCenter(0f,1f);bottom.setGradientRadius(380*density);bottom.setColors(new int[]{(accentDark(c)&0xffffff)|((alpha*2/3)<<24),accentDark(c)&0xffffff});
+  return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{base,top,bottom});
+ }
  static int blend(int from,int to,float amount){float a=Math.max(0,Math.min(1,amount));return Color.rgb(Math.round(Color.red(from)*(1-a)+Color.red(to)*a),Math.round(Color.green(from)*(1-a)+Color.green(to)*a),Math.round(Color.blue(from)*(1-a)+Color.blue(to)*a));}
 }
