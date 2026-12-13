@@ -59,7 +59,9 @@
   if(typeof setPage==='function')setPage('Retrospectiva '+year,'SEU ANO NA CAVERNA');
   const content=document.querySelector('#content');content.className='content retro-year';
   content.innerHTML='<div class="loading">Montando sua retrospectiva…</div>';
-  const data=compute(await collections(),year);if(state.current!=='retrospective')return;
+  const [rows,pc]=await Promise.all([collections(),Promise.resolve(window.batcavernaPlaySummary?.()).catch(()=>null)]);const data=compute(rows,year);if(state.current!=='retrospective')return;
+  // Horas medidas pelo detector de jogos do PC (sessões reais), quando houver.
+  const pcHours=Number(pc?.years?.[String(year)]?.hours)||0;
   const items=[...data.mostPlayed,...data.completed,...data.bestRated];
   const stat=(value,label)=>`<div class="retro-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`;
   content.innerHTML=`
@@ -74,6 +76,7 @@
     ${data.platform?`<div><span>Plataforma</span><b>${esc(data.platform.name)}</b></div>`:''}
     ${data.busiestMonth?`<div><span>Mês mais ativo</span><b>${esc(data.busiestMonth.name)}</b><small>${data.busiestMonth.count} zerados</small></div>`:''}
     ${data.longest?`<div><span>Jornada mais longa</span><b>${esc(data.longest.nome)}</b><small>${fmtHours(Number(String(data.longest.horas).replace(',','.'))||0)}</small></div>`:''}
+    ${pcHours?`<div><span>Tempo registrado no PC</span><b>${fmtHours(pcHours)}</b><small>medido automaticamente</small></div>`:''}
     <div><span>Filmes, séries e animes</span><b>${data.media.filmes+data.media.series+data.media.animes}</b><small>${data.media.filmes} filmes · ${data.media.series} séries · ${data.media.animes} animes</small></div>
    </div></section>
    ${!items.length?`<p class="empty">Ainda não há jogos com datas em ${year}. Atualize status e datas na sua biblioteca para montar a retrospectiva.</p>`:''}`;

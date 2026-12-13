@@ -818,6 +818,20 @@ async fn journey_stats(state: tauri::State<'_, AppState>) -> Result<Value, Strin
         .json(&json!({"p_action":"stats","p_data":{}})).send().await.map_err(|_| "Não foi possível carregar as estatísticas.".to_string())?).await
 }
 
+#[tauri::command]
+async fn play_summary(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    let session=current(&state).await?;
+    rpc(&state.client,"clt_play_summary",json!({}),&session.access_token).await
+}
+
+#[tauri::command]
+async fn save_goals(input: Value, state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    let session=current(&state).await?;
+    let num=|k:&str,max:i64|input[k].as_i64().filter(|v|*v>=0&&*v<=max);
+    let year=num("year",3000).filter(|y|*y>=2000).ok_or("Ano inválido.")?;
+    rpc(&state.client,"clt_save_goals",json!({"p_year":year,"p_finish":num("finish",1000).unwrap_or(0),"p_backlog":num("backlog",100000)}),&session.access_token).await
+}
+
 fn local_url(url: &tauri::Url) -> bool { (url.scheme() == "tauri" && url.host_str() == Some("localhost")) || (url.scheme() == "http" && url.host_str() == Some("tauri.localhost") && url.port().is_none()) }
 
 fn main() {
@@ -840,7 +854,7 @@ fn main() {
             }
         })
         .manage(AppState { client, session: Mutex::new(None), auth_gate: tokio::sync::Mutex::new(()) })
-        .invoke_handler(tauri::generate_handler![retrospective::save_retrospective_image, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
+        .invoke_handler(tauri::generate_handler![retrospective::save_retrospective_image, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, play_summary, save_goals, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
         .setup(|app| {
             desktop_runtime::initialize(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("BatCaverna CLT").visible(!desktop_runtime::start_minimized(app.handle())).focused(!desktop_runtime::start_minimized(app.handle())).inner_size(1360.,860.).min_inner_size(980.,640.).devtools(cfg!(debug_assertions)).initialization_script(include_str!("../../src/webview-policy.js")).on_navigation(local_url).build()?;

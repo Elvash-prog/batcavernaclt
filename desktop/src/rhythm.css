@@ -1,0 +1,45 @@
+/* "Seu ritmo" no Início: três cartões lado a lado (horas, metas, sorteio). */
+.rhythm-panel { margin: 22px 0 8px; color: var(--text); }
+.rhythm-title { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
+.rhythm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.rhythm-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 94%, transparent), color-mix(in srgb, var(--bg) 92%, transparent));
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
+.rhythm-card header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rhythm-card header small { flex: 1 0 100%; letter-spacing: .22em; font-size: 11px; font-weight: 700; color: var(--accent); }
+.rhythm-card header b { font-size: 34px; font-weight: 800; line-height: 1; }
+.rhythm-card header span, .rhythm-hint, .rhythm-card small { color: color-mix(in srgb, var(--text) 62%, transparent); font-size: 13px; }
+.rhythm-goals header small, .rhythm-raffle header small { flex: 1 1 auto; }
+.rhythm-chart { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 6px; height: 96px; }
+.rhythm-bar { height: 100%; display: flex; align-items: flex-end; }
+.rhythm-bar i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: color-mix(in srgb, var(--accent) 45%, transparent); transition: height .4s ease; }
+.rhythm-bar.current i { background: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 50%, transparent); }
+.rhythm-axis { display: flex; justify-content: space-between; margin-top: -6px; font-size: 12px; color: color-mix(in srgb, var(--text) 55%, transparent); }
+.rhythm-hint { margin: 0; line-height: 1.45; }
+.rhythm-link { margin-left: auto; padding: 4px 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.rhythm-goal { display: grid; gap: 6px; }
+.rhythm-goal-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.rhythm-goal-head b { font-weight: 700; }
+.rhythm-goal.empty { grid-template-columns: 1fr auto; align-items: baseline; }
+.rhythm-goal.empty b { font-size: 22px; }
+.rhythm-goal.empty small { grid-column: 1 / -1; }
+.rhythm-meter { height: 10px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.rhythm-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff 0%), var(--accent)); transition: width .5s ease; }
+.rhythm-goal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rhythm-goal-form[hidden] { display: none; }
+.rhythm-goal-form label, .rhythm-raffle-form label { display: grid; gap: 4px; font-size: 12px; color: color-mix(in srgb, var(--text) 70%, transparent); min-width: 0; }
+.rhythm-goal-form input, .rhythm-raffle-form select { width: 100%; min-width: 0; height: 36px; box-sizing: border-box; }
+.rhythm-goal-form > div { grid-column: 1 / -1; display: flex; gap: 8px; }
+.rhythm-status { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: 12px; }
+.rhythm-raffle-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.rhythm-raffle-form button { grid-column: 1 / -1; height: 40px; }
+.rhythm-picked { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; animation: rhythm-in .35s ease; }
+.rhythm-picked img { width: 76px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.rhythm-picked > div { display: grid; gap: 4px; min-width: 0; }
+.rhythm-picked small { letter-spacing: .2em; font-size: 10px; font-weight: 700; color: var(--accent); }
+.rhythm-picked b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rhythm-picked span { font-size: 12px; color: color-mix(in srgb, var(--text) 62%, transparent); }
+.rhythm-pick-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.rhythm-pick-actions button { height: 32px; padding: 0 14px; font-size: 13px; }
+@keyframes rhythm-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rhythm-picked, .rhythm-bar i, .rhythm-meter i { animation: none; transition: none; } }
