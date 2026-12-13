@@ -1,0 +1,1 @@
+Fila do que jogar a seguir no Início, com ordem ajustável e tempo estimado; o jogo sorteado pode ir direto para a fila. No perfil de um amigo, novo "Comparar bibliotecas" com jogos em comum, quem zerou primeiro e quem jogou mais.

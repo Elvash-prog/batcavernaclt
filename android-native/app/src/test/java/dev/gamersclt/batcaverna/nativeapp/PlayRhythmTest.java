@@ -33,4 +33,19 @@ public class PlayRhythmTest {
   List<JSONObject> rpg=PlayRhythm.candidates(g,"RPG","","");assertEquals("F",PlayRhythm.raffle(rpg,new Random(1),rpg.get(0)).optString("nome"));
   assertEquals("1,5 h",PlayRhythm.fmt(1.5));assertEquals("2 h",PlayRhythm.fmt(2));assertEquals("43 h",PlayRhythm.fmt(43.4));
  }
+ @Test public void queueKeepsSavedOrderAndMovesOneStep()throws Exception{
+  List<JSONObject> q=PlayRhythm.queueItems(games(),new JSONArray().put(6).put(4).put(99));
+  assertEquals(Arrays.asList("F","D"),names(q));
+  assertEquals(Arrays.asList("1","3","2"),PlayRhythm.move(Arrays.asList("1","2","3"),"3",-1));
+  assertEquals(Arrays.asList("1","2","3"),PlayRhythm.move(Arrays.asList("1","2","3"),"1",-1));
+ }
+ @Test public void comparisonCountsFinishesFirstsAndHours()throws Exception{
+  JSONArray common=new JSONArray()
+   .put(new JSONObject().put("nome","A").put("me",new JSONObject().put("status","✅ Zerado").put("data","2025-01-01").put("horas",30)).put("friend",new JSONObject().put("status","🏆 100% (Platina)").put("data","2026-01-01").put("horas",50)))
+   .put(new JSONObject().put("nome","B").put("me",new JSONObject().put("status","📌 Backlog")).put("friend",new JSONObject().put("status","✅ Zerado").put("data","2024-05-05").put("horas",10)))
+   .put(new JSONObject().put("nome","C").put("me",new JSONObject().put("status","✅ Zerado").put("data","2026-03-01").put("horas",12)).put("friend",new JSONObject().put("status","✅ Zerado").put("data","2025-03-01").put("horas",12)));
+  PlayRhythm.Comparison r=PlayRhythm.compareStats(common);
+  assertEquals(3,r.total);assertEquals(2,r.meDone);assertEquals(3,r.friendDone);assertEquals(1,r.meFirst);assertEquals(1,r.friendFirst);assertEquals(0,r.meMoreHours);assertEquals(2,r.friendMoreHours);
+  assertEquals("Zerado · 30 h · 01/01/25",PlayRhythm.side(common.getJSONObject(0).getJSONObject("me")));
+ }
 }

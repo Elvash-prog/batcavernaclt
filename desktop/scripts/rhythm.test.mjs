@@ -27,3 +27,17 @@ test('sorteio só usa o backlog e respeita os filtros',()=>{
  assert.equal(durationOf(games[5]),'');assert.equal(raffle(games,{genre:'Terror'}),null);
  assert.equal(raffle(games,{genre:'RPG'},()=>0,games[3]).nome,'F','sortear outro evita repetir');
 });
+test('fila mantém a ordem salva e move uma posição por vez',()=>{
+ const {queueItems,moveId}=context.window.BatRhythm;
+ assert.deepEqual(queueItems(games,[6,4,99]).map(g=>g.nome),['F','D'],'ignora o que saiu da coleção');
+ assert.deepEqual([...moveId([1,2,3],3,-1)],['1','3','2']);assert.deepEqual([...moveId([1,2,3],1,-1)],['1','2','3']);
+});
+test('comparação conta zerados, quem zerou primeiro e quem jogou mais',()=>{
+ const {compareStats}=context.window.BatRhythm;
+ const r=compareStats([
+  {nome:'A',me:{status:'✅ Zerado',data:'2025-01-01',horas:30},friend:{status:'🏆 100% (Platina)',data:'2026-01-01',horas:50}},
+  {nome:'B',me:{status:'📌 Backlog'},friend:{status:'✅ Zerado',data:'2024-05-05',horas:10}},
+  {nome:'C',me:{status:'✅ Zerado',data:'2026-03-01',horas:12},friend:{status:'✅ Zerado',data:'2025-03-01',horas:12}}
+ ]);
+ assert.equal(r.total,3);assert.equal(r.meDone,2);assert.equal(r.friendDone,3);assert.equal(r.meFirst,1);assert.equal(r.friendFirst,1);assert.equal(r.meMoreHours,0);assert.equal(r.friendMoreHours,2);
+});
