@@ -183,6 +183,14 @@ public final class AccountRepository {
             :"/rest/v1/itens?select=id,nome,status,plataforma,horas,nota,capa_adulta,capa,steam_appid,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=created_at.desc,id.desc&limit=50&offset="+offset,token,config),callback);
     }
     /** Coleção completa (até 20 mil itens) com os campos que a Retrospectiva usa. */
+    /** Resumo das sessões de jogo no PC e metas (índice 0) e jogos da coleção para metas e sorteio (índice 1). */
+    public void playRhythm(Callback callback){
+        execute((user,token,config)->{JSONArray summary=write("/rest/v1/rpc/clt_play_summary","POST",new JSONObject(),token,config);JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,data,generos,plataforma,tempo_est,capa,capa_adulta,steam_appid&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}JSONObject first=summary.optJSONObject(0);return new JSONArray().put(first==null?new JSONObject():first).put(new JSONObject().put("games",games));},callback);
+    }
+    public void saveGoals(int year,int finish,Integer backlog,Callback callback){
+        if(year<2000||year>3000||finish<0||finish>1000||(backlog!=null&&(backlog<0||backlog>100000))){callback.done(null,"Metas inválidas.");return;}
+        execute((user,token,config)->write("/rest/v1/rpc/clt_save_goals","POST",new JSONObject().put("p_year",year).put("p_finish",finish).put("p_backlog",backlog==null?JSONObject.NULL:backlog),token,config),callback);
+    }
     public void retrospectiveItems(Callback callback){
         execute((user,token,config)->{JSONArray all=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,tipo,status,nota,horas,data,inicio,generos,plataforma,capa,capa_adulta,steam_appid,created_at,updated_at&user_id=eq."+encode(user)+"&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)all.put(page.optJSONObject(i));if(page.length()<250)break;}return all;},callback);
     }

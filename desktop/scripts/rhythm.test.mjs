@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../src/rhythm.js',import.meta.url),'utf8'),context);
+const {progress,options,candidates,raffle,durationOf}=context.window.BatRhythm;
+const games=[
+ {id:1,nome:'A',status:'✅ Zerado',data:'2026-02-01'},
+ {id:2,nome:'B',status:'🏆 100% (Platina)',data:'2026-06-01'},
+ {id:3,nome:'C',status:'✅ Zerado',data:'2025-06-01'},
+ {id:4,nome:'D',status:'📌 Backlog',generos:['RPG','Ação'],plataforma:'💻 PC',tempo_est:60},
+ {id:5,nome:'E',status:'📌 Backlog',generos:['Plataforma'],plataforma:'🎮 PlayStation 5',tempo_est:8},
+ {id:6,nome:'F',status:'📌 Backlog',generos:['RPG'],plataforma:'💻 PC'},
+ {id:7,nome:'G',status:'🎮 Em Progresso',generos:['RPG'],plataforma:'💻 PC',tempo_est:20}
+];
+test('metas contam zerados do ano e tamanho do backlog',()=>{
+ const p=progress(games,{year:2026,finish_goal:4,backlog_goal:1},2026);
+ assert.equal(p.done,2);assert.equal(p.finishGoal,4);assert.equal(p.finishPct,50);assert.equal(p.backlog,3);assert.equal(p.backlogLeft,2);
+ const old=progress(games,{year:2025,finish_goal:10,backlog_goal:null},2026);
+ assert.equal(old.finishGoal,0,'meta de outro ano não vale');assert.equal(old.backlogGoal,null);
+});
+test('sorteio só usa o backlog e respeita os filtros',()=>{
+ assert.deepEqual([...options(games).platforms],['PC','PlayStation 5']);assert.equal(options(games).genres[0],'RPG');
+ assert.deepEqual(candidates(games,{genre:'RPG'}).map(g=>g.nome),['D','F']);
+ assert.deepEqual(candidates(games,{duration:'curto'}).map(g=>g.nome),['E']);
+ assert.deepEqual(candidates(games,{platform:'PC',duration:'longo'}).map(g=>g.nome),['D']);
+ assert.equal(durationOf(games[5]),'');assert.equal(raffle(games,{genre:'Terror'}),null);
+ assert.equal(raffle(games,{genre:'RPG'},()=>0,games[3]).nome,'F','sortear outro evita repetir');
+});
