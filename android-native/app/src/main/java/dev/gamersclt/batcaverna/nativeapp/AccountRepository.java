@@ -193,6 +193,18 @@ public final class AccountRepository {
         execute((user,token,config)->write("/rest/v1/rpc/clt_save_queue","POST",new JSONObject().put("p_items",items),token,config),callback);
     }
     public void compareLibrary(String friend,Callback callback){execute((user,token,config)->{validId(friend);return write("/rest/v1/rpc/clt_compare_library","POST",new JSONObject().put("p_friend",friend),token,config);},callback);}
+    /** Toda a coleção do usuário, com nota pessoal (review) e preço, para o backup. */
+    public void exportLibrary(Callback callback){
+        execute((user,token,config)->{JSONArray all=new JSONArray();for(int offset=0;offset<50000;offset+=500){JSONArray page=get("/rest/v1/itens?select=id,categoria,nome,plataforma,status,nota,data,inicio,horas,loja,ano,prioridade,tempo_est,conquistas,capa,tipo,onde,duracao,generos,steam_appid,capa_adulta&user_id=eq."+encode(user)+"&order=id.asc&limit=500&offset="+offset,token,config);for(int i=0;i<page.length();i++)all.put(page.optJSONObject(i));if(page.length()<500)break;}
+            JSONArray privateRows=write("/rest/v1/rpc/meus_privados","POST",new JSONObject(),token,config);java.util.Map<String,JSONObject> extra=new java.util.HashMap<>();for(int i=0;i<privateRows.length();i++){JSONObject r=privateRows.optJSONObject(i);if(r!=null)extra.put(r.optString("id"),r);}
+            for(int i=0;i<all.length();i++){JSONObject it=all.optJSONObject(i);if(it==null)continue;JSONObject p=extra.get(it.optString("id"));it.put("review",p==null?JSONObject.NULL:p.opt("review"));it.put("preco",p==null?JSONObject.NULL:p.opt("preco"));}
+            return all;},callback);
+    }
+    /** Restaura um lote (até 1000) adicionando só os títulos que faltam. */
+    public void importItems(JSONArray items,Callback callback){
+        if(items.length()==0||items.length()>1000){callback.done(null,"Envie de 1 a 1000 títulos por vez.");return;}
+        execute((user,token,config)->write("/rest/v1/rpc/clt_import_items","POST",new JSONObject().put("p_items",items),token,config),callback);
+    }
     public void saveGoals(int year,int finish,Integer backlog,Callback callback){
         if(year<2000||year>3000||finish<0||finish>1000||(backlog!=null&&(backlog<0||backlog>100000))){callback.done(null,"Metas inválidas.");return;}
         execute((user,token,config)->write("/rest/v1/rpc/clt_save_goals","POST",new JSONObject().put("p_year",year).put("p_finish",finish).put("p_backlog",backlog==null?JSONObject.NULL:backlog),token,config),callback);

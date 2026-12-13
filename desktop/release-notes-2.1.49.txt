@@ -1,0 +1,2 @@
+Backup da coleção (Configurações › Privacidade): baixe todos os seus jogos, filmes, séries e animes em planilha (.csv, abre no Excel) ou em backup completo (.json), com status, notas, datas, horas e reviews.
+Restaurar backup: adiciona só os títulos que estiverem faltando, sem apagar nem sobrescrever nada e sem gerar XP ou avisos no feed.

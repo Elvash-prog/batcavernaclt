@@ -1,2 +1,0 @@
-Fila do que jogar a seguir no Início: monte a ordem dos próximos jogos, mova para cima ou para baixo e veja o tempo estimado total. Também dá para mandar o jogo sorteado direto para a fila.
-Comparar bibliotecas: no perfil de um amigo, veja os jogos em comum, quem zerou mais, quem zerou primeiro e quem jogou mais horas.
