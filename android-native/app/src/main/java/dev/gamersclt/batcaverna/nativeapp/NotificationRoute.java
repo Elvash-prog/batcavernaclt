@@ -4,6 +4,7 @@ public final class NotificationRoute {
  public static boolean opensComments(String type){return "social_comment".equalsIgnoreCase(type)||"social_reply".equalsIgnoreCase(type);}
  public static String destination(String type){if(type==null)return "inbox";switch(type.toLowerCase(Locale.ROOT)){
  case "friend_recommendation":return "recommendation";
+ case "desafio":return "challenges";
  case "chat_message":return "chat";
  case "chat_group_message":return "group";
  case "convite":return "friends";

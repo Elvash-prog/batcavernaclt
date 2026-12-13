@@ -24,6 +24,11 @@ final class ApiErrorPolicy {
             case "media_storage_unavailable":return "Não foi possível armazenar a imagem. Tente novamente mais tarde.";
             case "media_database_unavailable":return "Não foi possível confirmar o envio da imagem. Tente novamente mais tarde.";
             case "media_auth_unavailable":return "Não foi possível verificar sua sessão para enviar a imagem. Tente novamente.";
+            case "CH001":return "Só é possível desafiar amigos.";
+            case "CH002":return "Você já tem 10 desafios em aberto.";
+            case "CH003":return "Já existe um desafio desse tipo em aberto com este amigo.";
+            case "CH004":return "Este desafio não está mais disponível.";
+            case "CH005":return "Confira o tipo, a meta e o prazo do desafio.";
             case "23505":return "Este registro já existe. Atualize os dados antes de tentar novamente.";
             case "23514":case "22001":case "22023":return "Confira o formato e os limites dos dados informados.";
             default:

@@ -74,7 +74,7 @@ public final class MainActivity extends Activity {
         new SupabaseAuthClient().signOut(getApplicationContext(),(ok,message)->{
             signingOut=false;
             if(!ok){android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();return;}
-            notificationRequest++;getIntent().removeExtra("notification_id");getIntent().removeExtra("notification_user");getIntent().removeExtra("notifications");PushSetup.revoke(this);AccountImageLoader.clear();showLogin();
+            notificationRequest++;getIntent().removeExtra("notification_id");getIntent().removeExtra("notification_user");getIntent().removeExtra("notifications");PushSetup.revoke(this);AccountImageLoader.clear();RhythmWidget.clear(this);showLogin();
         });
     }
 

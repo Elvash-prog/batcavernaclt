@@ -25,6 +25,11 @@ pub fn message(body: &str, status: u16) -> String {
         "media_storage_unavailable" => "Não foi possível armazenar a imagem. Tente novamente mais tarde.",
         "media_database_unavailable" => "Não foi possível confirmar o envio da imagem. Tente novamente mais tarde.",
         "media_auth_unavailable" => "Não foi possível verificar sua sessão para enviar a imagem. Tente novamente.",
+        "CH001" => "Só é possível desafiar amigos.",
+        "CH002" => "Você já tem 10 desafios em aberto.",
+        "CH003" => "Já existe um desafio desse tipo em aberto com este amigo.",
+        "CH004" => "Este desafio não está mais disponível.",
+        "CH005" => "Confira o tipo, a meta e o prazo do desafio.",
         "23505" => "Este registro já existe. Atualize os dados antes de tentar novamente.",
         "23514" | "22001" | "22023" => "Confira o formato e os limites dos dados informados.",
         _ => match status {

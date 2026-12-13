@@ -37,7 +37,7 @@ final class DashboardView extends ScrollView {
    public void status(JSONObject item,String status,AccountRepository.Callback cb){repo.updateHomeStatus(item,status,cb);}
    public void explore(String kind){if("refresh".equals(kind))load();else if("all".equals(kind)||"jogos".equals(kind))gamesTab.run();else mediaTab.run();}
   }));
-  content.addView(PlayRhythm.create(getContext()));
+  content.addView(FriendChallenges.create(getContext()));content.addView(PlayRhythm.create(getContext()));RhythmWidget.refresh(getContext());
   retroSummary();
 
   TextView updatesTitle=text("Recentes na biblioteca",17,0xffe9e4f2);updatesTitle.setTypeface(null,Typeface.BOLD);content.addView(updatesTitle);JSONArray updates=data.optJSONArray("updates");LinearLayout timeline=card();if(updates==null||updates.length()==0)timeline.addView(text("Nenhum título cadastrado ainda.",14,0xff9ca9b8));else for(int i=0;i<updates.length();i++){JSONObject item=updates.optJSONObject(i);if(item==null)continue;TextView t=text(item.optString("nome","Título"),15,0xfff3f4f8);t.setTypeface(null,Typeface.BOLD);timeline.addView(t);timeline.addView(text(("filmes".equals(item.optString("categoria"))?"Filmes e séries":"Jogos")+" • "+item.optString("status",""),12,0xff9ca9b8));}content.addView(timeline);
