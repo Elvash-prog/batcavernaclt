@@ -35,7 +35,18 @@
   let pool=candidates(games,filters);if(pool.length>1&&avoid)pool=pool.filter(g=>g!==avoid&&(avoid.id==null||g.id!==avoid.id));
   return pool.length?pool[Math.floor(random()*pool.length)%pool.length]:null;
  }
- window.BatRhythm={progress,options,candidates,raffle,durationOf};
+ /** Itens da fila na ordem salva (ignora o que saiu da coleção). */
+ function queueItems(games,ids){const byId=new Map((games||[]).filter(Boolean).map(g=>[String(g.id),g]));return (ids||[]).map(id=>byId.get(String(id))).filter(Boolean)}
+ /** Move um id da fila uma posição para cima (-1) ou para baixo (+1). */
+ function moveId(ids,id,delta){const list=(ids||[]).map(String),i=list.indexOf(String(id)),j=i+delta;if(i<0||j<0||j>=list.length)return list;[list[i],list[j]]=[list[j],list[i]];return list}
+ /** Placar da comparação com um amigo: zerados de cada lado, quem zerou primeiro e quem jogou mais. */
+ function compareStats(common){
+  const out={total:0,bothDone:0,meDone:0,friendDone:0,meFirst:0,friendFirst:0,meMoreHours:0,friendMoreHours:0};
+  for(const g of common||[]){out.total++;const a=g.me||{},b=g.friend||{},da=finished(a),db=finished(b);if(da)out.meDone++;if(db)out.friendDone++;if(da&&db){out.bothDone++;if(a.data&&b.data&&a.data!==b.data){if(String(a.data)<String(b.data))out.meFirst++;else out.friendFirst++}}
+   const ha=Number(a.horas)||0,hb=Number(b.horas)||0;if(ha>hb)out.meMoreHours++;else if(hb>ha)out.friendMoreHours++}
+  return out;
+ }
+ window.BatRhythm={progress,options,candidates,raffle,durationOf,queueItems,moveId,compareStats};
  if(typeof document==='undefined'||typeof navigate!=='function')return;
 
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,12 +83,23 @@
    <form class="rhythm-raffle-form">${sel('genre','Gênero',opts.genres.slice(0,40))}${sel('platform','Plataforma',opts.platforms)}<label><span>Duração</span><select name="duration"><option value="">Qualquer</option><option value="curto">Curto (até 15 h)</option><option value="medio">Médio (15–40 h)</option><option value="longo">Longo (40 h+)</option></select></label>
    <button type="submit" class="primary" ${opts.total?'':'disabled'}>🎲 Sortear</button></form><div class="rhythm-pick" aria-live="polite"></div></article>`;
  }
+ function queueCard(list,ids){
+  const items=queueItems(list,ids),inQueue=new Set(items.map(g=>String(g.id))),total=items.reduce((s,g)=>s+estimate(g),0);
+  const choices=(list||[]).filter(g=>g&&inBacklog(g)&&!inQueue.has(String(g.id))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  const rows=items.map((g,i)=>`<li data-queue-id="${esc(g.id)}"><span class="rhythm-queue-pos">${i+1}</span><button type="button" class="rhythm-queue-name" data-queue-open title="Ver detalhes">${esc(g.nome)}<small>${esc([platformOf(g),estimate(g)?`~${fmt(estimate(g))}`:''].filter(Boolean).join(' · '))}</small></button><span class="rhythm-queue-tools"><button type="button" data-queue-move="-1" aria-label="Subir ${esc(g.nome)}" ${i?'':'disabled'}>↑</button><button type="button" data-queue-move="1" aria-label="Descer ${esc(g.nome)}" ${i<items.length-1?'':'disabled'}>↓</button><button type="button" data-queue-remove aria-label="Tirar ${esc(g.nome)} da fila">✕</button></span></li>`).join('');
+  return `<article class="rhythm-card rhythm-queue"><header><small>PRÓXIMOS DA FILA</small><span>${items.length?`${items.length} ${items.length===1?'jogo':'jogos'}${total?` · ~${esc(fmt(total))}`:''}`:''}</span></header>
+   ${items.length?`<ol class="rhythm-queue-list">${rows}</ol>`:'<p class="rhythm-hint">Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.</p>'}
+   ${items.length<20&&choices.length?`<form class="rhythm-queue-add"><select name="item" aria-label="Jogo do backlog"><option value="">Adicionar jogo do backlog…</option>${choices.map(g=>`<option value="${esc(g.id)}">${esc(g.nome)}</option>`).join('')}</select><button type="submit" class="secondary">Adicionar</button></form>`:''}
+   <p class="rhythm-status" role="status"></p></article>`;
+ }
  function showPick(box,item,filters){
   if(!item){box.innerHTML='<p class="rhythm-hint">Nenhum jogo do backlog combina com esses filtros.</p>';return}
   const est=Number(String(item.tempo_est??'').replace(',','.'))||0,cover=(()=>{try{return typeof coverUrl==='function'?coverUrl(item.capa):item.capa}catch{return ''}})();
-  box.innerHTML=`<div class="rhythm-picked"><img alt="" src="icon.png" data-cover="${esc(cover)}" data-cover-name="${esc(item.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(item.steam_appid||'')}"><div><small>QUE TAL JOGAR</small><b>${esc(item.nome)}</b><span>${esc([platformOf(item),est?`~${fmt(est)}`:'',genresOf(item).slice(0,2).join(' · ')].filter(Boolean).join(' · '))}</span><div class="rhythm-pick-actions"><button type="button" class="primary" data-rhythm-open>Ver detalhes</button><button type="button" class="secondary" data-rhythm-again>Sortear outro</button></div></div></div>`;
+  box.innerHTML=`<div class="rhythm-picked"><img alt="" src="icon.png" data-cover="${esc(cover)}" data-cover-name="${esc(item.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(item.steam_appid||'')}"><div><small>QUE TAL JOGAR</small><b>${esc(item.nome)}</b><span>${esc([platformOf(item),est?`~${fmt(est)}`:'',genresOf(item).slice(0,2).join(' · ')].filter(Boolean).join(' · '))}</span><div class="rhythm-pick-actions"><button type="button" class="primary" data-rhythm-open>Ver detalhes</button><button type="button" class="secondary" data-rhythm-queue>＋ Fila</button><button type="button" class="secondary" data-rhythm-again>Sortear outro</button></div></div></div>`;
   if(typeof hydrateCovers==='function')hydrateCovers(box);
   box.querySelector('[data-rhythm-open]').onclick=()=>{if(typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item})};
+  const add=box.querySelector('[data-rhythm-queue]'),queued=(summary?.queue||[]).map(String).includes(String(item.id));if(queued){add.disabled=true;add.textContent='Na fila ✓'}
+  add.onclick=async()=>{add.disabled=true;if(await saveQueue([...(summary?.queue||[]),item.id]))add.textContent='Na fila ✓';else add.disabled=false};
   box.querySelector('[data-rhythm-again]').onclick=()=>{last=raffle(games,filters,Math.random,last);showPick(box,last,filters)};
  }
  let building=false;
@@ -89,13 +111,29 @@
    const year=new Date().getFullYear(),[data,list]=await Promise.all([loadSummary(force),loadGames()]);
    if(state.current!=='home'||!content.isConnected)return;content.querySelector('.rhythm-panel')?.remove();
    const panel=document.createElement('section');panel.className='rhythm-panel';panel.setAttribute('aria-label','Seu ritmo');
-   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2><div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${raffleCard(options(list))}</div>`;
+   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2><div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${queueCard(list,data?.queue)}${raffleCard(options(list))}</div>`;
    // Logo abaixo do resumo (ou do destaque), nunca dentro de um bloco recolhido.
    const anchor=content.querySelector(':scope>.studio-metrics')||content.querySelector(':scope>.home-summary')||content.querySelector(':scope>.dashboard-columns');anchor?anchor.after(panel):content.append(panel);
    wire(panel,year);
   }finally{building=false}
  }
+ // Salva a fila no servidor e redesenha só o cartão da fila.
+ async function saveQueue(ids){
+  const panel=document.querySelector('.rhythm-panel'),status=panel?.querySelector('.rhythm-queue .rhythm-status');if(status)status.textContent='Salvando…';
+  try{const saved=await call('save_queue',{items:ids.map(Number).filter(n=>n>0).slice(0,20)});summary={...(summary||{}),queue:Array.isArray(saved)?saved:ids};refreshQueue();return true}
+  catch(err){if(status)status.textContent=typeof failure==='function'?failure(err):'Não foi possível salvar a fila.';return false}
+ }
+ function refreshQueue(){const panel=document.querySelector('.rhythm-panel'),old=panel?.querySelector('.rhythm-queue');if(!old)return;const holder=document.createElement('div');holder.innerHTML=queueCard(games,summary?.queue);const card=holder.firstElementChild;old.replaceWith(card);wireQueue(card)}
+ function wireQueue(card){
+  const ids=()=>(summary?.queue||[]).map(String);
+  card.querySelectorAll('[data-queue-id]').forEach(row=>{const id=row.dataset.queueId,item=(games||[]).find(g=>String(g.id)===id);
+   row.querySelector('[data-queue-open]').onclick=()=>{if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item})};
+   row.querySelectorAll('[data-queue-move]').forEach(b=>b.onclick=()=>saveQueue(moveId(ids(),id,Number(b.dataset.queueMove))));
+   row.querySelector('[data-queue-remove]').onclick=()=>saveQueue(ids().filter(x=>x!==id));});
+  const add=card.querySelector('.rhythm-queue-add');if(add)add.onsubmit=e=>{e.preventDefault();const id=new FormData(add).get('item');if(id)void saveQueue([...ids(),id])};
+ }
  function wire(panel,year){
+  wireQueue(panel.querySelector('.rhythm-queue'));
   const form=panel.querySelector('.rhythm-goal-form'),edit=panel.querySelector('[data-rhythm-edit]');
   edit.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)form.querySelector('input')?.focus()};
   panel.querySelector('[data-rhythm-cancel]').onclick=()=>{form.hidden=true};
@@ -106,6 +144,23 @@
   const raffleForm=panel.querySelector('.rhythm-raffle-form'),pick=panel.querySelector('.rhythm-pick');
   raffleForm.onsubmit=e=>{e.preventDefault();const f=new FormData(raffleForm),filters={genre:f.get('genre')||'',platform:f.get('platform')||'',duration:f.get('duration')||''};last=raffle(games,filters,Math.random,last);showPick(pick,last,filters)};
  }
+ // Perfil de amigo: comparar as duas bibliotecas.
+ const compareRow=(g)=>{const a=g.me||{},b=g.friend||{},h=v=>Number(v)?fmt(v):'—',st=v=>esc(String(v||'—').replace(/^[^\p{L}\p{N}]+/u,''));return `<tr><th scope="row">${esc(g.nome)}</th><td>${st(a.status)}<small>${h(a.horas)}${a.data?` · ${esc(shortDate(a.data))}/${esc(String(a.data).slice(2,4))}`:''}</small></td><td>${st(b.status)}<small>${h(b.horas)}${b.data?` · ${esc(shortDate(b.data))}/${esc(String(b.data).slice(2,4))}`:''}</small></td></tr>`};
+ async function openCompare(friendId,friendName){
+  const o=popup(`<button class="detail-close icon-button" data-close aria-label="Fechar">×</button><div class="compare-sheet"><small class="compare-eyebrow">COMPARAR BIBLIOTECAS</small><h2>Você e ${esc(friendName||'seu amigo')}</h2><div class="compare-body"><p class="rhythm-hint">Comparando…</p></div></div>`,'compare-modal');
+  const body=o.querySelector('.compare-body');
+  try{const r=await call('compare_library',{friend:String(friendId)});if(!r){body.innerHTML='<p class="rhythm-hint">Essa comparação só fica disponível entre amigos.</p>';return}
+   const common=Array.isArray(r.common)?r.common:[],st=compareStats(common),name=esc(friendName||'Amigo');
+   const tile=(v,l)=>`<div class="compare-tile"><b>${v}</b><span>${l}</span></div>`;
+   body.innerHTML=`<div class="compare-tiles">${tile(st.total,'jogos em comum')}${tile(`${st.meDone} × ${st.friendDone}`,`zerados (você × ${name})`)}${tile(`${st.meFirst} × ${st.friendFirst}`,'quem zerou primeiro')}${tile(`${st.meMoreHours} × ${st.friendMoreHours}`,'quem jogou mais horas')}</div>
+    <p class="compare-note">Você tem ${Number(r.mine)||0} jogos e ${name} tem ${Number(r.theirs)||0}.</p>
+    ${common.length?`<div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>Jogo</th><th>Você</th><th>${name}</th></tr></thead><tbody>${common.map(compareRow).join('')}</tbody></table></div>`:'<p class="rhythm-hint">Nenhum jogo em comum ainda.</p>'}`;
+  }catch(err){body.innerHTML=`<p class="rhythm-hint">${esc(typeof failure==='function'?failure(err):'Não foi possível comparar agora.')}</p>`}
+ }
+ window.batcavernaCompareLibrary=openCompare;
+ if(typeof renderProfile==='function'){const baseProfile=renderProfile;renderProfile=async function(userId=null,...rest){const result=await baseProfile.call(this,userId,...rest);
+  if(userId&&String(userId)!==String(state.userId)&&state.current==='profile'){const actions=document.querySelector('#content .profile-actions');if(actions&&!actions.querySelector('[data-compare-library]')){const b=document.createElement('button');b.type='button';b.className='secondary';b.dataset.compareLibrary='1';b.textContent='⇄ Comparar bibliotecas';const name=document.querySelector('#content .profile-info h2')?.textContent||'';b.onclick=()=>void openCompare(userId,name);actions.append(b)}}
+  return result}}
  const base=navigate;
  navigate=async function(view,...args){const result=await base.call(this,view,...args);if(view==='home')void mount();return result};
  new MutationObserver(()=>{if(state.current==='home')void mount()}).observe(document.querySelector('#content')||document.body,{childList:true});

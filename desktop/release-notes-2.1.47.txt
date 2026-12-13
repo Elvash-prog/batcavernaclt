@@ -1,4 +1,0 @@
-Novo painel "Seu ritmo" no Início: horas jogadas no PC nas últimas 12 semanas e no ano, medidas automaticamente.
-Metas do ano: quantos jogos zerar e até quanto reduzir o backlog, com barras de progresso (sincronizadas com o celular).
-Sorteio do backlog: escolha gênero, plataforma e duração e deixe o BatCaverna sugerir o próximo jogo.
-Retrospectiva mostra o tempo registrado no PC durante o ano.

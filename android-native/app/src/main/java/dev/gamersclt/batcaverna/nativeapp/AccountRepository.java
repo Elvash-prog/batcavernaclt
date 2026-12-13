@@ -187,6 +187,12 @@ public final class AccountRepository {
     public void playRhythm(Callback callback){
         execute((user,token,config)->{JSONArray summary=write("/rest/v1/rpc/clt_play_summary","POST",new JSONObject(),token,config);JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,data,generos,plataforma,tempo_est,capa,capa_adulta,steam_appid&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}JSONObject first=summary.optJSONObject(0);return new JSONArray().put(first==null?new JSONObject():first).put(new JSONObject().put("games",games));},callback);
     }
+    public void saveQueue(java.util.List<String> ids,Callback callback){
+        if(ids.size()>20){callback.done(null,"A fila aceita até 20 jogos.");return;}
+        JSONArray items=new JSONArray();for(String id:ids){if(!id.matches("[1-9][0-9]{0,17}")){callback.done(null,"Fila inválida.");return;}items.put(Long.parseLong(id));}
+        execute((user,token,config)->write("/rest/v1/rpc/clt_save_queue","POST",new JSONObject().put("p_items",items),token,config),callback);
+    }
+    public void compareLibrary(String friend,Callback callback){execute((user,token,config)->{validId(friend);return write("/rest/v1/rpc/clt_compare_library","POST",new JSONObject().put("p_friend",friend),token,config);},callback);}
     public void saveGoals(int year,int finish,Integer backlog,Callback callback){
         if(year<2000||year>3000||finish<0||finish>1000||(backlog!=null&&(backlog<0||backlog>100000))){callback.done(null,"Metas inválidas.");return;}
         execute((user,token,config)->write("/rest/v1/rpc/clt_save_goals","POST",new JSONObject().put("p_year",year).put("p_finish",finish).put("p_backlog",backlog==null?JSONObject.NULL:backlog),token,config),callback);

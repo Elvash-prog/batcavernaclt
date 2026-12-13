@@ -46,6 +46,24 @@ final class PlayRhythm {
   List<JSONObject> list=new ArrayList<>(pool);if(list.size()>1&&avoid!=null){Iterator<JSONObject> it=list.iterator();while(it.hasNext()){JSONObject g=it.next();if(g==avoid||(!avoid.optString("id").isEmpty()&&avoid.optString("id").equals(g.optString("id"))))it.remove();}}
   return list.isEmpty()?null:list.get(random.nextInt(list.size()));
  }
+ /** Itens da fila na ordem salva (ignora o que saiu da coleção). */
+ static List<JSONObject> queueItems(JSONArray games,JSONArray ids){
+  Map<String,JSONObject> byId=new HashMap<>();for(int i=0;games!=null&&i<games.length();i++){JSONObject g=games.optJSONObject(i);if(g!=null)byId.put(g.optString("id"),g);}
+  List<JSONObject> out=new ArrayList<>();for(int i=0;ids!=null&&i<ids.length();i++){JSONObject g=byId.get(ids.optString(i));if(g!=null)out.add(g);}return out;
+ }
+ static List<String> ids(List<JSONObject> items){List<String> out=new ArrayList<>();for(JSONObject g:items)out.add(g.optString("id"));return out;}
+ /** Move um id uma posição para cima (-1) ou para baixo (+1). */
+ static List<String> move(List<String> ids,String id,int delta){List<String> out=new ArrayList<>(ids);int i=out.indexOf(id),j=i+delta;if(i<0||j<0||j>=out.size())return out;Collections.swap(out,i,j);return out;}
+ static final class Comparison {int total,meDone,friendDone,meFirst,friendFirst,meMoreHours,friendMoreHours;}
+ private static double num(JSONObject o,String k){Object v=o==null?null:o.opt(k);if(v==null||v==JSONObject.NULL)return 0;try{return Double.parseDouble(String.valueOf(v).replace(',','.'));}catch(NumberFormatException e){return 0;}}
+ private static String day(JSONObject o){String d=o==null?"":o.optString("data","");return d.equals("null")?"":d;}
+ /** Placar com um amigo: zerados de cada lado, quem zerou primeiro e quem jogou mais. */
+ static Comparison compareStats(JSONArray common){
+  Comparison r=new Comparison();for(int i=0;common!=null&&i<common.length();i++){JSONObject g=common.optJSONObject(i);if(g==null)continue;JSONObject a=g.optJSONObject("me"),b=g.optJSONObject("friend");if(a==null)a=new JSONObject();if(b==null)b=new JSONObject();r.total++;
+   boolean da=finished(a),db=finished(b);if(da)r.meDone++;if(db)r.friendDone++;String xa=day(a),xb=day(b);if(da&&db&&!xa.isEmpty()&&!xb.isEmpty()&&!xa.equals(xb)){if(xa.compareTo(xb)<0)r.meFirst++;else r.friendFirst++;}
+   double ha=num(a,"horas"),hb=num(b,"horas");if(ha>hb)r.meMoreHours++;else if(hb>ha)r.friendMoreHours++;}
+  return r;
+ }
  static String fmt(double h){return h>=10?String.format(new Locale("pt","BR"),"%d h",Math.round(h)):String.format(new Locale("pt","BR"),"%.1f h",h).replace(",0 h"," h");}
 
  // ——— Interface ———
@@ -57,7 +75,7 @@ final class PlayRhythm {
   root.removeAllViews();TextView title=NativeSheet.text(c,"Seu ritmo",17,0xffe9e4f2);title.setTypeface(null,Typeface.BOLD);root.addView(title);TextView state=NativeSheet.text(c,"Calculando suas horas e metas…",13,0xff9ca9b8);root.addView(state);
   new AccountRepository(c).playRhythm((rows,error)->{if(error!=null||rows==null){state.setText(error==null?"Resumo indisponível.":error);return;}root.removeView(state);
    JSONObject summary=rows.optJSONObject(0);JSONObject extra=rows.optJSONObject(1);JSONArray games=extra==null?new JSONArray():extra.optJSONArray("games");if(games==null)games=new JSONArray();int year=Retrospective.year(System.currentTimeMillis());
-   root.addView(hours(c,summary,year));root.addView(goals(c,root,games,summary==null?null:summary.optJSONObject("goals"),year));root.addView(raffle(c,games));});
+   root.addView(hours(c,summary,year));root.addView(goals(c,root,games,summary==null?null:summary.optJSONObject("goals"),year));JSONArray queue=summary==null?null:summary.optJSONArray("queue");root.addView(queue(c,root,games,queueItems(games,queue)));root.addView(raffle(c,root,games,queue));});
  }
  private static LinearLayout card(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
  private static TextView eyebrow(Context c,String s){TextView t=NativeSheet.text(c,s,11,NativeTheme.accent(c));t.setTypeface(null,Typeface.BOLD);t.setLetterSpacing(.18f);return t;}
@@ -84,8 +102,42 @@ final class PlayRhythm {
     new AccountRepository(c).saveGoals(year,f,b.isEmpty()?null:parse(b,0),(rows,error)->{if(error!=null){Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}load(c,root);});}).show();});
   return box;
  }
+ private static void save(Context c,LinearLayout root,List<String> ids){new AccountRepository(c).saveQueue(ids,(rows,error)->{if(error!=null){Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}load(c,root);});}
+ private static Button small(Context c,String label,String description){Button b=new Button(c);b.setText(label);b.setContentDescription(description);AppStyle.button(b,false);b.setMinWidth(0);b.setMinimumWidth(0);int p=NativeSheet.dp(c,10);b.setPadding(p,0,p,0);return b;}
+ private static View queue(Context c,LinearLayout root,JSONArray games,List<JSONObject> items){
+  LinearLayout box=card(c);box.addView(eyebrow(c,"PRÓXIMOS DA FILA"));double total=0;for(JSONObject g:items)total+=estimate(g);
+  if(items.isEmpty())box.addView(NativeSheet.text(c,"Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.",13,0xff9ca9b8));
+  else box.addView(NativeSheet.text(c,items.size()+(items.size()==1?" jogo":" jogos")+(total>0?" · ~"+fmt(total):""),13,0xff9ca9b8));
+  final List<String> ids=ids(items);
+  for(int i=0;i<items.size();i++){final JSONObject g=items.get(i);final String id=g.optString("id");LinearLayout row=new LinearLayout(c);row.setGravity(android.view.Gravity.CENTER_VERTICAL);row.setPadding(0,NativeSheet.dp(c,4),0,NativeSheet.dp(c,4));
+   TextView pos=NativeSheet.text(c,String.valueOf(i+1),14,0xfff3f4f8);pos.setTypeface(null,Typeface.BOLD);pos.setGravity(android.view.Gravity.CENTER);GradientDrawable dot=new GradientDrawable();dot.setShape(GradientDrawable.OVAL);dot.setColor(i==0?NativeTheme.accent(c):(NativeTheme.accent(c)&0xffffff)|0x40000000);pos.setBackground(dot);int d=NativeSheet.dp(c,26);row.addView(pos,new LinearLayout.LayoutParams(d,d));
+   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(NativeSheet.dp(c,10),0,NativeSheet.dp(c,6),0);TextView name=NativeSheet.text(c,g.optString("nome"),14,0xfff3f4f8);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(name);
+   String meta=platform(g)+(estimate(g)>0?(platform(g).isEmpty()?"":" · ")+"~"+fmt(estimate(g)):"");if(!meta.isEmpty())info.addView(NativeSheet.text(c,meta,12,0xff9ca9b8));row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+   Button up=small(c,"↑","Subir "+g.optString("nome")),down=small(c,"↓","Descer "+g.optString("nome")),remove=small(c,"✕","Tirar "+g.optString("nome")+" da fila");up.setEnabled(i>0);down.setEnabled(i<items.size()-1);row.addView(up);row.addView(down);row.addView(remove);
+   up.setOnClickListener(v->save(c,root,move(ids,id,-1)));down.setOnClickListener(v->save(c,root,move(ids,id,1)));remove.setOnClickListener(v->{List<String> next=new ArrayList<>(ids);next.remove(id);save(c,root,next);});
+   box.addView(row);}
+  final List<JSONObject> choices=new ArrayList<>();for(int i=0;games!=null&&i<games.length();i++){JSONObject g=games.optJSONObject(i);if(g!=null&&backlog(g)&&!ids.contains(g.optString("id")))choices.add(g);}
+  Collections.sort(choices,new Comparator<JSONObject>(){public int compare(JSONObject a,JSONObject b){return a.optString("nome").compareToIgnoreCase(b.optString("nome"));}});
+  if(ids.size()<20&&!choices.isEmpty()){Button add=new Button(c);add.setText("＋ Adicionar jogo do backlog");AppStyle.button(add,false);box.addView(add);
+   add.setOnClickListener(v->{String[] names=new String[choices.size()];for(int i=0;i<names.length;i++)names[i]=choices.get(i).optString("nome");new AlertDialog.Builder(c).setTitle("Adicionar à fila").setItems(names,(dlg,which)->{List<String> next=new ArrayList<>(ids);next.add(choices.get(which).optString("id"));save(c,root,next);}).setNegativeButton("Cancelar",null).show();});}
+  return box;
+ }
+ /** Tela de comparação com um amigo: placar e lista dos jogos em comum. */
+ static void compare(Context c,String friend,String friendName){
+  String name=friendName==null||friendName.isEmpty()?"seu amigo":friendName;NativeSheet sheet=new NativeSheet(c,"Você e "+name);TextView state=NativeSheet.text(c,"Comparando bibliotecas…",14,0xffb2a9c1);sheet.body.addView(state);sheet.show();
+  new AccountRepository(c).compareLibrary(friend,(rows,error)->{if(!sheet.dialog.isShowing())return;if(error!=null){state.setText(error);return;}JSONObject r=rows==null?null:rows.optJSONObject(0);if(r==null||!r.has("common")){state.setText("Essa comparação só fica disponível entre amigos.");return;}
+   sheet.body.removeView(state);JSONArray common=r.optJSONArray("common");Comparison s=compareStats(common);
+   tile(c,sheet.body,String.valueOf(s.total),"jogos em comum");tile(c,sheet.body,s.meDone+" × "+s.friendDone,"zerados (você × "+name+")");tile(c,sheet.body,s.meFirst+" × "+s.friendFirst,"quem zerou primeiro");tile(c,sheet.body,s.meMoreHours+" × "+s.friendMoreHours,"quem jogou mais horas");
+   sheet.body.addView(NativeSheet.text(c,"Você tem "+r.optInt("mine")+" jogos e "+name+" tem "+r.optInt("theirs")+".",13,0xff9ca9b8));
+   for(int i=0;common!=null&&i<common.length();i++){JSONObject g=common.optJSONObject(i);if(g==null)continue;JSONObject a=g.optJSONObject("me"),b=g.optJSONObject("friend");LinearLayout row=new LinearLayout(c);row.setOrientation(LinearLayout.VERTICAL);row.setPadding(0,NativeSheet.dp(c,8),0,NativeSheet.dp(c,8));
+    TextView title=NativeSheet.text(c,g.optString("nome"),15,0xfff3effa);title.setTypeface(null,Typeface.BOLD);row.addView(title);row.addView(NativeSheet.text(c,"Você: "+side(a),12,0xffc8c0d6));row.addView(NativeSheet.text(c,name+": "+side(b),12,0xffc8c0d6));sheet.body.addView(row);}
+   if(common==null||common.length()==0)sheet.body.addView(NativeSheet.text(c,"Nenhum jogo em comum ainda.",14,0xff9ca9b8));});
+ }
+ static String side(JSONObject o){if(o==null)return "—";String st=o.optString("status","").replaceAll("^[^\\p{L}\\p{N}]+","");if(st.equals("null"))st="";double h=num(o,"horas");String d=day(o);List<String> parts=new ArrayList<>();parts.add(st.isEmpty()?"—":st);if(h>0)parts.add(fmt(h));if(d.length()>=10)parts.add(d.substring(8,10)+"/"+d.substring(5,7)+"/"+d.substring(2,4));return android.text.TextUtils.join(" · ",parts);}
+ private static void tile(Context c,LinearLayout body,String value,String label){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.14f));box.setBackground(bg);
+  TextView v=NativeSheet.text(c,value,22,0xfff3effa);v.setTypeface(null,Typeface.BOLD);box.addView(v);box.addView(NativeSheet.text(c,label,12,0xffb2a9c1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
  private static int parse(String v,int fallback){try{return Integer.parseInt(v.trim());}catch(NumberFormatException e){return fallback;}}
- private static View raffle(Context c,JSONArray games){
+ private static View raffle(Context c,LinearLayout root,JSONArray games,JSONArray queue){
   LinearLayout box=card(c);box.addView(eyebrow(c,"SORTEIO DO BACKLOG"));int total=candidates(games,"","","").size();box.addView(NativeSheet.text(c,total+" jogos na fila",13,0xff9ca9b8));
   List<String> genreList=options(games,true),platformList=options(games,false);if(genreList.size()>40)genreList=genreList.subList(0,40);
   final String[] genreValues=withAny(genreList),platformValues=withAny(platformList),durationValues={"Qualquer duração","Curto (até 15 h)","Médio (15–40 h)","Longo (40 h+)"};final String[] durationKeys={"","curto","medio","longo"};
@@ -94,19 +146,21 @@ final class PlayRhythm {
   LinearLayout result=new LinearLayout(c);result.setOrientation(LinearLayout.HORIZONTAL);result.setPadding(0,NativeSheet.dp(c,10),0,0);box.addView(result);
   final JSONObject[] last={null};
   View.OnClickListener roll=v->{int gi=genre.getSelectedItemPosition(),pi=platform.getSelectedItemPosition(),di=duration.getSelectedItemPosition();
-   List<JSONObject> pool=candidates(games,gi>0?genreValues[gi]:"",pi>0?platformValues[pi]:"",durationKeys[Math.max(0,di)]);last[0]=raffle(pool,new Random(),last[0]);show(c,result,last[0]);};
+   List<JSONObject> pool=candidates(games,gi>0?genreValues[gi]:"",pi>0?platformValues[pi]:"",durationKeys[Math.max(0,di)]);last[0]=raffle(pool,new Random(),last[0]);show(c,root,result,last[0],queue);};
   draw.setOnClickListener(roll);result.setTag(roll);return box;
  }
  private static String[] withAny(List<String> values){String[] out=new String[values.size()+1];out[0]="";for(int i=0;i<values.size();i++)out[i+1]=values.get(i);return out;}
  private static String[] label(String name,String[] values){String[] out=new String[values.length];for(int i=0;i<values.length;i++)out[i]=i==0?name+": qualquer":values[i];return out;}
- private static void show(Context c,LinearLayout result,JSONObject g){
+ private static void show(Context c,LinearLayout root,LinearLayout result,JSONObject g,JSONArray queue){
   result.removeAllViews();if(g==null){result.addView(NativeSheet.text(c,"Nenhum jogo do backlog combina com esses filtros.",13,0xff9ca9b8));return;}
   int w=NativeSheet.dp(c,72);ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable();ph.setCornerRadius(NativeSheet.dp(c,10));ph.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f));img.setBackground(ph);img.setClipToOutline(true);
   result.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,g,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(NativeSheet.dp(c,12),0,0,0);result.addView(info,new LinearLayout.LayoutParams(0,-2,1));
   info.addView(eyebrow(c,"QUE TAL JOGAR"));TextView name=NativeSheet.text(c,g.optString("nome"),17,0xfff3f4f8);name.setTypeface(null,Typeface.BOLD);info.addView(name);
   List<String> meta=new ArrayList<>();if(!platform(g).isEmpty())meta.add(platform(g));double est=estimate(g);if(est>0)meta.add("~"+fmt(est));List<String> gs=genres(g);if(!gs.isEmpty())meta.add(gs.get(0));info.addView(NativeSheet.text(c,android.text.TextUtils.join(" · ",meta),12,0xff9ca9b8));
-  LinearLayout actions=new LinearLayout(c);info.addView(actions);Button open=new Button(c);open.setText("Detalhes");AppStyle.button(open,false);Button again=new Button(c);again.setText("Outro");AppStyle.button(again,false);actions.addView(open);actions.addView(again);
+  LinearLayout actions=new LinearLayout(c);info.addView(actions);Button open=new Button(c);open.setText("Detalhes");AppStyle.button(open,false);Button again=new Button(c);again.setText("Outro");AppStyle.button(again,false);Button add=new Button(c);add.setText("＋ Fila");AppStyle.button(add,false);actions.addView(open);actions.addView(add);actions.addView(again);
+  final List<String> current=new ArrayList<>();for(int i=0;queue!=null&&i<queue.length();i++)current.add(queue.optString(i));if(current.contains(g.optString("id"))){add.setEnabled(false);add.setText("Na fila ✓");}
+  add.setOnClickListener(v->{if(current.size()>=20){Toast.makeText(c,"A fila aceita até 20 jogos.",Toast.LENGTH_LONG).show();return;}add.setEnabled(false);List<String> next=new ArrayList<>(current);next.add(g.optString("id"));save(c,root,next);});
   again.setOnClickListener((View.OnClickListener)result.getTag());
   open.setOnClickListener(v->{open.setEnabled(false);new AccountRepository(c).details(g,(rows,error)->{open.setEnabled(true);if(error!=null){Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});});});
  }

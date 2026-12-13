@@ -43,3 +43,32 @@
 .rhythm-pick-actions button { height: 32px; padding: 0 14px; font-size: 13px; }
 @keyframes rhythm-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rhythm-picked, .rhythm-bar i, .rhythm-meter i { animation: none; transition: none; } }
+/* Fila do que jogar a seguir. */
+.rhythm-queue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rhythm-queue-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.rhythm-queue-pos { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+.rhythm-queue-list li:first-child .rhythm-queue-pos { background: var(--accent); color: #fff; }
+.rhythm-queue-name { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rhythm-queue-name small { font-weight: 400; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.rhythm-queue-tools { display: flex; gap: 2px; }
+.rhythm-queue-tools button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; opacity: .7; }
+.rhythm-queue-tools button:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.rhythm-queue-tools button:disabled { opacity: .25; cursor: default; }
+.rhythm-queue-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rhythm-queue-add select { min-width: 0; height: 36px; }
+.rhythm-queue .rhythm-status:empty { display: none; }
+/* Comparação de bibliotecas com um amigo. */
+.compare-modal { width: min(920px, 94vw); max-height: 88vh; overflow: auto; }
+.compare-sheet { padding: 8px 6px 4px; color: var(--text); }
+.compare-eyebrow { letter-spacing: .22em; font-size: 11px; font-weight: 700; color: var(--accent); }
+.compare-sheet h2 { margin: 6px 0 18px; font-size: 26px; }
+.compare-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.compare-tile { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.compare-tile b { display: block; font-size: 26px; font-weight: 800; }
+.compare-tile span { font-size: 12px; color: color-mix(in srgb, var(--text) 65%, transparent); }
+.compare-note { margin: 14px 0; font-size: 13px; color: color-mix(in srgb, var(--text) 65%, transparent); }
+.compare-table-wrap { max-height: 46vh; overflow: auto; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th, .compare-table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent); }
+.compare-table thead th { position: sticky; top: 0; background: var(--panel); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 60%, transparent); }
+.compare-table td small { display: block; margin-top: 2px; color: color-mix(in srgb, var(--text) 55%, transparent); }
