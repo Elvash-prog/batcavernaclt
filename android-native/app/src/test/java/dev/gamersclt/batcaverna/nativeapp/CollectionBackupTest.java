@@ -14,7 +14,7 @@ public class CollectionBackupTest {
  @Test public void csvUsesExcelPortugueseFormatAndRoundTrips()throws Exception{
   String csv=CollectionBackup.toCsv(items());
   assertTrue(csv.startsWith("Categoria;Tipo;Nome;Plataforma;Status"));assertTrue(csv.contains("\"Hades; \"\"Edição\"\" Final\""));assertTrue(csv.contains(";42,5;"));assertTrue(csv.contains("Ação • Roguelike"));
-  JSONArray back=CollectionBackup.parse("﻿"+csv,"colecao.csv");
+  JSONArray back=CollectionBackup.parse("\uFEFF"+csv,"colecao.csv");
   assertEquals(2,back.length());JSONObject a=back.getJSONObject(0);
   assertEquals("Hades; \"Edição\" Final",a.getString("nome"));assertEquals("42.5",a.getString("horas"));assertEquals(2,a.getJSONArray("generos").length());assertEquals("Ótimo\nrecomendo",a.getString("review"));assertFalse(a.has("id"));
   assertEquals("Anime",back.getJSONObject(1).getString("tipo"));
