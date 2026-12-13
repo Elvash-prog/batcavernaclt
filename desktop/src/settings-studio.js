@@ -2,7 +2,7 @@ const sections={
  account:{label:'Conta',group:'PESSOAL',description:'Acesso, perfil e sessão.',keywords:'email e-mail senha entrar sair nome perfil segurança'},
  appearance:{label:'Aparência',group:'PESSOAL',description:'Tema, cores, capas e tamanho da interface.',keywords:'fonte fontes letras tipografia tema claro escuro cores tamanho zoom animações fundo capas layout filtro pornografia hentai explícito sexual'},
  notifications:{label:'Notificações',group:'PESSOAL',description:'Alertas e preferências por categoria.',keywords:'avisos mensagens alertas som convites'},
- privacy:{label:'Privacidade',group:'PESSOAL',description:'Dados da conta, amizades e bloqueios.',keywords:'dados bloqueios amigos segurança'},
+ privacy:{label:'Privacidade',group:'PESSOAL',description:'Dados da conta, amizades, bloqueios e backup da coleção.',keywords:'dados bloqueios amigos segurança backup exportar importar restaurar planilha excel csv json cópia'},
  integrations:{label:'Integrações',group:'CONEXÕES',description:'Steam, RetroAchievements e serviços da coleção.',keywords:'steam retroachievements retro conectar contas catálogos igdb tmdb anilist'},
  app:{label:'Aplicativo',group:'APLICATIVO E SUPORTE',description:'Atualizações, Windows, jogos abertos e diagnóstico.',keywords:'atualizar atualização versão windows bandeja executável jogo horas diagnóstico logs erro'},
  credits:{label:'Créditos e serviços',group:'APLICATIVO E SUPORTE',description:'Fornecedores, atribuições e aviso de privacidade.',keywords:'licenças créditos serviços fornecedor api privacidade'}

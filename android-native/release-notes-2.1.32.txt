@@ -1,0 +1,1 @@
+Backup da coleção em Configurações › Privacidade: exporte em planilha (.csv) ou backup completo (.json) e restaure adicionando só o que faltar, sem apagar nem sobrescrever nada.
