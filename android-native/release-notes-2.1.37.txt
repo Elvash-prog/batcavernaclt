@@ -1,6 +1,0 @@
-Três widgets novos para a tela inicial:
-- Jogando agora: capa do jogo atual, horas jogadas e quando foi a última sessão.
-- Clube do mês: jogo que está liderando a votação (👑) com a contagem regressiva, ou o jogo escolhido com o progresso do grupo.
-- Amigos jogando: quem está jogando, zerou ou platinou algo recentemente.
-Toque no widget para abrir direto a tela correspondente no app.
-Os widgets acompanham o tema escolhido no app (cores, modo claro e escuro), inclusive o "Seu ritmo".

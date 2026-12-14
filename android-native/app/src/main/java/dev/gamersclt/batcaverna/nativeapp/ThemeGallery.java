@@ -8,8 +8,7 @@ import android.widget.*;
 final class ThemeGallery {
  private ThemeGallery(){}
  static void show(Context c,LinearLayout panel,Runnable applied){
-  panel.addView(NativeSheet.text(c,"Temas",22,0xfff3eafa));
-  panel.addView(NativeSheet.text(c,NativeTheme.LABELS.length+" temas. Toque em um para aplicar.",13,0xffb4a7c4));
+  SettingsUi.header(c,panel,"Temas",NativeTheme.LABELS.length+" temas. Toque em um para aplicar no app e nos widgets.");
   android.content.res.Configuration config=c.getResources().getConfiguration();
   int columns=config.fontScale>1.3f||config.screenWidthDp<360?1:2,selected=NativeTheme.index(c);
   for(int row=0;row<(NativeTheme.KEYS.length+columns-1)/columns;row++){
