@@ -1,6 +1,0 @@
-Configurações de cara nova:
-- Menu organizado em cartões, com ícone, descrição de cada área e o tema e a versão atuais à vista.
-- Cada seção agora tem título, grupos e linhas no estilo do Android, com interruptores para ligar e desligar opções.
-- "Sair da conta" fica separado e em vermelho, para não ser tocado sem querer.
-- Usuários bloqueados aparecem pelo nome, com o botão de desbloquear ao lado.
-- "Atualizar conversas automaticamente" mudou para Notificações, junto dos alertas.

@@ -4,18 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <ImageView android:id="@+id/widget_bg_image" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_bg_shape" android:tint="#FF1E1A2E" android:contentDescription="@null" />
-    <LinearLayout android:id="@+id/widget_content"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="12dp">
-        <ImageView android:id="@+id/widget_cover" android:layout_width="66dp" android:layout_height="88dp" android:scaleType="centerCrop" android:src="@mipmap/ic_launcher" android:contentDescription="@null" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="12dp" android:paddingLeft="12dp">
-            <TextView android:id="@+id/widget_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JOGANDO AGORA" android:textColor="#FFB79CFF" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.15" android:maxLines="1" android:ellipsize="end" />
-            <TextView android:id="@+id/widget_title" android:text="Seu jogo atual" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="4dp" android:textColor="#FFF3F4F8" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
-            <TextView android:id="@+id/widget_detail" android:text="Horas e última sessão" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="4dp" android:textColor="#E6FFFFFF" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
-            <TextView android:id="@+id/widget_extra" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="4dp" android:textColor="#FFF2C46D" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+    <LinearLayout android:id="@+id/widget_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp">
+        <ImageView android:id="@+id/widget_cover" android:layout_width="78dp" android:layout_height="104dp" android:scaleType="fitCenter" android:src="@mipmap/ic_launcher" android:contentDescription="@null" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="14dp" android:paddingLeft="14dp">
+            <TextView android:id="@+id/widget_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JOGANDO AGORA" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.16" android:maxLines="1" android:ellipsize="end" android:textColor="#FFC9B6FF" />
+            <TextView android:id="@+id/widget_title" android:text="Seu jogo atual" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="4dp" android:textColor="#FFFFFFFF" android:textSize="19sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:lineSpacingMultiplier="0.95" />
+            <TextView android:id="@+id/widget_detail" android:text="Horas e última sessão" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="3dp" android:textColor="#EBFFFFFF" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:id="@+id/widget_extra" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="3dp" android:textColor="#FFF2C46D" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
