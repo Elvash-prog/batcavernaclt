@@ -205,6 +205,7 @@ public final class AccountRepository {
     public void respondChallenge(String id,boolean accept,Callback callback){execute((user,token,config)->{validId(id);return write("/rest/v1/rpc/clt_respond_challenge","POST",new JSONObject().put("p_id",id).put("p_accept",accept),token,config);},callback);}
     public void cancelChallenge(String id,Callback callback){execute((user,token,config)->{validId(id);return write("/rest/v1/rpc/clt_cancel_challenge","POST",new JSONObject().put("p_id",id),token,config);},callback);}
     /** Resumo para o widget: fila, meta do ano, horas da semana e desafio ativo. */
+    public void widgetSocial(Callback callback){execute((user,token,config)->write("/rest/v1/rpc/clt_widget_social","POST",new JSONObject(),token,config),callback);}
     public void widgetSummary(Callback callback){execute((user,token,config)->write("/rest/v1/rpc/clt_widget_summary","POST",new JSONObject(),token,config),callback);}
     /** Coleção de um amigo com os campos da Retrospectiva (a leitura respeita a amizade no banco). */
     public void friendRetrospectiveItems(String friend,Callback callback){

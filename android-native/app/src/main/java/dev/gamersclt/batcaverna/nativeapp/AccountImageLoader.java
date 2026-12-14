@@ -46,6 +46,12 @@ final class AccountImageLoader {
    Bitmap result=bitmap;boolean secure=privateResult;String requestToken=usedToken;if(result!=null)MAIN.post(()->{ImageView image=target.get();if(!ImageSessionPolicy.accepts(owner,prefs.getString("user_id",""),secure,requestToken,prefs.getString("access_token","")))return;CACHE.put(key,result);if(image!=null&&image.getTag()==ticket)image.setImageBitmap(result);});
   });
  }
+ /** Capa pública para widgets (chamar fora da thread principal). Capas privadas do Storage não são baixadas aqui. */
+ static Bitmap widgetCover(android.content.Context context,String source,String appid){
+  java.util.LinkedHashSet<String> quality=new java.util.LinkedHashSet<>();for(String candidate:MobileCoverPolicy.candidates(AccountMediaSource.normalize(source,BuildConfig.SUPABASE_URL),appid,true))for(String variant:CoverPolicy.qualityCandidates(candidate))quality.add(variant);
+  for(String candidate:quality){if(!CoverPolicy.publicUrl(candidate))continue;try{Bitmap b=download(candidate,"",0,context,320);if(b!=null)return b;}catch(Exception ignored){}}
+  return null;
+ }
  private static Bitmap download(String source,String token,long expiry,android.content.Context context,int decodeEdge)throws Exception{
   String original=source;Bitmap cached=PublicCoverDiskCache.get(context,source,decodeEdge);if(cached!=null)return cached;
   URI uri=new URI(source);if(!"https".equals(uri.getScheme())||uri.getUserInfo()!=null||(uri.getPort()!=-1&&uri.getPort()!=443))return null;
