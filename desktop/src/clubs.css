@@ -24,3 +24,14 @@
 .club-empty{display:grid;gap:6px;text-align:center;padding:40px 20px}
 .clubs-overlay [data-club-games]{display:grid;gap:6px;max-height:55vh;overflow:auto}.clubs-overlay [data-club-games] button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px;border-radius:10px}.clubs-overlay [data-club-games] img{width:36px;height:48px;object-fit:cover;border-radius:6px}.clubs-overlay [data-club-games] span{display:grid;flex:1;min-width:0}.clubs-overlay [data-club-games] small{opacity:.7}
 @media (max-width:760px){.club-winner{grid-template-columns:1fr}.club-winner-art{max-width:180px}}
+/* Polimento */
+.club-suggestion{position:relative;transition:border-color .2s,transform .2s}
+.club-suggestion:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent,#8b5cf6) 40%,transparent)}
+.club-suggestion.leading{border-color:color-mix(in srgb,var(--gold,#d6a84f) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold,#d6a84f) 25%,transparent),0 10px 24px rgba(0,0,0,.25)}
+.club-rank{position:absolute;top:-9px;left:-9px;display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;background:var(--panel,#151820);border:1px solid var(--line,rgba(255,255,255,.14));font-size:12px;font-weight:800;z-index:1}
+.club-suggestion.leading .club-rank{background:var(--gold,#d6a84f);border-color:transparent;font-size:14px}
+.club-deadline{color:var(--gold,#d6a84f);font-weight:600}
+.club-empty-vote{grid-column:1/-1;display:grid;justify-items:center;gap:4px;padding:26px 16px;border:1px dashed var(--line,rgba(255,255,255,.16));border-radius:14px;text-align:center}.club-empty-vote span{font-size:30px}.club-empty-vote small{opacity:.72}
+.club-meter{display:flex;height:10px;margin:0 0 14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)}.club-meter .done{background:#5fd38a}.club-meter .playing{background:var(--gold,#d6a84f)}
+.club-winner-art{position:relative}.club-winner-art::after{content:'JOGO DO MÊS';position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em}
+.club-head-actions button,.club-block-actions button{white-space:nowrap}
