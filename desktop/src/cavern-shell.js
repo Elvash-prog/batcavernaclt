@@ -20,6 +20,7 @@
   gift:'<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M12 9v11M3 13h18"/><path d="M12 9c-1-4-5-4-5-1.5S10 9 12 9zM12 9c1-4 5-4 5-1.5S14 9 12 9z"/>',
   steam:'<circle cx="12" cy="12" r="9"/><circle cx="15" cy="9.5" r="2.5"/><path d="M4.5 14l4 1.6M8 17.5a2 2 0 1 0 1.4-3.7"/>',
   retro:'<rect x="4" y="15" width="16" height="5" rx="2"/><path d="M12 15V9"/><circle cx="12" cy="6.5" r="2.5"/>',
+  club:'<path d="M7 9h10a4 4 0 0 1 4 4v2.5a2.5 2.5 0 0 1-4.6 1.4L15 15H9l-1.4 1.9A2.5 2.5 0 0 1 3 15.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v2M7 12.5h2"/><circle cx="16" cy="12" r=".6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>'
  };
  const main=[
@@ -28,7 +29,7 @@
   ['game-feed','Feed dos amigos','social'],['settings','Configurações','settings']
  ];
  const more=[
-  ['lists','Listas','lists'],['recommendations','Indicações','recommend']
+  ['lists','Listas','lists'],['recommendations','Indicações','recommend'],['clubs','Clube do mês','club']
  ];
  const button=([view,label,icon,extra={}])=>{
   const attrs=extra.action?`data-shell-action="${extra.action}"`:`data-view="${view}"`;

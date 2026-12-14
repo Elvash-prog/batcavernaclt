@@ -1,0 +1,26 @@
+.clubs-page{display:grid;gap:16px;max-width:1180px}
+.club-tabs{display:flex;flex-wrap:wrap;gap:8px}.club-tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:inherit;cursor:pointer}.club-tabs button.active{background:var(--gold,#d6a84f);color:#16120a;border-color:transparent;font-weight:600}.club-tabs i{font-style:normal;color:#ff6b6b}
+.club-panel{display:grid;gap:16px}
+.club-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding:18px 20px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold,#d6a84f) 22%,transparent),transparent 70%),var(--panel,#151820);border:1px solid var(--line,rgba(255,255,255,.1))}
+.club-head small,.club-block small,.club-history>small{letter-spacing:.12em;font-size:11px;opacity:.72}.club-head h2{margin:2px 0 8px;font-size:26px}
+.club-members{display:flex;align-items:center;gap:0}.club-members .club-avatar{margin-right:-8px;border:2px solid var(--panel,#151820)}.club-members span{margin-left:16px;font-size:13px;opacity:.75}
+.club-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#222}
+.club-head-actions,.club-block-actions{display:flex;flex-wrap:wrap;gap:8px}
+.club-block{display:grid;gap:14px;padding:18px 20px;border-radius:18px;background:var(--panel,#151820);border:1px solid var(--line,rgba(255,255,255,.1))}
+.club-block-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}.club-block-head h3{margin:2px 0 4px;font-size:20px}.club-block-head p{margin:0;opacity:.75;font-size:13px}
+.club-suggestions{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.club-suggestion{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;gap:6px 12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid transparent}
+.club-suggestion.voted{border-color:var(--gold,#d6a84f);background:color-mix(in srgb,var(--gold,#d6a84f) 10%,transparent)}
+.club-suggestion-art{grid-row:span 2;width:64px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#222}.club-suggestion-art img,.club-winner-art img,.club-history-item img{width:100%;height:100%;object-fit:cover;display:block}
+.club-suggestion-body{display:grid;gap:3px;min-width:0}.club-suggestion-body b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club-suggestion-body small{opacity:.7}
+.club-vote-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.club-vote-bar span{display:block;height:100%;background:var(--gold,#d6a84f);border-radius:inherit;transition:width .3s}
+.club-vote-count{font-size:12px;opacity:.8}.club-suggestion>button{grid-column:2;justify-self:start;min-height:32px;padding:0 14px}
+.club-winner{grid-template-columns:minmax(140px,200px) 1fr;align-items:start}.club-winner-art{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#222;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.club-winner-body h3{margin:4px 0 6px;font-size:28px}.club-winner-body p{margin:0 0 14px;opacity:.8}
+.club-progress{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.club-progress-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid transparent}
+.club-progress-row span{display:grid;min-width:0}.club-progress-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.club-progress-row small{opacity:.78}
+.club-progress-row[data-stage="platinum"]{border-left-color:#7fd3ff}.club-progress-row[data-stage="finished"]{border-left-color:#5fd38a}.club-progress-row[data-stage="playing"]{border-left-color:var(--gold,#d6a84f)}.club-progress-row[data-stage="missing"]{opacity:.6}
+.club-history{display:grid;gap:8px}.club-history>div{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}.club-history-item{display:grid;gap:2px;width:96px;flex:none}.club-history-item img{aspect-ratio:3/4;border-radius:10px;height:auto}.club-history-item small{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.club-empty{display:grid;gap:6px;text-align:center;padding:40px 20px}
+.clubs-overlay [data-club-games]{display:grid;gap:6px;max-height:55vh;overflow:auto}.clubs-overlay [data-club-games] button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px;border-radius:10px}.clubs-overlay [data-club-games] img{width:36px;height:48px;object-fit:cover;border-radius:6px}.clubs-overlay [data-club-games] span{display:grid;flex:1;min-width:0}.clubs-overlay [data-club-games] small{opacity:.7}
+@media (max-width:760px){.club-winner{grid-template-columns:1fr}.club-winner-art{max-width:180px}}
