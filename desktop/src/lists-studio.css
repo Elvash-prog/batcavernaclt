@@ -24,3 +24,4 @@
 #content .list-poster-actions button:hover{background:var(--accent,#e50914);border-color:transparent}
 #content .list-poster-actions .danger-icon:hover{background:#d93240}
 @media (hover:none){#content .list-poster-actions{opacity:1;transform:none}}
+.list-visibility.collab{background:rgba(214,168,79,.18);color:var(--gold,#d6a84f)}
