@@ -42,4 +42,13 @@ public class SocialWidgetsTest {
   assertEquals("🏆 Rafa platinou Celeste",rows.get(1));
   assertEquals("📚 Bia adicionou Lara Croft Go",rows.get(2));
  }
+ @Test public void widgetColorsFollowTheTheme(){
+  android.content.Context c=org.robolectric.RuntimeEnvironment.getApplication();
+  NativeTheme.select(c,0);WidgetTheme.Colors dark=WidgetTheme.colors(c);
+  assertFalse(NativeTheme.light(c));assertEquals(NativeTheme.text(c),dark.title);assertEquals(NativeTheme.accent(c),dark.label);
+  int light=-1;for(int i=0;i<40&&light<0;i++)if(NativeTheme.light(i))light=i;assertTrue(light>=0);
+  NativeTheme.select(c,light);WidgetTheme.Colors bright=WidgetTheme.colors(c);
+  assertEquals(NativeTheme.text(c),bright.title);assertNotEquals(dark.background,bright.background);
+  assertTrue(android.graphics.Color.red(bright.background)>android.graphics.Color.red(bright.title));
+ }
 }

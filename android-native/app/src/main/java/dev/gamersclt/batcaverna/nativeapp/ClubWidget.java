@@ -15,6 +15,6 @@ public final class ClubWidget extends SocialWidgets.Base {
   SocialWidgets.text(v,R.id.widget_label,l.label);SocialWidgets.text(v,R.id.widget_title,l.title);SocialWidgets.text(v,R.id.widget_detail,l.detail);SocialWidgets.text(v,R.id.widget_extra,l.extra);
   if(l.percent>=0){v.setViewVisibility(R.id.widget_meter,View.VISIBLE);v.setProgressBar(R.id.widget_meter,100,l.percent,false);}else v.setViewVisibility(R.id.widget_meter,View.GONE);
   Bitmap b=s==null?null:SocialWidgets.cover(c,"club");if(b!=null)v.setImageViewBitmap(R.id.widget_cover,b);else v.setImageViewResource(R.id.widget_cover,R.mipmap.ic_launcher);
-  SocialWidgets.bind(c,v,R.id.widget_root,"club",22);AppWidgetManager.getInstance(c).updateAppWidget(ids,v);
+  WidgetTheme.apply(c,v,new int[]{R.id.widget_label},new int[]{R.id.widget_title},new int[]{R.id.widget_detail},new int[0],new int[]{R.id.widget_extra},R.id.widget_meter);SocialWidgets.bind(c,v,R.id.widget_root,"club",22);AppWidgetManager.getInstance(c).updateAppWidget(ids,v);
  }
 }

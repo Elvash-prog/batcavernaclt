@@ -14,6 +14,6 @@ public final class FriendsWidget extends SocialWidgets.Base {
   List<String> rows=s==null?java.util.Collections.emptyList():SocialWidgets.friends(s,LINES.length);
   for(int i=0;i<LINES.length;i++)SocialWidgets.text(v,LINES[i],i<rows.size()?rows.get(i):"");
   SocialWidgets.text(v,R.id.widget_empty,s==null?SocialWidgets.signedOut(c):rows.isEmpty()?"Quando seus amigos jogarem, zerarem ou platinarem algo, aparece aqui.":"");
-  SocialWidgets.bind(c,v,R.id.widget_root,"feed",23);AppWidgetManager.getInstance(c).updateAppWidget(ids,v);
+  WidgetTheme.apply(c,v,new int[]{R.id.widget_label},new int[]{R.id.widget_line1},new int[]{R.id.widget_line2,R.id.widget_line3},new int[]{R.id.widget_empty},new int[0],0);SocialWidgets.bind(c,v,R.id.widget_root,"feed",23);AppWidgetManager.getInstance(c).updateAppWidget(ids,v);
  }
 }
