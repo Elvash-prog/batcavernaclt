@@ -1782,7 +1782,7 @@ try {
   );
   assert.equal(
     await page.locator('[name="generos"]').inputValue(),
-    "Action",
+    "⚔️ Ação",
   );
   assert.equal(await page.locator('[name="loja"], [name="preco"]').count(),0);
   const previousName=await page.locator('[name="nome"]').inputValue();
@@ -1832,7 +1832,7 @@ try {
   await page.locator("#catalogSearch").click();
   await page.locator("[data-result]").click();
   await page.waitForFunction(
-    () => document.querySelector('[name="generos"]').value === "Action"&&document.querySelector('[name="nome"]').value==='Novo resultado IGDB',
+    () => document.querySelector('[name="generos"]').value === "⚔️ Ação"&&document.querySelector('[name="nome"]').value==='Novo resultado IGDB',
   );
   await page.locator('[data-item-tab="cover"]').click();
   await page.screenshot({ path: "preview/add-check.png" });
