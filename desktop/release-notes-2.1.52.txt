@@ -1,0 +1,4 @@
+Novo: Clube do jogo do mês. Crie um clube com amigos: cada um sugere um jogo da biblioteca, todos votam até o dia 7 e depois acompanham juntos quem está jogando, quem zerou e as horas de cada um.
+Listas colaborativas: convide amigos para uma lista; eles podem adicionar e remover títulos, e a lista ganha a etiqueta "Colaborativa".
+Feed dos amigos com reações (❤️ 🔥 👏 🎉 😮 😂) no lugar da curtida, e platinas e jogos zerados ganham destaque especial.
+Gêneros padronizados: Cooperativo, Terror, RPG, Ação e outros agora têm um nome só, sem duplicatas em inglês e português. No editor, os gêneros viram etiquetas clicáveis.

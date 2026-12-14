@@ -512,8 +512,18 @@ try {
               if(i.action==='list'){if(window.delayFeed)await new Promise(r=>setTimeout(r,180));const start=d.before_id?window.gameFeedRows.findIndex(x=>x.id===d.before_id)+1:0;return structuredClone(window.gameFeedRows.slice(start,start+20));}
               window.saved.push({c,p});
               if(i.action==='like'){const row=window.gameFeedRows.find(x=>x.id===d.id);row.liked=d.liked;row.like_count=d.liked?1:0;return [{liked:row.liked,like_count:row.like_count}]}
+              if(i.action==='react'){const row=window.gameFeedRows.find(x=>x.id===d.id);row.my_reaction=d.emoji||null;row.reactions=d.emoji?{[d.emoji]:1}:{};row.liked=!!d.emoji;row.like_count=d.emoji?1:0;return [{liked:row.liked,like_count:row.like_count,my_reaction:row.my_reaction,reactions:row.reactions}]}
               if(i.action==='share'){window.gameFeedRows.unshift({...window.gameFeedRows[0],id:'9999',user_id:profile.id,meta:{acao:d.action},title:{...rows[0],nome:rows[0].nome},author:{nome:profile.nome}});return [{id:'9999'}]}
               if(i.action==='delete'){window.gameFeedRows=window.gameFeedRows.filter(x=>x.id!==d.id);return []}
+            }
+            if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
+            if(i.op==='clubs'){
+              window.testClubs??=[{id:'club1',nome:'Clube de teste',owner:true,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo'}],suggestions:[{id:'sug1',user_name:'Amigo',titulo:{nome:'Hades'},votes:0,my_vote:false},{id:'sug2',user_name:'Você',mine:true,titulo:{nome:'Celeste'},votes:1,my_vote:false}],history:[]}];
+              if(i.action==='mine')return structuredClone(window.testClubs);
+              window.saved.push({c,p});const club=window.testClubs.find(x=>x.id===i.data?.club_id);
+              if(i.action==='vote'){for(const s of club.suggestions){if(s.my_vote){s.my_vote=false;s.votes--}if(s.id===i.data.suggestion_id){s.my_vote=true;s.votes++}}}
+              if(i.action==='close_vote'){club.open=false;club.winner=club.suggestions.slice().sort((a,b)=>b.votes-a.votes)[0].titulo;club.progress=[{id:'test',nome:'Você',has:true,status:'🎮 Em Progresso',horas:4},{id:'friend',nome:'Amigo',has:false}]}
+              return [{ok:true}];
             }
             if (i.op === "features") {
               const d = i.data || {};
@@ -1369,13 +1379,26 @@ try {
   assert.equal(await page.locator('#mainNav [data-view="social"]').count(),0,'A Comunidade deve permanecer oculta enquanto estiver desativada.');
   await page.evaluate(async()=>await navigate('social'));
   await page.locator('.friends-compact,.reference-friends,.friend-grid').first().waitFor();
+  await page.locator('#mainNav [data-view="clubs"]').click();
+  await page.locator('.club-panel').waitFor();
+  assert.equal(await page.locator('.club-suggestion').count(),2);
+  await page.locator('[data-club-vote="sug1"]').click();
+  await page.locator('[data-club-vote="sug1"][aria-pressed="true"]').waitFor();
+  assert.equal(await page.locator('.club-suggestion.voted').count(),1);
+  await page.locator('[data-club-close]').click();await page.locator('.clubs-overlay [data-confirm]').click();
+  await page.locator('.club-winner').waitFor();
+  assert.equal(await page.locator('.club-winner h3').innerText(),'Hades');
+  assert.equal(await page.locator('.club-progress-row[data-stage="playing"]').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
   assert.equal(await page.locator('.game-feed-card').count(),20);
-  await page.locator('[data-feed-like]').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-feed-like]')?.getAttribute('aria-pressed')==='true');
-  await page.locator('[data-feed-like]').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-feed-like]')?.getAttribute('aria-pressed')==='false');
+  assert.equal(await page.locator('.game-feed-card').first().locator('[data-reaction]').count(),6);
+  await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').click();
+  await page.waitForFunction(()=>document.querySelector('.game-feed-card [data-reaction="🔥"]')?.getAttribute('aria-pressed')==='true');
+  assert.match(await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').innerText(),/1/);
+  await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').click();
+  await page.waitForFunction(()=>document.querySelector('.game-feed-card [data-reaction="🔥"]')?.getAttribute('aria-pressed')==='false');
   await page.locator('[data-feed-more]').click();
   await page.waitForFunction(()=>document.querySelectorAll('.game-feed-card').length===22);
   assert.equal(await page.locator('[data-feed-more]').isHidden(),true);
@@ -1598,7 +1621,7 @@ try {
   await page.locator("#libraryStatusFilter").selectOption("platinum");
   assert.equal(await page.locator("#libraryGroups .cinema-card").count(), 1);
   await page.locator("#libraryStatusFilter").selectOption("all");
-  await page.locator("#libraryGenre").selectOption("Ação");
+  await page.locator("#libraryGenre").selectOption("⚔️ Ação");
   assert.equal(await page.locator("#libraryGroups .cinema-card").count(), 1);
   await page.locator("#libraryGenre").selectOption("");
   await page.locator("#libraryStatusFilter").selectOption("finished");
@@ -1695,7 +1718,7 @@ try {
       (s) =>
         s.c === "save_item" &&
         Array.isArray(s.p.item.generos) &&
-        s.p.item.generos[0] === "Action",
+        s.p.item.generos[0] === "⚔️ Ação",
     ),
   );
   await page.locator('[data-detail-tab="achievements"]').click();
@@ -1759,7 +1782,7 @@ try {
   );
   assert.equal(
     await page.locator('[name="generos"]').inputValue(),
-    "Action",
+    "⚔️ Ação",
   );
   assert.equal(await page.locator('[name="loja"], [name="preco"]').count(),0);
   const previousName=await page.locator('[name="nome"]').inputValue();
@@ -1809,7 +1832,7 @@ try {
   await page.locator("#catalogSearch").click();
   await page.locator("[data-result]").click();
   await page.waitForFunction(
-    () => document.querySelector('[name="generos"]').value === "Action"&&document.querySelector('[name="nome"]').value==='Novo resultado IGDB',
+    () => document.querySelector('[name="generos"]').value === "⚔️ Ação"&&document.querySelector('[name="nome"]').value==='Novo resultado IGDB',
   );
   await page.locator('[data-item-tab="cover"]').click();
   await page.screenshot({ path: "preview/add-check.png" });
@@ -2511,9 +2534,9 @@ try {
   assert.deepEqual(await page.locator('#libraryGroups [data-detail]').evaluateAll(nodes=>nodes.map(n=>n.dataset.detail)),['1','3','2','5']);
   await page.locator('#librarySearch').fill('ecarlate POKEMON');
   await page.waitForFunction(()=>document.querySelectorAll('#libraryGroups [data-detail]').length===1);
-  await page.locator('#libraryGenre').selectOption('Ação');await page.locator('#libraryPlatform').selectOption('PC');
+  await page.locator('#libraryGenre').selectOption("⚔️ Ação");await page.locator('#libraryPlatform').selectOption('PC');
   await page.evaluate(()=>renderLibrary());
-  assert.equal(await page.locator('#libraryGenre').inputValue(),'Ação');assert.equal(await page.locator('#libraryPlatform').inputValue(),'PC');assert.equal(await page.locator('#librarySort').inputValue(),'rating');
+  assert.equal(await page.locator('#libraryGenre').inputValue(),"⚔️ Ação");assert.equal(await page.locator('#libraryPlatform').inputValue(),'PC');assert.equal(await page.locator('#librarySort').inputValue(),'rating');
 
   await page.locator('#libraryGroups [data-detail="1"]').click();await page.locator('#editInformation').waitFor();await page.locator('#editInformation').click();
   await page.locator('.item-editor-modern [name="nome"]').fill('Pokémon Écarlate — Edição teste');

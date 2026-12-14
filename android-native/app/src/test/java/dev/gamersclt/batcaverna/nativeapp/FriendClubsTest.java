@@ -1,0 +1,30 @@
+package dev.gamersclt.batcaverna.nativeapp;
+
+import org.json.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import java.util.List;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk={23,35},manifest=Config.NONE)
+public class FriendClubsTest {
+ @Test public void stagesFollowLibraryStatus()throws Exception{
+  assertEquals("missing",FriendClubs.stage(new JSONObject().put("has",false)));
+  assertEquals("platinum",FriendClubs.stage(new JSONObject().put("has",true).put("status","🏆 100% (Platina)")));
+  assertEquals("finished",FriendClubs.stage(new JSONObject().put("has",true).put("status","✅ Zerado")));
+  assertEquals("playing",FriendClubs.stage(new JSONObject().put("has",true).put("status","🎮 Em Progresso")));
+  assertEquals("library",FriendClubs.stage(new JSONObject().put("has",true).put("status","📌 Backlog")));
+  assertEquals("Ainda não tem",FriendClubs.stageLabel(new JSONObject()));
+ }
+ @Test public void datesAndRankingAreReadable()throws Exception{
+  assertEquals("Dezembro",FriendClubs.monthLabel("2026-12"));
+  assertEquals("08/12",FriendClubs.shortDate("2026-12-08"));
+  List<JSONObject> r=FriendClubs.ranked(new JSONArray("[{\"id\":\"a\",\"votes\":1},{\"id\":\"b\",\"votes\":2},{\"id\":\"c\",\"votes\":2}]"));
+  assertEquals("b",r.get(0).optString("id"));assertEquals("c",r.get(1).optString("id"));assertEquals("a",r.get(2).optString("id"));
+  int[] s=FriendClubs.summary(new JSONArray("[{\"has\":true,\"status\":\"Jogando\"},{\"has\":true,\"status\":\"Zerado\"},{\"has\":false}]"));
+  assertArrayEquals(new int[]{3,2,1,1},s);
+ }
+}

@@ -40,7 +40,7 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
  match op{
  "game_feed"=>{
    let action=input["action"].as_str().unwrap_or("list");
-   if !matches!(action,"list"|"share"|"like"|"delete"){return Err("Ação de feed inválida.".into());}
+   if !matches!(action,"list"|"share"|"like"|"react"|"delete"){return Err("Ação de feed inválida.".into());}
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
    rpc(&state.client,"clt_game_feed",json!({"p_action":action,"p_data":data}),token).await
  },
@@ -49,6 +49,18 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
    if !matches!(action,"lists"|"create_list"|"list_items"|"rename_list"|"share_list"|"delete_list"|"add_item"|"remove_item"|"save_recommendation"|"recommend"|"recommendations"|"recommendation_state"|"preferences"|"save_preferences"){return Err("Operação de recursos não permitida.".into());}
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
    rpc(&state.client,"clt_features",json!({"p_action":action,"p_data":data}),token).await
+ },
+ "list_collab"=>{
+   let action=input["action"].as_str().unwrap_or("");
+   if !matches!(action,"members"|"invite"|"remove_member"){return Err("Operação de lista não permitida.".into());}
+   let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
+   rpc(&state.client,"clt_list_collab",json!({"p_action":action,"p_data":data}),token).await
+ },
+ "clubs"=>{
+   let action=input["action"].as_str().unwrap_or("");
+   if !matches!(action,"mine"|"create"|"invite"|"leave"|"suggest"|"vote"|"close_vote"|"rename"){return Err("Operação de clube não permitida.".into());}
+   let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
+   rpc(&state.client,"clt_clubs",json!({"p_action":action,"p_data":data}),token).await
  },
  "journey"=>{
    let action=input["action"].as_str().unwrap_or("");

@@ -1,0 +1,6 @@
+.genre-picker{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 6px}
+.genre-chip,.genre-more{min-height:0;height:28px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text,#fff) 14%,transparent);background:color-mix(in srgb,var(--text,#fff) 5%,transparent);color:var(--text,#fff);font:inherit;font-size:12px;cursor:pointer;transition:background .12s ease,border-color .12s ease}
+.genre-chip:hover{border-color:color-mix(in srgb,var(--accent,#8b5cf6) 60%,transparent)}
+.genre-chip.on{background:color-mix(in srgb,var(--accent,#8b5cf6) 26%,transparent);border-color:var(--accent,#8b5cf6);font-weight:700}
+.genre-chip.custom{border-style:dashed}
+.genre-more{border-style:dashed;color:var(--accent,#8b5cf6);font-weight:700}
