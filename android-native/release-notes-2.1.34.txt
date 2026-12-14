@@ -1,0 +1,3 @@
+Listas com novo visual: os títulos aparecem em grade de capas numeradas, com as opções num toque sobre a capa.
+"Próximos da fila" repaginado: próximo jogo em destaque com capa, miniaturas nos demais e busca com capas para adicionar do backlog.
+A seção "Biblioteca Steam" saiu da biblioteca: esses jogos continuam em "Minha Steam".
