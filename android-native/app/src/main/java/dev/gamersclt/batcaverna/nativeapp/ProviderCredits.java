@@ -2,7 +2,7 @@ package dev.gamersclt.batcaverna.nativeapp;
 import android.content.Context;import android.widget.*;
 final class ProviderCredits {
  static void show(Context c,LinearLayout panel){
-  panel.addView(NativeSheet.text(c,"Créditos e serviços",22,0xfff3eafa));
+  SettingsUi.header(c,panel,"Créditos e serviços","Fontes de dados, imagens e privacidade.");
   {Button privacy=new Button(c);privacy.setText("Privacidade e seus dados");AppStyle.button(privacy,false);panel.addView(privacy);privacy.setOnClickListener(v->{try{c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://batcavernaclt.gamersclt.workers.dev/privacidade")));}catch(android.content.ActivityNotFoundException e){Toast.makeText(c,"Abra o aviso de privacidade pelo site.",Toast.LENGTH_LONG).show();}});}
 
   panel.addView(NativeSheet.text(c,"Aplicativo independente. Imagens, jogos e marcas pertencem aos respectivos titulares.",14,0xffb4a7c4));
