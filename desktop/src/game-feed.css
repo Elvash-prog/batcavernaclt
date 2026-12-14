@@ -16,3 +16,16 @@
 .game-feed-composer{max-width:600px}.game-feed-composer label{margin-block:14px}.game-feed-composer footer{display:flex;justify-content:flex-end}
 @media(max-width:1300px){.game-feed-layout{grid-template-columns:minmax(0,1fr)}.game-feed-head{padding:22px;align-items:flex-start}.game-feed-head p{font-size:13px}}
 @media(max-width:760px){.game-feed-head{flex-direction:column;gap:16px}.game-feed-card{padding:16px}.game-feed-title>span{padding:16px}.game-feed-card footer{gap:8px}.game-feed-card footer button{font-size:12px;flex:1}.game-feed-title{grid-template-columns:minmax(0,40%) minmax(0,1fr);min-height:0}.game-feed-art{max-height:none}.game-feed-art img{min-height:0}}
+
+/* Reações e conquistas no feed */
+.feed-reactions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.feed-reaction{display:inline-flex;align-items:center;gap:5px;min-height:0;height:32px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text,#fff) 12%,transparent);background:color-mix(in srgb,var(--text,#fff) 5%,transparent);color:var(--text,#fff);font:inherit;font-size:14px;cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease}
+.feed-reaction b{font-size:12px;font-weight:800}
+.feed-reaction:hover:not(:disabled){transform:translateY(-1px) scale(1.06);border-color:color-mix(in srgb,var(--accent,#8b5cf6) 55%,transparent)}
+.feed-reaction.mine{background:color-mix(in srgb,var(--accent,#8b5cf6) 26%,transparent);border-color:var(--accent,#8b5cf6)}
+.feed-reaction:disabled{opacity:.6;cursor:default}
+.game-feed-card.feed-achievement{position:relative;border-color:color-mix(in srgb,#f5c542 45%,var(--line,transparent));box-shadow:0 0 0 1px color-mix(in srgb,#f5c542 25%,transparent),0 14px 34px rgba(245,197,66,.08)}
+.game-feed-card.feed-platinum{background:linear-gradient(160deg,color-mix(in srgb,#7dd3fc 10%,var(--panel,#141625)),var(--panel,#141625) 55%)}
+.game-feed-card.feed-finished{background:linear-gradient(160deg,color-mix(in srgb,#4ade80 9%,var(--panel,#141625)),var(--panel,#141625) 55%)}
+.feed-achievement-badge{display:inline-block;margin-right:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;background:linear-gradient(90deg,#f5c542,#f59e0b);color:#1b1404}
+.feed-platinum .feed-achievement-badge{background:linear-gradient(90deg,#a5f3fc,#7dd3fc);color:#04202b}

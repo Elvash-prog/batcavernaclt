@@ -512,6 +512,7 @@ try {
               if(i.action==='list'){if(window.delayFeed)await new Promise(r=>setTimeout(r,180));const start=d.before_id?window.gameFeedRows.findIndex(x=>x.id===d.before_id)+1:0;return structuredClone(window.gameFeedRows.slice(start,start+20));}
               window.saved.push({c,p});
               if(i.action==='like'){const row=window.gameFeedRows.find(x=>x.id===d.id);row.liked=d.liked;row.like_count=d.liked?1:0;return [{liked:row.liked,like_count:row.like_count}]}
+              if(i.action==='react'){const row=window.gameFeedRows.find(x=>x.id===d.id);row.my_reaction=d.emoji||null;row.reactions=d.emoji?{[d.emoji]:1}:{};row.liked=!!d.emoji;row.like_count=d.emoji?1:0;return [{liked:row.liked,like_count:row.like_count,my_reaction:row.my_reaction,reactions:row.reactions}]}
               if(i.action==='share'){window.gameFeedRows.unshift({...window.gameFeedRows[0],id:'9999',user_id:profile.id,meta:{acao:d.action},title:{...rows[0],nome:rows[0].nome},author:{nome:profile.nome}});return [{id:'9999'}]}
               if(i.action==='delete'){window.gameFeedRows=window.gameFeedRows.filter(x=>x.id!==d.id);return []}
             }
@@ -1372,10 +1373,12 @@ try {
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
   assert.equal(await page.locator('.game-feed-card').count(),20);
-  await page.locator('[data-feed-like]').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-feed-like]')?.getAttribute('aria-pressed')==='true');
-  await page.locator('[data-feed-like]').first().click();
-  await page.waitForFunction(()=>document.querySelector('[data-feed-like]')?.getAttribute('aria-pressed')==='false');
+  assert.equal(await page.locator('.game-feed-card').first().locator('[data-reaction]').count(),6);
+  await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').click();
+  await page.waitForFunction(()=>document.querySelector('.game-feed-card [data-reaction="🔥"]')?.getAttribute('aria-pressed')==='true');
+  assert.match(await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').innerText(),/1/);
+  await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').click();
+  await page.waitForFunction(()=>document.querySelector('.game-feed-card [data-reaction="🔥"]')?.getAttribute('aria-pressed')==='false');
   await page.locator('[data-feed-more]').click();
   await page.waitForFunction(()=>document.querySelectorAll('.game-feed-card').length===22);
   assert.equal(await page.locator('[data-feed-more]').isHidden(),true);

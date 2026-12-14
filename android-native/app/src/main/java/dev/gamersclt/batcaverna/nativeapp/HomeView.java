@@ -20,6 +20,9 @@ public final class HomeView extends LinearLayout {
  void openNotification(org.json.JSONObject row){String type=row.optString("tipo"),route=NotificationRoute.destination(type),id=row.optString("referencia_id"),actor=row.optString("actor_id");
   switch(route){
    case "challenges":FriendChallenges.showAll(getContext());break;
+   case "gameFeed":select(13);break;
+   case "lists":CollectionSheet.lists(getContext());break;
+   case "clubs":FriendClubs.showAll(getContext(),id);break;
    case "recommendation":CollectionSheet.recommendations(getContext(),ItemEditInput.validId(id)?id:"");break;
    case "chat":select(3);if(ItemEditInput.validId(actor))((ChatHubView)page.getChildAt(0)).openNotification(false,actor);else ((ChatHubView)page.getChildAt(0)).openNotification(false,"");break;
    case "group":select(3);((ChatHubView)page.getChildAt(0)).openNotification(true,ItemEditInput.validId(id)?id:"");break;

@@ -40,7 +40,7 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
  match op{
  "game_feed"=>{
    let action=input["action"].as_str().unwrap_or("list");
-   if !matches!(action,"list"|"share"|"like"|"delete"){return Err("Ação de feed inválida.".into());}
+   if !matches!(action,"list"|"share"|"like"|"react"|"delete"){return Err("Ação de feed inválida.".into());}
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
    rpc(&state.client,"clt_game_feed",json!({"p_action":action,"p_data":data}),token).await
  },

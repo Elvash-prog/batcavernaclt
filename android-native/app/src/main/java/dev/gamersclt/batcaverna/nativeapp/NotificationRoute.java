@@ -5,6 +5,9 @@ public final class NotificationRoute {
  public static String destination(String type){if(type==null)return "inbox";switch(type.toLowerCase(Locale.ROOT)){
  case "friend_recommendation":return "recommendation";
  case "desafio":return "challenges";
+ case "social_feed_reaction":return "gameFeed";
+ case "social_club":return "clubs";
+ case "social_list":return "lists";
  case "chat_message":return "chat";
  case "chat_group_message":return "group";
  case "convite":return "friends";
