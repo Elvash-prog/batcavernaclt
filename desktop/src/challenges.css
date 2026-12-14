@@ -1,0 +1,30 @@
+/* Desafios entre amigos (cartão no Início e formulário) e Retrospectiva do amigo. */
+.challenge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.challenge-item { display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.challenge-item.status-pending { border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); }
+.challenge-item.result-won { box-shadow: inset 3px 0 0 #6ee7a8; }
+.challenge-item.result-lost { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--text) 30%, transparent); }
+.challenge-item.status-declined, .challenge-item.status-cancelled { opacity: .65; }
+.challenge-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.challenge-head b { font-size: 15px; }
+.challenge-head span { font-size: 13px; color: color-mix(in srgb, var(--text) 62%, transparent); }
+.challenge-score { display: grid; gap: 8px; }
+.challenge-side { display: grid; grid-template-columns: minmax(60px, 110px) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.challenge-side span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--text) 70%, transparent); }
+.challenge-side b { min-width: 44px; text-align: right; }
+.challenge-side:not(.mine) .rhythm-meter i { background: color-mix(in srgb, var(--text) 40%, transparent); }
+.challenge-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.challenge-foot small { flex: 1 1 auto; }
+.challenge-foot button.primary, .challenge-foot button.secondary { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 13px; }
+.challenge-modal { width: min(460px, 94vw); }
+.challenge-form { display: grid; gap: 14px; padding: 8px 6px 4px; color: var(--text); }
+.challenge-form h2 { margin: 0; font-size: 24px; }
+.challenge-form label { display: grid; gap: 6px; font-size: 13px; color: color-mix(in srgb, var(--text) 72%, transparent); }
+.challenge-form input, .challenge-form select { height: 40px; }
+.challenge-form-actions { display: flex; gap: 10px; }
+.friend-retro-modal { width: min(1040px, 94vw); max-height: 90vh; overflow: auto; }
+.friend-retro .retro-hero { padding: 40px 36px 32px; }
+.friend-retro .retro-hero h1 { font-size: clamp(72px, 9vw, 130px); }
+.friend-retro .retro-block { margin-top: 32px; }
+.friend-retro .retro-poster { animation: none; opacity: 1; transform: none; cursor: default; }
+.friend-retro .retro-poster-art img { opacity: 1; }

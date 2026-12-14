@@ -193,6 +193,21 @@ public final class AccountRepository {
         execute((user,token,config)->write("/rest/v1/rpc/clt_save_queue","POST",new JSONObject().put("p_items",items),token,config),callback);
     }
     public void compareLibrary(String friend,Callback callback){execute((user,token,config)->{validId(friend);return write("/rest/v1/rpc/clt_compare_library","POST",new JSONObject().put("p_friend",friend),token,config);},callback);}
+    /** Desafios entre amigos (em aberto e encerrados nos últimos 30 dias), com placar. */
+    public void challenges(Callback callback){execute((user,token,config)->{JSONArray r=write("/rest/v1/rpc/clt_my_challenges","POST",new JSONObject(),token,config);JSONObject first=r.optJSONObject(0);return r.length()==1&&first==null&&r.optJSONArray(0)!=null?r.optJSONArray(0):r;},callback);}
+    public void createChallenge(String friend,String kind,int target,int days,Callback callback){
+        int max="hours".equals(kind)?500:"finish".equals(kind)||"platinum".equals(kind)?100:0;
+        if(max==0||target<1||target>max||(days!=7&&days!=14&&days!=30&&days!=90)){callback.done(null,"Desafio inválido.");return;}
+        execute((user,token,config)->{validId(friend);return write("/rest/v1/rpc/clt_create_challenge","POST",new JSONObject().put("p_friend",friend).put("p_kind",kind).put("p_target",target).put("p_days",days),token,config);},callback);
+    }
+    public void respondChallenge(String id,boolean accept,Callback callback){execute((user,token,config)->{validId(id);return write("/rest/v1/rpc/clt_respond_challenge","POST",new JSONObject().put("p_id",id).put("p_accept",accept),token,config);},callback);}
+    public void cancelChallenge(String id,Callback callback){execute((user,token,config)->{validId(id);return write("/rest/v1/rpc/clt_cancel_challenge","POST",new JSONObject().put("p_id",id),token,config);},callback);}
+    /** Resumo para o widget: fila, meta do ano, horas da semana e desafio ativo. */
+    public void widgetSummary(Callback callback){execute((user,token,config)->write("/rest/v1/rpc/clt_widget_summary","POST",new JSONObject(),token,config),callback);}
+    /** Coleção de um amigo com os campos da Retrospectiva (a leitura respeita a amizade no banco). */
+    public void friendRetrospectiveItems(String friend,Callback callback){
+        execute((user,token,config)->{validId(friend);JSONArray all=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,tipo,status,nota,horas,data,inicio,generos,plataforma,capa,capa_adulta,steam_appid,created_at,updated_at&user_id=eq."+encode(friend)+"&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)all.put(page.optJSONObject(i));if(page.length()<250)break;}return all;},callback);
+    }
     /** Toda a coleção do usuário, com nota pessoal (review) e preço, para o backup. */
     public void exportLibrary(Callback callback){
         execute((user,token,config)->{JSONArray all=new JSONArray();for(int offset=0;offset<50000;offset+=500){JSONArray page=get("/rest/v1/itens?select=id,categoria,nome,plataforma,status,nota,data,inicio,horas,loja,ano,prioridade,tempo_est,conquistas,capa,tipo,onde,duracao,generos,steam_appid,capa_adulta&user_id=eq."+encode(user)+"&order=id.asc&limit=500&offset="+offset,token,config);for(int i=0;i<page.length();i++)all.put(page.optJSONObject(i));if(page.length()<500)break;}

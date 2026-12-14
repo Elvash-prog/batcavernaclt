@@ -1,0 +1,3 @@
+Desafios entre amigos: desafie pelo perfil do amigo (zerar, platinar ou horas no PC em 7 a 90 dias) e acompanhe o placar no Início.
+Retrospectiva dos amigos: em dezembro, veja a retrospectiva de cada amigo pelo perfil dele.
+Novo widget "Seu ritmo" para a tela inicial: meta do ano, próximos da fila, horas da semana e o desafio em andamento.

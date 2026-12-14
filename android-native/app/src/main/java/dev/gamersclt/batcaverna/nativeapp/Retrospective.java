@@ -67,29 +67,34 @@ final class Retrospective {
  // Tela da Retrospectiva.
  static void show(Context c){
   int year=year(System.currentTimeMillis());NativeSheet sheet=new NativeSheet(c,"Retrospectiva "+year);TextView state=NativeSheet.text(c,"Montando sua retrospectiva…",14,0xffb2a9c1);sheet.body.addView(state);sheet.show();
-  new AccountRepository(c).retrospectiveItems((rows,error)->{if(error!=null){state.setText(error);return;}sheet.body.removeView(state);Summary s=compute(rows,year);render(c,sheet.body,s);});
+  new AccountRepository(c).retrospectiveItems((rows,error)->{if(error!=null){state.setText(error);return;}sheet.body.removeView(state);Summary s=compute(rows,year);render(c,sheet.body,s,null);});
  }
- private static void render(Context c,LinearLayout body,Summary s){
+ /** Retrospectiva de um amigo (mesma conta, sem salvar imagem). */
+ static void showFriend(Context c,String friend,String name){
+  int year=year(System.currentTimeMillis());String who=name==null||name.isEmpty()?"seu amigo":name;NativeSheet sheet=new NativeSheet(c,"Retrospectiva de "+who);TextView state=NativeSheet.text(c,"Montando a retrospectiva…",14,0xffb2a9c1);sheet.body.addView(state);sheet.show();
+  new AccountRepository(c).friendRetrospectiveItems(friend,(rows,error)->{if(!sheet.dialog.isShowing())return;if(error!=null){state.setText(error);return;}sheet.body.removeView(state);render(c,sheet.body,compute(rows,year),who);});
+ }
+ private static void render(Context c,LinearLayout body,Summary s,String owner){
   LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,20);hero.setPadding(pad,pad,pad,pad);
   GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TR_BL,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.38f),NativeTheme.backgroundEnd(c)});bg.setCornerRadius(NativeSheet.dp(c,20));hero.setBackground(bg);
-  TextView tag=NativeSheet.text(c,"RETROSPECTIVA",11,NativeTheme.accent(c));tag.setLetterSpacing(.3f);hero.addView(tag);
+  TextView tag=NativeSheet.text(c,owner==null?"RETROSPECTIVA":"RETROSPECTIVA DE "+owner.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c));tag.setLetterSpacing(.3f);hero.addView(tag);
   TextView big=NativeSheet.text(c,String.valueOf(s.year),64,0xfff3effa);big.setTypeface(null,Typeface.BOLD);hero.addView(big);
-  hero.addView(NativeSheet.text(c,"Seu ano em jogos, histórias e conquistas.",14,0xffb2a9c1));
+  hero.addView(NativeSheet.text(c,owner==null?"Seu ano em jogos, histórias e conquistas.":"O ano de "+owner+" em jogos.",14,0xffb2a9c1));
   GridLayout stats=new GridLayout(c);stats.setColumnCount(2);stats.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,6));
   String[][] values={{String.valueOf(s.finished+s.platinum),"zerados"},{String.valueOf(s.platinum),"platinados"},{fmtHours(s.hours),"em jogos de história"},{String.valueOf(s.started),"começados"}};
   for(String[] v:values){LinearLayout cell=new LinearLayout(c);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(0,NativeSheet.dp(c,6),NativeSheet.dp(c,24),NativeSheet.dp(c,6));TextView n=NativeSheet.text(c,v[0],30,0xfff3effa);n.setTypeface(null,Typeface.BOLD);cell.addView(n);cell.addView(NativeSheet.text(c,v[1],13,0xffb2a9c1));GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));lp.width=0;stats.addView(cell,lp);}
   hero.addView(stats);
-  Button save=new Button(c);save.setText("Salvar como imagem");save.setTag("retrospective-save");AppStyle.button(save,true);hero.addView(save);TextView status=NativeSheet.text(c,"",12,0xffb2a9c1);hero.addView(status);
+  Button save=new Button(c);save.setText("Salvar como imagem");save.setTag("retrospective-save");AppStyle.button(save,true);TextView status=NativeSheet.text(c,"",12,0xffb2a9c1);if(owner==null){hero.addView(save);hero.addView(status);}
   body.addView(hero);
   Map<JSONObject,ImageView> covers=new LinkedHashMap<>();
   section(c,body,"Mais jogados",s.mostPlayed,covers,g->fmtHours(hours(g)));
   section(c,body,"Zerados em "+s.year,s.completed,covers,g->group(g).equals("Platinados")?"Platina":"Zerado");
   section(c,body,"Melhor avaliados",s.bestRated,covers,g->g.optString("nota").replaceAll("^[^\\p{L}]+",""));
-  TextView facts=NativeSheet.text(c,"Seu perfil",18,0xfff3effa);facts.setTypeface(null,Typeface.BOLD);facts.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));body.addView(facts);
+  TextView facts=NativeSheet.text(c,owner==null?"Seu perfil":"Perfil de "+owner,18,0xfff3effa);facts.setTypeface(null,Typeface.BOLD);facts.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));body.addView(facts);
   if(!s.genre.isEmpty())fact(c,body,"Gênero favorito",s.genre);if(!s.platform.isEmpty())fact(c,body,"Plataforma",s.platform);
   if(!s.busiestMonth.isEmpty())fact(c,body,"Mês mais ativo",s.busiestMonth+" · "+s.busiestCount+" zerados");if(s.longest!=null)fact(c,body,"Jornada mais longa",s.longest.optString("nome")+" · "+fmtHours(hours(s.longest)));
   fact(c,body,"Filmes, séries e animes",s.media+" concluídos");
-  if(s.mostPlayed.isEmpty()&&s.completed.isEmpty())body.addView(NativeSheet.text(c,"Ainda não há jogos com datas em "+s.year+". Atualize status e datas na biblioteca para montar a retrospectiva.",13,0xffb2a9c1));
+  if(s.mostPlayed.isEmpty()&&s.completed.isEmpty())body.addView(NativeSheet.text(c,owner==null?"Ainda não há jogos com datas em "+s.year+". Atualize status e datas na biblioteca para montar a retrospectiva.":owner+" ainda não tem jogos com datas de conclusão em "+s.year+".",13,0xffb2a9c1));
   save.setOnClickListener(v->{save.setEnabled(false);status.setText("Gerando imagem…");try{Bitmap card=card(c,s,covers);String where=saveImage(c,card,s.year);status.setText("Imagem salva em "+where);}catch(Exception e){status.setText("Não foi possível salvar a imagem.");}finally{save.setEnabled(true);}});
  }
  interface Caption {String of(JSONObject g);}
