@@ -1,0 +1,4 @@
+Visual mais caprichado nas novidades sociais:
+- Clube do mês: coroa no jogo que está liderando, contagem regressiva da votação, barra de progresso e status coloridos de cada amigo.
+- Listas colaborativas: colaboradores em cartões, selo de dono e botão de convite em destaque.
+- Horas jogadas agora aparecem no formato "2h 40min" em vez de números quebrados como "2,667 h".

@@ -1,0 +1,5 @@
+Visual mais caprichado nas novidades sociais:
+- Clube do mês: coroa no jogo que está liderando, contagem regressiva da votação e barra de progresso do grupo.
+- Feed dos amigos: platinas e jogos zerados ganham faixa de destaque na capa e total de reações.
+- Listas colaborativas: barra de colaboradores mais compacta, botão de convite em destaque e contador de pessoas na lista.
+- Horas jogadas agora aparecem no formato "2h 40min" em vez de números quebrados como "2,667 h".
