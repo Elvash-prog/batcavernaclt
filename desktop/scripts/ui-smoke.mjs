@@ -516,6 +516,15 @@ try {
               if(i.action==='share'){window.gameFeedRows.unshift({...window.gameFeedRows[0],id:'9999',user_id:profile.id,meta:{acao:d.action},title:{...rows[0],nome:rows[0].nome},author:{nome:profile.nome}});return [{id:'9999'}]}
               if(i.action==='delete'){window.gameFeedRows=window.gameFeedRows.filter(x=>x.id!==d.id);return []}
             }
+            if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
+            if(i.op==='clubs'){
+              window.testClubs??=[{id:'club1',nome:'Clube de teste',owner:true,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo'}],suggestions:[{id:'sug1',user_name:'Amigo',titulo:{nome:'Hades'},votes:0,my_vote:false},{id:'sug2',user_name:'Você',mine:true,titulo:{nome:'Celeste'},votes:1,my_vote:false}],history:[]}];
+              if(i.action==='mine')return structuredClone(window.testClubs);
+              window.saved.push({c,p});const club=window.testClubs.find(x=>x.id===i.data?.club_id);
+              if(i.action==='vote'){for(const s of club.suggestions){if(s.my_vote){s.my_vote=false;s.votes--}if(s.id===i.data.suggestion_id){s.my_vote=true;s.votes++}}}
+              if(i.action==='close_vote'){club.open=false;club.winner=club.suggestions.slice().sort((a,b)=>b.votes-a.votes)[0].titulo;club.progress=[{id:'test',nome:'Você',has:true,status:'🎮 Em Progresso',horas:4},{id:'friend',nome:'Amigo',has:false}]}
+              return [{ok:true}];
+            }
             if (i.op === "features") {
               const d = i.data || {};
               if (i.action === "lists") return customLists;
@@ -1370,6 +1379,17 @@ try {
   assert.equal(await page.locator('#mainNav [data-view="social"]').count(),0,'A Comunidade deve permanecer oculta enquanto estiver desativada.');
   await page.evaluate(async()=>await navigate('social'));
   await page.locator('.friends-compact,.reference-friends,.friend-grid').first().waitFor();
+  await page.locator('#mainNav [data-view="clubs"]').click();
+  await page.locator('.club-panel').waitFor();
+  assert.equal(await page.locator('.club-suggestion').count(),2);
+  await page.locator('[data-club-vote="sug1"]').click();
+  await page.locator('[data-club-vote="sug1"][aria-pressed="true"]').waitFor();
+  assert.equal(await page.locator('.club-suggestion.voted').count(),1);
+  await page.locator('[data-club-close]').click();await page.locator('.clubs-overlay [data-confirm]').click();
+  await page.locator('.club-winner').waitFor();
+  assert.equal(await page.locator('.club-winner h3').innerText(),'Hades');
+  assert.equal(await page.locator('.club-progress-row[data-stage="playing"]').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
   assert.equal(await page.locator('.game-feed-card').count(),20);

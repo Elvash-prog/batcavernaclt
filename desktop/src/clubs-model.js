@@ -6,7 +6,7 @@
  /** Data curta "dd/mm" a partir de "AAAA-MM-DD". */
  function shortDate(value){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||''));return m?`${m[3]}/${m[2]}`:'';}
  /** Situação de um membro no jogo escolhido. */
- function stage(row){if(!row||!row.has)return 'missing';const s=fold(row.status);if(/platin|100/.test(s))return 'platinum';if(/zerad|finaliz|conclu|terminad/.test(s))return 'finished';if(/jogando|playing|andamento/.test(s))return 'playing';return 'library';}
+ function stage(row){if(!row||!row.has)return 'missing';const s=fold(row.status);if(/platin|100/.test(s))return 'platinum';if(/zerad|finaliz|conclu|terminad/.test(s))return 'finished';if(/jogando|playing|andamento|progresso/.test(s))return 'playing';return 'library';}
  const STAGE_LABEL={platinum:'🏆 Platinou',finished:'✅ Zerou',playing:'🎮 Jogando',library:'📚 Na biblioteca',missing:'Ainda não tem'};
  function stageLabel(row){return STAGE_LABEL[stage(row)];}
  /** Resumo do progresso coletivo. */
