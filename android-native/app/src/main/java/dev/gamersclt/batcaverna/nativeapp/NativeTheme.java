@@ -33,7 +33,7 @@ final class NativeTheme {
  private static final java.util.Set<String> LIGHT=new java.util.HashSet<>(java.util.Arrays.asList("claro","sakura","lavanda","perola","menta"));
  private NativeTheme(){}
  static int index(Context c){String key=SessionPreferences.get(c).getString("native_theme","caverna");for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return i;return 0;}
- static void select(Context c,int index){int safe=Math.max(0,Math.min(KEYS.length-1,index));SessionPreferences.get(c).edit().putString("native_theme",KEYS[safe]).apply();}
+ static void select(Context c,int index){int safe=Math.max(0,Math.min(KEYS.length-1,index));SessionPreferences.get(c).edit().putString("native_theme",KEYS[safe]).apply();WidgetTheme.redraw(c);}
  static int accent(Context c){return COLORS[index(c)][0];}
  static int accentDark(Context c){return COLORS[index(c)][1];}
  static int backgroundStart(Context c){return COLORS[index(c)][2];}

@@ -46,6 +46,7 @@ public final class RhythmWidget extends AppWidgetProvider {
  static void refresh(Context c){Context app=c.getApplicationContext();if(ids(app).length==0)return;fetch(app,null);}
  /** Ao sair da conta, o widget volta ao convite para entrar. */
  static void clear(Context c){Context app=c.getApplicationContext();app.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply();draw(app,AppWidgetManager.getInstance(app),ids(app));}
+ static void redraw(Context c){draw(c,AppWidgetManager.getInstance(c),ids(c));}
  private static int[] ids(Context c){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,RhythmWidget.class));}catch(RuntimeException e){return new int[0];}}
  private static void fetch(Context c,Runnable done){
   new AccountRepository(c).widgetSummary((rows,error)->{
@@ -69,6 +70,7 @@ public final class RhythmWidget extends AppWidgetProvider {
    if(l.percent>=0){v.setViewVisibility(R.id.widget_meter,View.VISIBLE);v.setProgressBar(R.id.widget_meter,100,l.percent,false);}else v.setViewVisibility(R.id.widget_meter,View.GONE);
    v.setTextViewText(R.id.widget_queue,l.queue);v.setTextViewText(R.id.widget_challenge,l.challenge);v.setViewVisibility(R.id.widget_challenge,l.challenge.isEmpty()?View.GONE:View.VISIBLE);
   }
+  WidgetTheme.apply(c,v,new int[]{R.id.widget_title,R.id.widget_challenge},new int[]{R.id.widget_goal},new int[]{R.id.widget_queue},new int[]{R.id.widget_hours},new int[0],R.id.widget_meter);
   Intent open=new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
   v.setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(c,9,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   manager.updateAppWidget(ids,v);
