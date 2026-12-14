@@ -1,0 +1,103 @@
+package dev.gamersclt.batcaverna.nativeapp;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.*;
+import org.json.*;
+import java.text.Normalizer;
+import java.util.*;
+
+/** Clube do jogo do mês: amigos sugerem um jogo, votam até o dia 7 e acompanham o progresso juntos. */
+final class FriendClubs {
+ interface Rows{void render(JSONArray rows);}
+ private final Context c;private final AccountRepository repo;private final NativeSheet sheet;private final String owner;
+ private TextView state;private int generation;private boolean saving;private String focus;
+ private FriendClubs(Context context,String id){c=context;repo=new AccountRepository(c);owner=SessionPreferences.get(c).getString("user_id","");focus=id==null?"":id;sheet=new NativeSheet(c,"Clube do mês");sheet.show();}
+ static void showAll(Context c,String id){new FriendClubs(c,id).load();}
+
+ // ---- Regras de exibição (testáveis) ----
+ private static String fold(String v){return Normalizer.normalize(v==null?"":v,Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(Locale.ROOT);}
+ static String stage(JSONObject row){if(row==null||!row.optBoolean("has"))return "missing";String s=fold(row.optString("status"));if(s.contains("platin")||s.contains("100"))return "platinum";if(s.contains("zerad")||s.contains("finaliz")||s.contains("conclu")||s.contains("terminad"))return "finished";if(s.contains("jogando")||s.contains("playing")||s.contains("andamento")||s.contains("progresso"))return "playing";return "library";}
+ static String stageLabel(JSONObject row){switch(stage(row)){case "platinum":return "🏆 Platinou";case "finished":return "✅ Zerou";case "playing":return "🎮 Jogando";case "library":return "📚 Na biblioteca";default:return "Ainda não tem";}}
+ static String monthLabel(String value){if(value==null||!value.matches("\\d{4}-\\d{2}.*"))return "";int m=Integer.parseInt(value.substring(5,7));if(m<1||m>12)return "";String name=new java.text.DateFormatSymbols(new Locale("pt","BR")).getMonths()[m-1];return name.isEmpty()?"":Character.toUpperCase(name.charAt(0))+name.substring(1);}
+ static String shortDate(String value){return value!=null&&value.matches("\\d{4}-\\d{2}-\\d{2}.*")?value.substring(8,10)+"/"+value.substring(5,7):"";}
+ /** Sugestões por votos (empate: ordem de chegada). */
+ static List<JSONObject> ranked(JSONArray rows){List<JSONObject> out=new ArrayList<>();if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r!=null)out.add(r);}List<JSONObject> copy=new ArrayList<>(out);Collections.sort(out,(a,b)->{int d=b.optInt("votes",0)-a.optInt("votes",0);return d!=0?d:copy.indexOf(a)-copy.indexOf(b);});return out;}
+ /** Resumo do progresso coletivo: {pessoas, têm o jogo, jogando, terminaram}. */
+ static int[] summary(JSONArray progress){int[] out=new int[4];if(progress==null)return out;for(int i=0;i<progress.length();i++){JSONObject r=progress.optJSONObject(i);if(r==null)continue;out[0]++;String s=stage(r);if(!"missing".equals(s))out[1]++;if("playing".equals(s))out[2]++;if("finished".equals(s)||"platinum".equals(s))out[3]++;}return out;}
+
+ // ---- Interface ----
+ private boolean active(){return sheet.dialog.isShowing()&&owner.equals(SessionPreferences.get(c).getString("user_id",""));}
+ private int reset(String message){generation++;sheet.body.removeAllViews();state=NativeSheet.status(c,message,13,0xffd7cbe7);sheet.body.addView(state);return generation;}
+ private TextView text(String value,int size){TextView t=NativeSheet.text(c,value,size,0xffd7cbe7);sheet.body.addView(t);return t;}
+ private Button button(String label,boolean primary,Runnable click){Button b=new Button(c);b.setText(label);b.setAllCaps(false);AppStyle.button(b,primary);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(4),0,0);sheet.body.addView(b,lp);b.setOnClickListener(v->{if(active()&&!saving)click.run();});return b;}
+ private int dp(int n){return NativeSheet.dp(c,n);}
+ private static JSONObject data(Object... pairs){JSONObject d=new JSONObject();try{for(int i=0;i+1<pairs.length;i+=2)d.put(String.valueOf(pairs[i]),pairs[i+1]);}catch(JSONException e){throw new IllegalArgumentException(e);}return d;}
+ private void request(String action,JSONObject args,Rows done){if(!active()||saving)return;saving=true;sheet.busy(true);int g=generation;state.setText("Salvando…");repo.clubs(action,args,(rows,error)->{saving=false;sheet.busy(false);if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}done.render(rows);});}
+
+ private void load(){int g=reset("Carregando clubes…");repo.clubs("mine",new JSONObject(),(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);button("Tentar novamente",false,this::load);return;}state.setText("");
+  JSONObject chosen=null;for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k!=null&&k.optString("id").equals(focus))chosen=k;}
+  if(chosen==null&&rows.length()==1)chosen=rows.optJSONObject(0);
+  if(chosen!=null){club(chosen,rows.length()>1);return;}
+  TextView title=text("Clube do jogo do mês",22);title.setTypeface(null,Typeface.BOLD);text("Cada mês, cada pessoa sugere um jogo, o clube vota até o dia 7 e todo mundo joga junto.",13);
+  if(rows.length()==0)text("Você ainda não participa de nenhum clube. Crie um e convide seus amigos.",14);
+  for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k==null)continue;boolean pending=k.optBoolean("open")&&!voted(k);button(k.optString("nome")+(pending?"  •  vote!":k.optBoolean("open")?"  •  votação aberta":"  •  "+(k.optJSONObject("winner")==null?"jogo escolhido":k.optJSONObject("winner").optString("nome","jogo escolhido"))),false,()->{focus=k.optString("id");club(k,true);});}
+  button("＋ Criar clube",true,()->name(null));});}
+ private static boolean voted(JSONObject k){JSONArray s=k.optJSONArray("suggestions");if(s!=null)for(int i=0;i<s.length();i++)if(s.optJSONObject(i)!=null&&s.optJSONObject(i).optBoolean("my_vote"))return true;return false;}
+
+ private void name(JSONObject k){reset(k==null?"Novo clube":"Renomear clube");EditText input=NativeSheet.input(c,"Nome do clube",40);if(k!=null)input.setText(k.optString("nome"));sheet.body.addView(input);
+  button(k==null?"Criar clube":"Salvar",true,()->{String n=input.getText().toString().trim();if(n.length()<2){state.setText("Dê um nome de 2 a 40 letras ao clube.");return;}request(k==null?"create":"rename",data("club_id",k==null?"":k.optString("id"),"nome",n),rows->{JSONObject r=rows.optJSONObject(0);if(k==null&&r!=null)focus=r.optString("id");load();});});
+  button("Voltar",false,this::load);}
+
+ private void club(JSONObject k,boolean many){int g=reset("");String id=k.optString("id");boolean mine=k.optBoolean("owner");
+  TextView title=text(k.optString("nome"),22);title.setTypeface(null,Typeface.BOLD);
+  JSONArray members=k.optJSONArray("members");StringBuilder names=new StringBuilder();int count=members==null?0:members.length();for(int i=0;i<Math.min(count,4);i++){if(i>0)names.append(", ");names.append(members.optJSONObject(i).optString("nome","Amigo"));}if(count>4)names.append(" e mais ").append(count-4);
+  text("👥 "+count+(count==1?" membro: ":" membros: ")+names,12);
+  String month=monthLabel(k.optString("month"));
+  if(k.optBoolean("open")){
+   List<JSONObject> rows=ranked(k.optJSONArray("suggestions"));int total=0;boolean suggested=false;for(JSONObject s:rows){total+=s.optInt("votes",0);if(s.optBoolean("mine"))suggested=true;}
+   TextView head=text("🗳 Votação de "+month,17);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,dp(14),0,dp(2));
+   text((rows.isEmpty()?"Ninguém sugeriu ainda":rows.size()+(rows.size()==1?" sugestão":" sugestões")+" · "+total+(total==1?" voto":" votos"))+". Fecha sozinha em "+shortDate(k.optString("deadline"))+".",12);
+   for(JSONObject s:rows)sheet.body.addView(suggestion(k,s,total));
+   button(suggested?"Trocar minha sugestão":"＋ Sugerir jogo",true,()->suggest(k));
+   if(mine&&!rows.isEmpty())button("Encerrar votação",false,()->confirm("Encerrar a votação?","A sugestão mais votada vira o jogo do mês e todos recebem um aviso.",()->request("close_vote",data("club_id",id),r->load())));
+  }else{
+   JSONObject w=k.optJSONObject("winner");if(w==null)w=new JSONObject();
+   LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.HORIZONTAL);hero.setPadding(0,dp(14),0,dp(8));hero.setGravity(Gravity.CENTER_VERTICAL);
+   hero.addView(cover(w),new LinearLayout.LayoutParams(dp(96),dp(128)));
+   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(14),0,0,0);
+   info.addView(NativeSheet.text(c,"🎮 JOGO DE "+month.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c)));TextView n=NativeSheet.text(c,w.optString("nome","Jogo do mês"),20,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setPadding(0,dp(4),0,dp(4));info.addView(n);
+   int[] sum=summary(k.optJSONArray("progress"));info.addView(NativeSheet.text(c,sum[1]+" de "+sum[0]+" têm o jogo · "+sum[2]+" jogando · "+sum[3]+(sum[3]==1?" terminou":" terminaram"),12,NativeTheme.muted(c)));
+   hero.addView(info,new LinearLayout.LayoutParams(0,-2,1));sheet.body.addView(hero);
+   JSONArray progress=k.optJSONArray("progress");if(progress!=null)for(int i=0;i<progress.length();i++){JSONObject p=progress.optJSONObject(i);if(p==null)continue;double h=p.optDouble("horas",0);TextView row=text(p.optString("nome","Amigo")+"  —  "+stageLabel(p)+(h>0?" · "+(h==Math.floor(h)?String.valueOf((long)h):String.valueOf(h).replace('.',','))+" h":""),14);row.setPadding(dp(10),dp(8),dp(10),dp(8));row.setAlpha("missing".equals(stage(p))?0.6f:1f);}
+  }
+  JSONArray history=k.optJSONArray("history");if(history!=null&&history.length()>0){TextView h=text("Meses anteriores",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));for(int i=0;i<history.length();i++){JSONObject x=history.optJSONObject(i);if(x!=null)text("• "+monthLabel(x.optString("month"))+": "+(x.optJSONObject("titulo")==null?"":x.optJSONObject("titulo").optString("nome")),13);}}
+  TextView gap=text("",6);gap.setPadding(0,dp(8),0,0);
+  if(mine){button("＋ Convidar amigo",false,()->invite(k,0));button("Renomear",false,()->name(k));button("Excluir clube",false,()->confirm("Excluir este clube?","O clube, as sugestões e o histórico serão apagados para todos.",()->request("leave",data("club_id",id),r->{focus="";load();})));}
+  else button("Sair do clube",false,()->confirm("Sair deste clube?","Você deixa de votar e de aparecer no progresso.",()->request("leave",data("club_id",id),r->{focus="";load();})));
+  if(many)button("← Todos os clubes",false,()->{focus="";load();});
+  else button("＋ Criar outro clube",false,()->name(null));
+ }
+ private View suggestion(JSONObject k,JSONObject s,int total){LinearLayout row=new LinearLayout(c);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),dp(8),dp(8),dp(8));boolean mineVote=s.optBoolean("my_vote");row.setBackground(AppStyle.interactive(row,mineVote?NativeTheme.soft(c):NativeTheme.panel(c),12));
+  JSONObject t=s.optJSONObject("titulo");if(t==null)t=new JSONObject();row.addView(cover(t),new LinearLayout.LayoutParams(dp(48),dp(64)));
+  LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(10),0,dp(8),0);TextView n=NativeSheet.text(c,t.optString("nome","Jogo"),14,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setMaxLines(2);info.addView(n);int votes=s.optInt("votes",0);
+  info.addView(NativeSheet.text(c,"por "+(s.optBoolean("mine")?"você":s.optString("user_name","Amigo"))+" · "+votes+(votes==1?" voto":" votos"),12,NativeTheme.muted(c)));
+  ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setProgress(total>0?votes*100/total:0);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(8));bp.setMargins(0,dp(6),0,0);info.addView(bar,bp);
+  row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+  Button vote=new Button(c);vote.setText(mineVote?"✓ Seu voto":"Votar");vote.setAllCaps(false);AppStyle.button(vote,mineVote);vote.setMinWidth(0);vote.setMinimumWidth(0);vote.setPadding(dp(12),0,dp(12),0);row.addView(vote,new LinearLayout.LayoutParams(-2,dp(40)));
+  vote.setOnClickListener(v->{if(!active()||saving||mineVote)return;focus=k.optString("id");request("vote",data("club_id",k.optString("id"),"suggestion_id",s.optString("id")),r->load());});
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(6),0,0);row.setLayoutParams(lp);return row;}
+ private View cover(JSONObject t){FrameLayout art=new FrameLayout(c);art.setBackgroundColor(NativeTheme.soft(c));art.setClipToOutline(true);TextView fallback=NativeSheet.text(c,"◇",18,NativeTheme.accent(c));fallback.setGravity(Gravity.CENTER);art.addView(fallback,new FrameLayout.LayoutParams(-1,-1));
+  if(!t.optString("capa").isEmpty()){ImageView image=new ImageView(c);image.setScaleType(ImageView.ScaleType.CENTER_CROP);art.addView(image,new FrameLayout.LayoutParams(-1,-1));SensitiveCover.load(image,t,()->AccountImageLoader.load(image,t.optString("capa")));}return art;}
+ private void suggest(JSONObject k){int g=reset("Carregando seus jogos…");repo.profileLibrary((rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);button("Voltar",false,()->club(k,false));return;}state.setText("Escolha um jogo da sua biblioteca para sugerir em "+monthLabel(k.optString("month"))+".");
+  EditText search=NativeSheet.input(c,"Buscar jogo",120);sheet.body.addView(search);LinearLayout results=new LinearLayout(c);results.setOrientation(LinearLayout.VERTICAL);sheet.body.addView(results);
+  Runnable render=()->{results.removeAllViews();String q=fold(search.getText().toString());int count=0;for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null||!"jogos".equals(r.optString("categoria"))||!fold(r.optString("nome")).contains(q))continue;if(++count>80)break;Button b=new Button(c);b.setText(r.optString("nome"));b.setAllCaps(false);AppStyle.button(b,false);results.addView(b,new LinearLayout.LayoutParams(-1,-2));b.setOnClickListener(v->{if(!active()||saving)return;focus=k.optString("id");request("suggest",data("club_id",k.optString("id"),"item_id",r.optString("id")),x->load());});}if(count==0)results.addView(NativeSheet.text(c,"Nenhum jogo encontrado.",13,NativeTheme.muted(c)));};
+  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int d){}public void onTextChanged(CharSequence s,int a,int b,int d){}public void afterTextChanged(android.text.Editable e){render.run();}});render.run();
+  button("Voltar ao clube",false,()->club(k,false));});}
+ private void invite(JSONObject k,int offset){int g=reset("Carregando amigos…");Set<String> taken=new HashSet<>();JSONArray m=k.optJSONArray("members");if(m!=null)for(int i=0;i<m.length();i++)taken.add(m.optJSONObject(i).optString("id"));
+  repo.friends(offset,(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}int shown=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||taken.contains(f.optString("id")))continue;shown++;String fid=f.optString("id");button("＋ "+f.optString("nome","Amigo"),false,()->{focus=k.optString("id");request("invite",data("club_id",k.optString("id"),"friend_id",fid),r->load());});}
+   state.setText(shown==0?"Nenhum amigo disponível nesta página.":"Escolha quem vai entrar no clube.");if(offset>0)button("Anteriores",false,()->invite(k,Math.max(0,offset-50)));if(rows.length()==50)button("Próximos",false,()->invite(k,offset+50));button("Voltar ao clube",false,()->club(k,false));});}
+ private void confirm(String title,String message,Runnable action){new android.app.AlertDialog.Builder(c).setTitle(title).setMessage(message).setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->{if(active())action.run();}).show();}
+}
