@@ -83,13 +83,19 @@
    <form class="rhythm-raffle-form">${sel('genre','Gênero',opts.genres.slice(0,40))}${sel('platform','Plataforma',opts.platforms)}<label><span>Duração</span><select name="duration"><option value="">Qualquer</option><option value="curto">Curto (até 15 h)</option><option value="medio">Médio (15–40 h)</option><option value="longo">Longo (40 h+)</option></select></label>
    <button type="submit" class="primary" ${opts.total?'':'disabled'}>🎲 Sortear</button></form><div class="rhythm-pick" aria-live="polite"></div></article>`;
  }
+ function queueThumb(g,cls){let cover='';try{cover=typeof coverUrl==='function'?coverUrl(g.capa):g.capa}catch{}return `<span class="${cls}" aria-hidden="true">${cover?`<img alt="" src="icon.png" data-cover="${esc(cover)}" data-cover-name="${esc(g.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(g.steam_appid||'')}">`:'<i>◇</i>'}</span>`}
+ function queueMeta(g){return [platformOf(g),estimate(g)?`~${fmt(estimate(g))}`:''].filter(Boolean).join(' · ')}
+ function queueTools(g,i,n){return `<span class="rhythm-queue-tools"><button type="button" data-queue-move="-1" title="Subir" aria-label="Subir ${esc(g.nome)}" ${i?'':'disabled'}>↑</button><button type="button" data-queue-move="1" title="Descer" aria-label="Descer ${esc(g.nome)}" ${i<n-1?'':'disabled'}>↓</button><button type="button" data-queue-remove title="Tirar da fila" aria-label="Tirar ${esc(g.nome)} da fila">✕</button></span>`}
  function queueCard(list,ids){
   const items=queueItems(list,ids),inQueue=new Set(items.map(g=>String(g.id))),total=items.reduce((s,g)=>s+estimate(g),0);
   const choices=(list||[]).filter(g=>g&&inBacklog(g)&&!inQueue.has(String(g.id))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-  const rows=items.map((g,i)=>`<li data-queue-id="${esc(g.id)}"><span class="rhythm-queue-pos">${i+1}</span><button type="button" class="rhythm-queue-name" data-queue-open title="Ver detalhes">${esc(g.nome)}<small>${esc([platformOf(g),estimate(g)?`~${fmt(estimate(g))}`:''].filter(Boolean).join(' · '))}</small></button><span class="rhythm-queue-tools"><button type="button" data-queue-move="-1" aria-label="Subir ${esc(g.nome)}" ${i?'':'disabled'}>↑</button><button type="button" data-queue-move="1" aria-label="Descer ${esc(g.nome)}" ${i<items.length-1?'':'disabled'}>↓</button><button type="button" data-queue-remove aria-label="Tirar ${esc(g.nome)} da fila">✕</button></span></li>`).join('');
+  const [first,...rest]=items;
+  const hero=first?`<div class="rhythm-queue-next" data-queue-id="${esc(first.id)}">${queueThumb(first,'rhythm-queue-cover')}<div class="rhythm-queue-next-info"><small>A SEGUIR</small><button type="button" class="rhythm-queue-name" data-queue-open title="Ver detalhes">${esc(first.nome)}</button><span>${esc(queueMeta(first))}</span>${queueTools(first,0,items.length)}</div></div>`:'';
+  const rows=rest.map((g,k)=>{const i=k+1;return `<li data-queue-id="${esc(g.id)}"><span class="rhythm-queue-pos">${i+1}</span>${queueThumb(g,'rhythm-queue-thumb')}<button type="button" class="rhythm-queue-name" data-queue-open title="Ver detalhes">${esc(g.nome)}<small>${esc(queueMeta(g))}</small></button>${queueTools(g,i,items.length)}</li>`}).join('');
+  const picker=items.length<20&&choices.length?`<div class="rhythm-queue-add"><button type="button" class="rhythm-queue-add-toggle" data-queue-picker aria-expanded="false">＋ Adicionar do backlog</button><div class="rhythm-queue-picker" hidden><input type="search" data-queue-search placeholder="Buscar no backlog (${choices.length})" aria-label="Buscar jogo do backlog"><div class="rhythm-queue-options">${choices.slice(0,200).map(g=>`<button type="button" data-queue-add="${esc(g.id)}" data-name="${esc(String(g.nome||'').toLocaleLowerCase('pt-BR'))}">${queueThumb(g,'rhythm-queue-thumb')}<span><b>${esc(g.nome)}</b><small>${esc(queueMeta(g))}</small></span><i aria-hidden="true">＋</i></button>`).join('')}</div></div></div>`:'';
   return `<article class="rhythm-card rhythm-queue"><header><small>PRÓXIMOS DA FILA</small><span>${items.length?`${items.length} ${items.length===1?'jogo':'jogos'}${total?` · ~${esc(fmt(total))}`:''}`:''}</span></header>
-   ${items.length?`<ol class="rhythm-queue-list">${rows}</ol>`:'<p class="rhythm-hint">Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.</p>'}
-   ${items.length<20&&choices.length?`<form class="rhythm-queue-add"><select name="item" aria-label="Jogo do backlog"><option value="">Adicionar jogo do backlog…</option>${choices.map(g=>`<option value="${esc(g.id)}">${esc(g.nome)}</option>`).join('')}</select><button type="submit" class="secondary">Adicionar</button></form>`:''}
+   ${items.length?`${hero}${rest.length?`<ol class="rhythm-queue-list">${rows}</ol>`:''}`:'<div class="rhythm-queue-empty"><span aria-hidden="true">☰</span><p class="rhythm-hint">Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.</p></div>'}
+   ${picker}
    <p class="rhythm-status" role="status"></p></article>`;
  }
  function showPick(box,item,filters){
@@ -130,7 +136,11 @@
    row.querySelector('[data-queue-open]').onclick=()=>{if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item})};
    row.querySelectorAll('[data-queue-move]').forEach(b=>b.onclick=()=>saveQueue(moveId(ids(),id,Number(b.dataset.queueMove))));
    row.querySelector('[data-queue-remove]').onclick=()=>saveQueue(ids().filter(x=>x!==id));});
-  const add=card.querySelector('.rhythm-queue-add');if(add)add.onsubmit=e=>{e.preventDefault();const id=new FormData(add).get('item');if(id)void saveQueue([...ids(),id])};
+  const toggle=card.querySelector('[data-queue-picker]'),picker=card.querySelector('.rhythm-queue-picker'),search=card.querySelector('[data-queue-search]');
+  if(toggle&&picker){toggle.onclick=()=>{const open=picker.hidden;picker.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){if(typeof hydrateCovers==='function')hydrateCovers(picker);search?.focus()}};
+   search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('pt-BR');picker.querySelectorAll('[data-queue-add]').forEach(b=>{b.hidden=!!q&&!b.dataset.name.includes(q)})};
+   picker.querySelectorAll('[data-queue-add]').forEach(b=>b.onclick=()=>{b.disabled=true;void saveQueue([...ids(),b.dataset.queueAdd])});}
+  const covers=[...card.querySelectorAll('.rhythm-queue-next,.rhythm-queue-list')];if(typeof hydrateCovers==='function')covers.forEach(node=>hydrateCovers(node));
  }
  function wire(panel,year){
   wireQueue(panel.querySelector('.rhythm-queue'));

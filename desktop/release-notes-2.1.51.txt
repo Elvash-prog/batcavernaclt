@@ -1,0 +1,4 @@
+Listas com novo visual: os jogos de cada lista aparecem em grade de capas numeradas; editar e remover ficam em botões discretos sobre a capa.
+"Próximos da fila" repaginado: o próximo jogo ganha destaque com capa, os demais aparecem com miniatura, e o botão "＋ Adicionar do backlog" abre uma busca com capas.
+A seção "Biblioteca Steam" saiu da biblioteca: esses jogos continuam em "Minha Steam".
+Correção: a capa do jogo em "Jogando agora" volta a aparecer no perfil dos amigos.

@@ -1556,8 +1556,10 @@ try {
   assert.equal(await page.locator("#content.reference-library").count(), 1);
   assert.equal(
     await page.locator("#libraryGroups .cinema-card > .body").count(),
-    5,
+    4,
   );
+  // "Biblioteca Steam" items live in "Minha Steam", not in the library.
+  assert.equal(await page.locator("#libraryGroups").getByText("Jogo Steam").count(), 0);
   assert.equal(
     await page
       .locator("#libraryGroups .cinema-card > .body")
@@ -1602,14 +1604,14 @@ try {
   await page.locator("#libraryStatusFilter").selectOption("finished");
   await page.locator("#libraryStatusFilter").selectOption("all");
   assert.equal(await page.locator(".cinema-tabs").count(), 0);
-  assert.equal(await page.locator(".collection-section").count(), 5);
+  assert.equal(await page.locator(".collection-section").count(), 4);
   assert.equal(await page.locator(".collection-overview").count(), 0);
   assert.equal(await page.locator(".library-hero-metrics article").count(), 3);
   await page.locator("#selectItems").click();
   await page.locator("#selectVisible").click();
   assert.match(
     await page.locator("#selectionCount").innerText(),
-    /5 selecionados/,
+    /4 selecionados/,
   );
   await page.locator('[data-bulk-action="edit"]').click();
   await page.locator('#bulkConfirm').click();
@@ -1626,19 +1628,19 @@ try {
   await page.locator('[data-batch-stop]').click();
   await page.evaluate(()=>{window.holdBatchSave=false;window.releaseBatchSave();});
   await page.locator('[data-batch-resume]').waitFor({state:'visible'});
-  assert.match(await page.locator('#bulkProgress').innerText(),/1 concluídos.*4 pendentes/);
+  assert.match(await page.locator('#bulkProgress').innerText(),/1 concluídos.*3 pendentes/);
   assert.equal(await page.evaluate(()=>window.batchAttempts.length),1);
   await page.locator('.batch-operation-dialog .bulk-dialog').screenshot({path:'preview/library-batch-paused-check.png'});
   await page.locator('[data-batch-resume]').click();
   await page.locator('[data-batch-retry]').waitFor({state:'visible'});
-  assert.match(await page.locator('#bulkProgress').innerText(),/4 concluídos.*1 não atualizados/);
+  assert.match(await page.locator('#bulkProgress').innerText(),/3 concluídos.*1 não atualizados/);
   assert.equal(await page.locator('#bulkErrors li').count(),1);
   await page.locator('.batch-operation-dialog .bulk-dialog').screenshot({path:'preview/library-batch-retry-check.png'});
   await page.evaluate(()=>{window.batchFailureIds=[];});
   await page.locator('[data-batch-retry]').click();
-  await page.waitForFunction(()=>document.querySelector('#bulkProgress')?.textContent==='5 concluídos · 0 não atualizados');
+  await page.waitForFunction(()=>document.querySelector('#bulkProgress')?.textContent==='4 concluídos · 0 não atualizados');
   assert.equal(await page.evaluate(()=>window.batchAttempts.filter(id=>id==='2').length),2);
-  assert.equal(await page.evaluate(()=>window.batchAttempts.length),6);
+  assert.equal(await page.evaluate(()=>window.batchAttempts.length),5);
   await page.evaluate(()=>{window.batchFixture=false;});
   await page.locator("[data-finish]").waitFor();
   assert.equal(
@@ -1648,7 +1650,7 @@ try {
           (x) => x.c === "save_item" && x.p.item.status === "⏸️ Pausado",
         ).length,
     ),
-    5,
+    4,
   );
   await page.locator("[data-finish]").click();
   await page.locator("#selectVisible").click();
@@ -1658,15 +1660,15 @@ try {
   await page.locator("[data-finish]").waitFor();
   assert.match(
     await page.locator("#bulkProgress").innerText(),
-    /1 concluídos.*4 não atualizados/,
+    /1 concluídos.*3 não atualizados/,
   );
-  assert.equal(await page.locator("#bulkErrors li").count(), 4);
+  assert.equal(await page.locator("#bulkErrors li").count(), 3);
   await page.locator("[data-finish]").click();
   await page.locator("#selectItems").click();
   assert.equal(await page.locator("#selectItems").innerText(), "Selecionar títulos");
   assert.equal(await page.locator("#bulkBar").isHidden(), true);
   assert.equal(await page.locator(".card-select").count(), 0);
-  assert.equal(await page.locator('#libraryGroups [data-detail]').count(),5,'A primeira página acompanha o grupo que cresceu durante a operação');
+  assert.equal(await page.locator('#libraryGroups [data-detail]').count(),4,'A primeira página acompanha o grupo que cresceu durante a operação');
   await page.evaluate(()=>{window.progressPending=true;window.holdProgressPending=true});
   await page.locator('[data-detail="1"]').click();
   await page.locator("#editInformation").waitFor();

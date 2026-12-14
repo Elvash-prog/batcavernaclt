@@ -78,7 +78,7 @@ function installRefinement(env){
   });
  }
  drawLibrary=function(){
-  const rows=ui.rows,groups=statusGroups(state.libraryCategory==='jogos'),status=$('#statusTabs');if(!status)return;
+  const rows=ui.rows.filter(row=>normalizedStatus(row.status)!=='steam'),groups=statusGroups(state.libraryCategory==='jogos'),status=$('#statusTabs');if(!status)return;
   progressiveObserver?.disconnect();progressiveObserver=null;
   const key=JSON.stringify([state.userId,state.libraryCategory,state.libraryQuery,state.libraryStatus,state.librarySort,ui.genre,ui.platform,state.cavernFilter]);
   if(key!==pageKey){pageKey=key;pageLimits.clear()}
