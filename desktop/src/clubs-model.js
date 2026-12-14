@@ -14,5 +14,8 @@
  /** Sugestões ordenadas por votos (empate: ordem de chegada) e a líder atual. */
  function ranked(suggestions){return (Array.isArray(suggestions)?suggestions:[]).map((s,i)=>({...s,votes:Math.max(0,Math.floor(Number(s&&s.votes)||0)),order:i})).sort((a,b)=>b.votes-a.votes||a.order-b.order);}
  function leader(suggestions){const r=ranked(suggestions);return r.length&&r[0].votes>0?r[0]:null;}
- (typeof window!=='undefined'?window:globalThis).BatClubs={monthLabel,shortDate,stage,stageLabel,summary,ranked,leader};
+ /** Texto do prazo da votação ("Faltam 3 dias", "Termina hoje"). */
+ function hoursText(value){const h=Number(value);if(!Number.isFinite(h)||h<=0)return '';const total=Math.round(h*60);if(total<60)return `${Math.max(1,total)}min`;const hh=Math.floor(total/60),mm=total%60;return hh>=100||!mm?`${hh.toLocaleString('pt-BR')}h`:`${hh}h ${mm}min`;}
+ function deadlineText(value,now=new Date()){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||''));if(!m)return '';const end=Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),days=Math.round((end-today)/86400000);if(days<=0)return 'Termina hoje';return days===1?'Falta 1 dia':`Faltam ${days} dias`;}
+ (typeof window!=='undefined'?window:globalThis).BatClubs={monthLabel,shortDate,stage,stageLabel,summary,ranked,leader,deadlineText,hoursText};
 })();

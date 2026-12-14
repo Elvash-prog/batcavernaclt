@@ -27,4 +27,19 @@ public class FriendClubsTest {
   int[] s=FriendClubs.summary(new JSONArray("[{\"has\":true,\"status\":\"Jogando\"},{\"has\":true,\"status\":\"Zerado\"},{\"has\":false}]"));
   assertArrayEquals(new int[]{3,2,1,1},s);
  }
+ @Test public void countdownAndLeaderAreFriendly()throws Exception{
+  java.util.Calendar now=java.util.Calendar.getInstance();now.clear();now.set(2026,11,5,15,0);
+  assertEquals("Faltam 3 dias",FriendClubs.deadlineText("2026-12-08",now));
+  assertEquals("Falta 1 dia",FriendClubs.deadlineText("2026-12-06",now));
+  assertEquals("Termina hoje",FriendClubs.deadlineText("2026-12-05",now));
+  assertEquals("",FriendClubs.deadlineText("",now));
+  List<JSONObject> r=FriendClubs.ranked(new JSONArray("[{\"votes\":2},{\"votes\":1}]"));
+  assertEquals("👑",FriendClubs.rankLabel(r,0));assertEquals("2º",FriendClubs.rankLabel(r,1));
+  List<JSONObject> tie=FriendClubs.ranked(new JSONArray("[{\"votes\":1},{\"votes\":1}]"));
+  assertEquals("1º",FriendClubs.rankLabel(tie,0));
+ }
+ @Test public void hoursReadLikeAClock(){
+  assertEquals("2h 40min",FriendClubs.hoursText(2.6666667));assertEquals("15min",FriendClubs.hoursText(0.25));
+  assertEquals("12h",FriendClubs.hoursText(12));assertEquals("150h",FriendClubs.hoursText(150.4));assertEquals("",FriendClubs.hoursText(0));
+ }
 }
