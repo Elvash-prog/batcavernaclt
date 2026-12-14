@@ -28,7 +28,7 @@ final class SocialWidgets {
  private static final ExecutorService IO=Executors.newSingleThreadExecutor();
  private static final Handler MAIN=new Handler(Looper.getMainLooper());
  /** Capas já baixadas nesta execução do app (chave: url). */
- private static final android.util.LruCache<String,Bitmap> COVERS=new android.util.LruCache<>(8);
+ private static final android.util.LruCache<String,Bitmap> COVERS=new android.util.LruCache<>(12);
 
  // ---- Textos (testáveis) ----
  static final class Line {String label="",title="",detail="",extra="";int percent=-1;}
@@ -41,12 +41,16 @@ final class SocialWidgets {
    java.util.TimeZone tz=java.util.TimeZone.getTimeZone("America/Sao_Paulo");long days=(now+tz.getOffset(now))/86400000L-(at+tz.getOffset(at))/86400000L;
    if(days<=0)return "Jogado hoje";if(days==1)return "Jogado ontem";return "Jogado há "+days+" dias";}catch(Exception e){return "";}
  }
- static Line nowPlaying(JSONObject s,long now){
+ static Line nowPlaying(JSONObject s,long now){try{return nowPlayingLine(s,now);}catch(org.json.JSONException e){Line l=new Line();l.label="JOGANDO AGORA";return l;}}
+ private static Line nowPlayingLine(JSONObject s,long now)throws org.json.JSONException{
   Line l=new Line();l.label="JOGANDO AGORA";JSONObject g=s==null?null:s.optJSONObject("now_playing");
   if(g==null){l.title="Nenhum jogo em andamento";l.detail="Marque um jogo como \"Jogando\" ou abra um pelo PC.";return l;}
   l.title=g.optString("nome","Jogo");
   String status=g.optString("status","").replaceAll("^[^\\p{L}\\d]+","").trim();String hours=FriendClubs.hoursText(g.optDouble("horas",0));
-  l.detail=status.isEmpty()?hours:hours.isEmpty()?status:status+" · "+hours;
+  String stage=FriendClubs.stage(new JSONObject().put("has",true).put("status",g.optString("status","")));
+  // "Backlog"/"Na fila" não descreve um jogo que a pessoa acabou de jogar: aí mostramos só as horas.
+  if(!"playing".equals(stage)&&!"finished".equals(stage)&&!"platinum".equals(stage))status="";
+  l.detail=status.isEmpty()?(hours.isEmpty()?"":hours+" jogadas"):hours.isEmpty()?status:status+" · "+hours;
   l.extra=lastPlayed(g.optString("last_played",""),now);
   return l;
  }
@@ -69,14 +73,19 @@ final class SocialWidgets {
   return l;
  }
  static String icon(String action){switch(action){case "Platinou":return "🏆";case "Zerou":return "✅";case "Começou a jogar":return "🎮";case "Recomenda":return "👍";case "Pausou":return "⏸";default:return "📚";}}
- /** Até {@code max} atividades dos amigos, sem repetir o mesmo jogo da mesma pessoa e priorizando conquistas. */
- static List<String> friends(JSONObject s,int max){
-  List<String> best=new ArrayList<>(),rest=new ArrayList<>();HashSet<String> seen=new HashSet<>();JSONArray rows=s==null?null:s.optJSONArray("friends");
+ /** Uma atividade de amigo pronta para o widget. */
+ static final class Friend {String who="",verb="",game="",icon="";JSONObject item;}
+ /** Até {@code max} atividades dos amigos, sem repetir o mesmo jogo da mesma pessoa e priorizando jogando/zerou/platinou. */
+ static List<Friend> friendTiles(JSONObject s,int max){
+  List<Friend> best=new ArrayList<>(),rest=new ArrayList<>();HashSet<String> seen=new HashSet<>();JSONArray rows=s==null?null:s.optJSONArray("friends");
   for(int i=0;rows!=null&&i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null)continue;String who=r.optString("author","Amigo"),game=r.optString("title","");if(game.isEmpty()||!seen.add(fold(who)+"|"+fold(game)))continue;
-   String action=GameFeedModel.action(r);String verb=action.equals("Atualizou na biblioteca")||action.equals("Adicionou à biblioteca")?"adicionou":action.equals("Começou a jogar")?"está jogando":action.toLowerCase(new Locale("pt","BR"));
-   String line=icon(action)+" "+who+" "+verb+" "+game;(action.equals("Platinou")||action.equals("Zerou")||action.equals("Começou a jogar")?best:rest).add(line);}
-  List<String> out=new ArrayList<>(best);for(String r:rest)out.add(r);return out.size()>max?out.subList(0,max):out;
+   String action=GameFeedModel.action(r);Friend f=new Friend();f.who=who;f.game=game;f.icon=icon(action);f.item=r;
+   f.verb=action.equals("Atualizou na biblioteca")||action.equals("Adicionou à biblioteca")?"adicionou":action.equals("Começou a jogar")?"está jogando":action.toLowerCase(new Locale("pt","BR"));
+   (action.equals("Platinou")||action.equals("Zerou")||action.equals("Começou a jogar")?best:rest).add(f);}
+  List<Friend> out=new ArrayList<>(best);out.addAll(rest);return out.size()>max?new ArrayList<>(out.subList(0,max)):out;
  }
+ /** Versão em texto ("🏆 Rafa platinou Celeste"), usada na acessibilidade. */
+ static List<String> friends(JSONObject s,int max){List<String> out=new ArrayList<>();for(Friend f:friendTiles(s,max))out.add(f.icon+" "+f.who+" "+f.verb+" "+f.game);return out;}
 
  // ---- Busca e cache ----
  static JSONObject cached(Context c){SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
@@ -106,8 +115,11 @@ final class SocialWidgets {
   if(item==null||item.optString("capa").isEmpty()||(SensitiveCover.marked(item)&&!SensitiveCover.allowed(c)))return null;return item;
  }
  static Bitmap cover(Context c,String which){JSONObject item=coverItem(c,cached(c),which);return item==null?null:COVERS.get(item.optString("capa"));}
+ /** Capa já baixada de um item qualquer (ex.: atividade de amigo), respeitando o filtro adulto. */
+ static Bitmap coverOf(Context c,JSONObject item){if(item==null||item.optString("capa").isEmpty()||(SensitiveCover.marked(item)&&!SensitiveCover.allowed(c)))return null;return COVERS.get(item.optString("capa"));}
  private static void loadCovers(Context c,Runnable done){
   JSONObject s=cached(c);List<JSONObject> wanted=new ArrayList<>();for(String w:new String[]{"now","club"}){JSONObject i=coverItem(c,s,w);if(i!=null&&COVERS.get(i.optString("capa"))==null)wanted.add(i);}
+  for(Friend f:friendTiles(s,FriendsWidget.TILES))if(f.item!=null&&!f.item.optString("capa").isEmpty()&&COVERS.get(f.item.optString("capa"))==null&&!(SensitiveCover.marked(f.item)&&!SensitiveCover.allowed(c)))wanted.add(f.item);
   if(wanted.isEmpty()){if(done!=null)done.run();return;}
   IO.execute(()->{for(JSONObject i:wanted){Bitmap b=AccountImageLoader.widgetCover(c,i.optString("capa"),i.optString("steam_appid",""));if(b!=null)COVERS.put(i.optString("capa"),b);}
    MAIN.post(()->{drawAll(c);if(done!=null)done.run();});});
@@ -117,6 +129,15 @@ final class SocialWidgets {
  static void bind(Context c,RemoteViews v,int root,String route,int request){
   Intent open=new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("widget_route",route);
   v.setOnClickPendingIntent(root,PendingIntent.getActivity(c,request,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+ }
+ /** Fundo e capa dos widgets de jogo: com capa, fundo desfocado e texto claro; sem capa, o degradê do tema. */
+ static void paintCover(Context c,RemoteViews v,int id,Bitmap cover,int title,int detail,int extra,int meter){
+  int[] size=WidgetArt.size(c,id,320,130);WidgetTheme.Colors k=cover!=null?WidgetTheme.media(c):WidgetTheme.colors(c);
+  v.setImageViewBitmap(R.id.widget_bg_image,cover!=null?WidgetArt.media(c,size[0],size[1],cover,k):WidgetArt.themed(c,size[0],size[1],k));
+  int coverH=Math.max(64,Math.min(124,size[1]-28)),coverW=Math.round(coverH*0.75f);
+  if(cover!=null){v.setImageViewBitmap(R.id.widget_cover,WidgetArt.cover(c,cover,coverW,coverH,14));v.setViewVisibility(R.id.widget_cover,View.VISIBLE);}
+  else v.setImageViewBitmap(R.id.widget_cover,WidgetArt.placeholder(c,coverW,coverH,14,k.dark?0x26ffffff:0x14000000));
+  WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[]{title},new int[]{detail},new int[0],new int[]{extra},meter);
  }
  static String signedOut(Context c){return SessionPreferences.get(c).getString("user_id","").isEmpty()?"Entre no BatCaverna para ver aqui.":"Abra o app para atualizar.";}
  static void text(RemoteViews v,int id,String value){v.setTextViewText(id,value==null?"":value);v.setViewVisibility(id,value==null||value.isEmpty()?View.GONE:View.VISIBLE);}
@@ -128,5 +149,6 @@ final class SocialWidgets {
    Runnable finish=()->{if(!finished[0]){finished[0]=true;pending.finish();}};
    MAIN.postDelayed(finish,9000);fetch(c.getApplicationContext(),finish);
   }
+  @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager manager,int id,android.os.Bundle options){drawAll(c);}
  }
 }

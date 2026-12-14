@@ -19,6 +19,8 @@ public class SocialWidgetsTest {
   assertEquals("Jogado hoje",SocialWidgets.lastPlayed("2025-12-14T12:00:00Z",NOW));
   assertEquals("Jogado há 3 dias",SocialWidgets.lastPlayed("2025-12-11T15:00:00Z",NOW));
   assertEquals("Nenhum jogo em andamento",SocialWidgets.nowPlaying(new JSONObject(),NOW).title);
+  JSONObject backlog=new JSONObject("{\"now_playing\":{\"nome\":\"Split Fiction\",\"status\":\"📌 Backlog\",\"horas\":5.4583}}");
+  assertEquals("5h 27min jogadas",SocialWidgets.nowPlaying(backlog,NOW).detail);
  }
  @Test public void clubShowsLeaderDeadlineOrProgress()throws Exception{
   java.util.Calendar today=java.util.Calendar.getInstance();today.clear();today.set(2026,11,5);
@@ -41,11 +43,14 @@ public class SocialWidgetsTest {
   assertEquals("🎮 Léo está jogando GTA VI",rows.get(0));
   assertEquals("🏆 Rafa platinou Celeste",rows.get(1));
   assertEquals("📚 Bia adicionou Lara Croft Go",rows.get(2));
+  List<SocialWidgets.Friend> tiles=SocialWidgets.friendTiles(s,3);
+  assertEquals("Rafa",tiles.get(1).who);assertEquals("platinou",tiles.get(1).verb);assertEquals("Celeste",tiles.get(1).game);assertEquals("🏆",tiles.get(1).icon);
+  assertEquals("Celeste",tiles.get(1).item.optString("title"));
  }
  @Test public void widgetColorsFollowTheTheme(){
   android.content.Context c=org.robolectric.RuntimeEnvironment.getApplication();
   NativeTheme.select(c,0);WidgetTheme.Colors dark=WidgetTheme.colors(c);
-  assertFalse(NativeTheme.light(c));assertEquals(NativeTheme.text(c),dark.title);assertEquals(NativeTheme.accent(c),dark.label);
+  assertFalse(NativeTheme.light(c));assertEquals(NativeTheme.text(c),dark.title);assertEquals(WidgetArt.lighten(NativeTheme.accent(c),.15f),dark.label);
   int light=-1;for(int i=0;i<40&&light<0;i++)if(NativeTheme.light(i))light=i;assertTrue(light>=0);
   NativeTheme.select(c,light);WidgetTheme.Colors bright=WidgetTheme.colors(c);
   assertEquals(NativeTheme.text(c),bright.title);assertNotEquals(dark.background,bright.background);

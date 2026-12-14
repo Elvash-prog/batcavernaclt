@@ -34,9 +34,9 @@ public class FriendChallengesTest {
  @Test public void widgetLines()throws Exception{
   JSONObject s=new JSONObject().put("year",2026).put("finished",12).put("goal",24).put("week_hours",3.4).put("queue",new JSONArray().put("Control").put("Hades II")).put("pending",1);
   RhythmWidget.Lines l=RhythmWidget.lines(s);
-  assertEquals("SEU RITMO EM 2026",l.title);assertEquals("12 de 24 zerados",l.goal);assertEquals(50,l.percent);assertEquals("A seguir: Control · Hades II",l.queue);assertEquals("3.4 h nesta semana".replace('.',','),l.hours);
+  assertEquals("SEU RITMO EM 2026",l.title);assertEquals("12 de 24 zerados",l.goal);assertEquals("12",l.big);assertEquals("de 24 zerados",l.unit);assertEquals("12 faltam para a meta",l.badge);assertEquals(50,l.percent);assertEquals("A seguir: Control · Hades II",l.queue);assertEquals("3.4 h nesta semana".replace('.',','),l.hours);
   assertTrue(l.challenge.contains("1 desafio esperando"));
   RhythmWidget.Lines empty=RhythmWidget.lines(new JSONObject().put("year",2026).put("finished",1).put("goal",JSONObject.NULL));
-  assertEquals("1 jogo zerado no ano",empty.goal);assertEquals(-1,empty.percent);assertEquals("",empty.challenge);
+  assertEquals("1 jogo zerado no ano",empty.goal);assertEquals("jogo zerado no ano",empty.unit);assertEquals("",empty.badge);assertEquals(-1,empty.percent);assertEquals("",empty.challenge);
  }
 }
