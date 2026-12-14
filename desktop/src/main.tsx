@@ -59,14 +59,14 @@ import './card-layout.css';
 import './retrospective.css';
 import './rhythm.css';
 import './backup.css';
-import './challenges.css';
+import './challenges.css';import './genre-picker.css';
 import './themes.css';
 import './refined-shell.css';
 import refinedShell from './refined-shell.js?url';
 import retrospective from './retrospective.js?url';
 import rhythm from './rhythm.js?url';
 import backup from './backup.js?url';
-import challenges from './challenges.js?url';
+import challenges from './challenges.js?url';import genres from './genres.js?url';import genrePicker from './genre-picker.js?url';
 import homeHighlight from './home-highlight.js?url';
 import layoutSync from './layout-sync.js?url';import app from './app.js?url';import reference from './reference.js?url';import refinement from './refinement.js?url';import polish from './polish.js?url';import redesign from './redesign.js?url';import journey from './journey.js?url';import alignment from './alignment.js?url';import fixes from './desktop-fixes.js?url';import retro from './retro.js?url';import shell from './cavern-shell.js?url';import continuity from './continuity.js?url';
 
@@ -78,13 +78,14 @@ type TauriWindow=Window&{__TAURI__?:{core?:{invoke:(command:string,payload?:unkn
 function nativeLog(level:string,stage:string,message:string){const invoke=(window as TauriWindow).__TAURI__?.core?.invoke;if(!invoke)return Promise.resolve();return invoke('client_log',{input:{level,stage,message}}).then(()=>undefined).catch(()=>undefined)}
 
 const modules:BootModule[]=[
+ {name:'Gêneros padronizados',src:genres},
  {name:'Avisos de capas adultas',src:sensitiveCovers},
  {name:'Preferências locais de jogos',src:pcPreferences},
  {name:'Preferências da conta',src:layoutSync},{name:'Qualidade das capas',src:coverQuality},{name:'Destaque do início',src:homeHighlight},{name:'Seletor de capas',src:coverPicker},{name:'Presença dos amigos',src:friendPresence},{name:'Apresentação das conversas',src:chatPresentation},{name:'Envio e leitura das conversas',src:chatDelivery},{name:'Imagens das conversas',src:chatImages},{name:'Busca na biblioteca',src:libraryQuery},{name:'Núcleo do aplicativo',src:app},{name:'Interface da biblioteca',src:reference},
  {name:'Ajustes de navegação',src:refinement},{name:'Acabamento visual',src:polish},
  {name:'Comunidade e conversas',src:redesign},{name:'Jornada e indicações',src:journey},
  {name:'Alinhamento da interface',src:alignment},{name:'Correções do desktop',src:fixes},
- {name:'Integração RetroAchievements',src:retro},{name:'Layout principal',src:shell},{name:'Continuidade e detalhes',src:continuity},{name:'Seleção de destaques',src:profileHighlights},{name:'Editor de imagens',src:profileImages},{name:'Contexto da biblioteca',src:libraryNavigation},{name:'Modelo do feed de jogos',src:gameFeedModel},{name:'Feed dos amigos',src:gameFeed},{name:'Transições entre abas',src:navigationFeedback},{name:'Fontes da interface',src:typography},{name:'Pré-carregamento das abas',src:navigationPreload},{name:'Visual refinado',src:refinedShell},{name:'Retrospectiva do ano',src:retrospective},{name:'Seu ritmo',src:rhythm},{name:'Backup da coleção',src:backup},{name:'Desafios entre amigos',src:challenges}
+ {name:'Integração RetroAchievements',src:retro},{name:'Layout principal',src:shell},{name:'Continuidade e detalhes',src:continuity},{name:'Seleção de destaques',src:profileHighlights},{name:'Editor de imagens',src:profileImages},{name:'Contexto da biblioteca',src:libraryNavigation},{name:'Modelo do feed de jogos',src:gameFeedModel},{name:'Feed dos amigos',src:gameFeed},{name:'Transições entre abas',src:navigationFeedback},{name:'Fontes da interface',src:typography},{name:'Pré-carregamento das abas',src:navigationPreload},{name:'Visual refinado',src:refinedShell},{name:'Retrospectiva do ano',src:retrospective},{name:'Seu ritmo',src:rhythm},{name:'Backup da coleção',src:backup},{name:'Desafios entre amigos',src:challenges},{name:'Etiquetas do editor',src:genrePicker}
 ];
 
 function load(module:BootModule){return new Promise<void>((resolve,reject)=>{const script=document.createElement('script');script.src=module.src;script.dataset.bootModule=module.name;script.onload=()=>resolve();script.onerror=()=>reject(new Error(`O arquivo de ${module.name.toLowerCase()} não pôde ser carregado.`));document.body.append(script)})}
