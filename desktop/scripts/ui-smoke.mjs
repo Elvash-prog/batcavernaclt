@@ -1621,7 +1621,7 @@ try {
   await page.locator("#libraryStatusFilter").selectOption("platinum");
   assert.equal(await page.locator("#libraryGroups .cinema-card").count(), 1);
   await page.locator("#libraryStatusFilter").selectOption("all");
-  await page.locator("#libraryGenre").selectOption("Ação");
+  await page.locator("#libraryGenre").selectOption("⚔️ Ação");
   assert.equal(await page.locator("#libraryGroups .cinema-card").count(), 1);
   await page.locator("#libraryGenre").selectOption("");
   await page.locator("#libraryStatusFilter").selectOption("finished");
@@ -1718,7 +1718,7 @@ try {
       (s) =>
         s.c === "save_item" &&
         Array.isArray(s.p.item.generos) &&
-        s.p.item.generos[0] === "Action",
+        s.p.item.generos[0] === "⚔️ Ação",
     ),
   );
   await page.locator('[data-detail-tab="achievements"]').click();
@@ -2534,9 +2534,9 @@ try {
   assert.deepEqual(await page.locator('#libraryGroups [data-detail]').evaluateAll(nodes=>nodes.map(n=>n.dataset.detail)),['1','3','2','5']);
   await page.locator('#librarySearch').fill('ecarlate POKEMON');
   await page.waitForFunction(()=>document.querySelectorAll('#libraryGroups [data-detail]').length===1);
-  await page.locator('#libraryGenre').selectOption('Ação');await page.locator('#libraryPlatform').selectOption('PC');
+  await page.locator('#libraryGenre').selectOption("⚔️ Ação");await page.locator('#libraryPlatform').selectOption('PC');
   await page.evaluate(()=>renderLibrary());
-  assert.equal(await page.locator('#libraryGenre').inputValue(),'Ação');assert.equal(await page.locator('#libraryPlatform').inputValue(),'PC');assert.equal(await page.locator('#librarySort').inputValue(),'rating');
+  assert.equal(await page.locator('#libraryGenre').inputValue(),"⚔️ Ação");assert.equal(await page.locator('#libraryPlatform').inputValue(),'PC');assert.equal(await page.locator('#librarySort').inputValue(),'rating');
 
   await page.locator('#libraryGroups [data-detail="1"]').click();await page.locator('#editInformation').waitFor();await page.locator('#editInformation').click();
   await page.locator('.item-editor-modern [name="nome"]').fill('Pokémon Écarlate — Edição teste');
