@@ -91,6 +91,8 @@ final class SocialWidgets {
  static List<String> friends(JSONObject s,int max){List<String> out=new ArrayList<>();for(Friend f:friendTiles(s,max))out.add(f.icon+" "+f.who+" "+f.verb+" "+f.game);return out;}
 
  // ---- Busca e cache ----
+ /** Quando os dados sociais foram buscados pela última vez (0 se nunca). */
+ static long cachedAt(Context c){return c.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getLong("at",0);}
  static JSONObject cached(Context c){SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
   if(user.isEmpty()||!user.equals(p.getString("user","")))return null;try{return new JSONObject(p.getString("data","{}"));}catch(Exception e){return null;}}
  private static final Class<?>[] PROVIDERS={NowPlayingWidget.class,ClubWidget.class,FriendsWidget.class};
@@ -104,11 +106,11 @@ final class SocialWidgets {
   new AccountRepository(c).widgetSocial((rows,error)->{
    SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
    JSONObject s=rows==null?null:rows.optJSONObject(0);
-   if(error==null&&s!=null)p.edit().putString("data",s.toString()).putString("user",user).apply();else if(user.isEmpty())p.edit().clear().apply();
+   if(error==null&&s!=null)p.edit().putString("data",s.toString()).putString("user",user).putLong("at",System.currentTimeMillis()).apply();else if(user.isEmpty())p.edit().clear().apply();
    drawAll(c);loadCovers(c,done);
   });
  }
- static void drawAll(Context c){NowPlayingWidget.draw(c);ClubWidget.draw(c);FriendsWidget.draw(c);}
+ static void drawAll(Context c){NowPlayingWidget.draw(c);ClubWidget.draw(c);FriendsWidget.draw(c);GameTileService.update(c);}
 
  // ---- Capas ----
  private static JSONObject coverItem(Context c,JSONObject s,String which){
