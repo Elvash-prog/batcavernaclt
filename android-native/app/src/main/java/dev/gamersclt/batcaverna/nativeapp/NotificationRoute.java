@@ -17,5 +17,6 @@ public final class NotificationRoute {
  case "conquista":return "achievements";
  case "nivel":case "level":return "profile";
  case "missao":case "missao_concluida":return "missions";
+ case "meta_ano":return "home";
  default:return "inbox";}}
 }

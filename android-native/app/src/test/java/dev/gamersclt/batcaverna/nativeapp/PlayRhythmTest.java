@@ -48,4 +48,13 @@ public class PlayRhythmTest {
   assertEquals(3,r.total);assertEquals(2,r.meDone);assertEquals(3,r.friendDone);assertEquals(1,r.meFirst);assertEquals(1,r.friendFirst);assertEquals(0,r.meMoreHours);assertEquals(2,r.friendMoreHours);
   assertEquals("Zerado · 30 h · 01/01/25",PlayRhythm.side(common.getJSONObject(0).getJSONObject("me")));
  }
+ @Test public void yearTurnSummarizesLastYearAndSuggestsGoalOnlyInJanuary() throws Exception {
+  org.json.JSONArray games=new org.json.JSONArray("[{\"status\":\"✅ Zerado\",\"data\":\"2026-03-01\"},{\"status\":\"🏆 100% (Platina)\",\"data\":\"2026-11-01\"},{\"status\":\"✅ Zerado\",\"data\":\"2027-01-02\"},{\"status\":\"📌 Backlog\"}]");
+  java.util.Calendar jan=java.util.Calendar.getInstance();jan.set(2027,java.util.Calendar.JANUARY,5);
+  PlayRhythm.Turn t=PlayRhythm.turn(games,new org.json.JSONObject("{\"year\":2026,\"finish_goal\":2}"),new org.json.JSONObject("{\"2026\":{\"hours\":120.4}}"),jan);
+  assertEquals(2027,t.year);assertEquals(2026,t.prev);assertEquals(2,t.done);assertEquals(2,t.prevGoal);assertTrue(t.hit);assertEquals(120,t.hours);assertEquals(3,t.suggestion);
+  assertNull(PlayRhythm.turn(games,new org.json.JSONObject("{\"year\":2027,\"finish_goal\":5}"),null,jan));
+  java.util.Calendar feb=java.util.Calendar.getInstance();feb.set(2027,java.util.Calendar.FEBRUARY,1);assertNull(PlayRhythm.turn(games,null,null,feb));
+  assertEquals(12,PlayRhythm.turn(new org.json.JSONArray(),null,null,jan).suggestion);
+ }
 }

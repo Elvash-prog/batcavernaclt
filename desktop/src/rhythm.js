@@ -46,7 +46,18 @@
    const ha=Number(a.horas)||0,hb=Number(b.horas)||0;if(ha>hb)out.meMoreHours++;else if(hb>ha)out.friendMoreHours++}
   return out;
  }
- window.BatRhythm={progress,options,candidates,raffle,durationOf,queueItems,moveId,compareStats};
+ /** Virada do ano: em janeiro, enquanto não há meta para o ano novo, resume o ano anterior
+  *  e sugere a próxima meta (um pouco acima do que foi zerado ou da meta antiga). */
+ function turn(games,goals,years,now=new Date()){
+  const year=now.getFullYear();if(now.getMonth()!==0)return null;
+  if(goals&&Number(goals.year)===year&&Number(goals.finish_goal)>0)return null;
+  const prev=year-1,done=(games||[]).filter(g=>g&&finished(g)&&yearOf(g.data)===prev).length;
+  const prevGoal=goals&&Number(goals.year)===prev&&Number(goals.finish_goal)>0?Number(goals.finish_goal):0;
+  const hours=Math.round(Number(years?.[String(prev)]?.hours)||0),base=Math.max(done,prevGoal);
+  const suggestion=base>0?Math.min(1000,base+Math.max(1,Math.round(base*.1))):12;
+  return {year,prev,done,prevGoal,hit:prevGoal>0&&done>=prevGoal,hours,suggestion};
+ }
+ window.BatRhythm={progress,options,candidates,raffle,durationOf,queueItems,moveId,compareStats,turn};
  if(typeof document==='undefined'||typeof navigate!=='function')return;
 
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,6 +79,10 @@
   return `<article class="rhythm-card rhythm-hours"><header><small>HORAS NO PC</small><b>${esc(fmt(total))}</b><span>em ${year}</span></header>
    ${weeks.length?chart(weeks):''}
    ${any?'':'<p class="rhythm-hint">Abra seus jogos de PC com o BatCaverna aberto: o tempo é registrado sozinho.</p>'}</article>`;
+ }
+ function turnCard(t){
+  const goalLine=t.prevGoal?(t.hit?`Meta de ${t.prevGoal} batida! 🎉`:`A meta era ${t.prevGoal}.`):'';
+  return `<article class="rhythm-turn" data-year-turn="${t.year}"><div class="rhythm-turn-text"><small>FELIZ ${t.year}! 🎆</small><h3>Em ${t.prev} você zerou ${t.done} ${t.done===1?'jogo':'jogos'}${t.hours?` e jogou ${t.hours.toLocaleString('pt-BR')} h no PC`:''}.</h3>${goalLine?`<p>${goalLine}</p>`:''}<p>Que tal zerar <b>${t.suggestion}</b> em ${t.year}?</p></div><div class="rhythm-turn-actions"><button type="button" class="primary" data-turn-accept>Definir meta de ${t.suggestion}</button><button type="button" class="secondary" data-turn-other>Escolher outro número</button><button type="button" class="rhythm-link" data-turn-later>Agora não</button><span class="rhythm-status" role="status"></span></div></article>`;
  }
  function goalsCard(p){
   const finish=p.finishGoal?`<div class="rhythm-goal"><div class="rhythm-goal-head"><span>Zerar em ${p.year}</span><b>${p.done} de ${p.finishGoal}</b></div><div class="rhythm-meter"><i style="width:${p.finishPct}%"></i></div><small>${p.done>=p.finishGoal?'Meta batida! 🎉':`Faltam ${p.finishGoal-p.done}`}</small></div>`
@@ -117,7 +132,8 @@
    const year=new Date().getFullYear(),[data,list]=await Promise.all([loadSummary(force),loadGames()]);
    if(state.current!=='home'||!content.isConnected)return;content.querySelector('.rhythm-panel')?.remove();
    const panel=document.createElement('section');panel.className='rhythm-panel';panel.setAttribute('aria-label','Seu ritmo');
-   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2><div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${queueCard(list,data?.queue)}${raffleCard(options(list))}</div>`;
+   const t=turn(list,data?.goals,data?.years),dismissed=(()=>{try{return localStorage.getItem('bc-year-turn-'+year)==='1'}catch{return false}})();
+   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2>${t&&!dismissed?turnCard(t):''}<div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${queueCard(list,data?.queue)}${raffleCard(options(list))}</div>`;
    // Logo abaixo do resumo (ou do destaque), nunca dentro de um bloco recolhido.
    const anchor=content.querySelector(':scope>.studio-metrics')||content.querySelector(':scope>.home-summary')||content.querySelector(':scope>.dashboard-columns');anchor?anchor.after(panel):content.append(panel);
    wire(panel,year);
@@ -151,6 +167,13 @@
    const finish=Number(f.get('finish'))||0,backlogRaw=String(f.get('backlog')||'').trim();btn.disabled=true;status.textContent='Salvando…';
    try{const goals=await call('save_goals',{input:{year,finish,backlog:backlogRaw===''?null:Number(backlogRaw)}});summary={...(summary||{}),goals};await mount(true)}
    catch(err){status.textContent=typeof failure==='function'?failure(err):'Não foi possível salvar as metas.';btn.disabled=false}};
+  const turnBox=panel.querySelector('.rhythm-turn');
+  if(turnBox){const hide=()=>{try{localStorage.setItem('bc-year-turn-'+year,'1')}catch{}turnBox.remove()};
+   turnBox.querySelector('[data-turn-later]').onclick=hide;
+   turnBox.querySelector('[data-turn-other]').onclick=()=>{form.hidden=false;form.querySelector('input')?.focus();form.scrollIntoView({block:'center',behavior:'smooth'})};
+   turnBox.querySelector('[data-turn-accept]').onclick=async e=>{const b=e.currentTarget,status=turnBox.querySelector('.rhythm-status'),t=turn(games,summary?.goals,summary?.years);if(!t)return hide();b.disabled=true;status.textContent='Salvando…';
+    try{const old=summary?.goals,goals=await call('save_goals',{input:{year,finish:t.suggestion,backlog:old&&old.backlog_goal!=null?Number(old.backlog_goal):null}});summary={...(summary||{}),goals};await mount(true)}
+    catch(err){status.textContent=typeof failure==='function'?failure(err):'Não foi possível salvar a meta.';b.disabled=false}};}
   const raffleForm=panel.querySelector('.rhythm-raffle-form'),pick=panel.querySelector('.rhythm-pick');
   raffleForm.onsubmit=e=>{e.preventDefault();const f=new FormData(raffleForm),filters={genre:f.get('genre')||'',platform:f.get('platform')||'',duration:f.get('duration')||''};last=raffle(games,filters,Math.random,last);showPick(pick,last,filters)};
  }

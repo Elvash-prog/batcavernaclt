@@ -100,3 +100,11 @@
 .compare-table th, .compare-table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent); }
 .compare-table thead th { position: sticky; top: 0; background: var(--panel); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 60%, transparent); }
 .compare-table td small { display: block; margin-top: 2px; color: color-mix(in srgb, var(--text) 55%, transparent); }
+/* Virada do ano: resumo do ano anterior e sugestão de meta, só em janeiro. */
+.rhythm-turn{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 0 16px;padding:20px 22px;border-radius:18px;border:1px solid color-mix(in srgb,#f4c44c 45%,var(--line));background:radial-gradient(600px 200px at 0% 0%,color-mix(in srgb,#f4c44c 22%,transparent),transparent 70%),linear-gradient(120deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel))}
+.rhythm-turn-text{display:grid;gap:6px;min-width:0;flex:1 1 360px}
+.rhythm-turn-text small{font-size:11px;font-weight:800;letter-spacing:.1em;color:#f4c44c}
+.rhythm-turn-text h3{margin:0;font-size:20px;line-height:1.3}
+.rhythm-turn-text p{margin:0;color:var(--muted)}
+.rhythm-turn-text p b{color:var(--text);font-size:17px}
+.rhythm-turn-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

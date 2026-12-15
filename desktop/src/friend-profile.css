@@ -1,0 +1,24 @@
+/* Perfil do amigo: destaque "Jogando agora" e últimos zerados. */
+.friend-now-pill{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 85%,#000),color-mix(in srgb,var(--accent) 55%,#ff5fa2));box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 35%,transparent);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.friend-spotlight{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(0,1.6fr);gap:18px;max-width:var(--workspace-width,1480px);margin:18px auto 6px}
+.friend-spotlight.only-recent{grid-template-columns:1fr}
+.spot-now{position:relative;display:flex;align-items:flex-end;gap:16px;min-height:200px;padding:18px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:20px;overflow:hidden;isolation:isolate;text-align:left;cursor:pointer;background:var(--panel);color:#fff}
+.spot-now:hover{border-color:var(--accent)}
+.spot-bg{position:absolute;inset:0;z-index:-1}
+.spot-bg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0005 70%,#0002)}
+.spot-blur{width:100%;height:100%;object-fit:cover;filter:blur(18px) saturate(1.3);transform:scale(1.25)}
+.spot-poster{width:110px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px #0009;flex-shrink:0}
+.spot-text{display:grid;gap:7px;min-width:0}
+.spot-pill{justify-self:start;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;background:color-mix(in srgb,var(--accent) 80%,#000);color:#fff}
+.spot-text strong{font-size:22px;line-height:1.2;text-shadow:0 2px 12px #000a;overflow-wrap:anywhere}
+.spot-text small{font-size:12px;color:#ffffffcc}
+.spot-done{min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.spot-done h3{margin:0 0 12px;font-size:15px}
+.spot-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.spot-tile{position:relative;display:grid;gap:6px;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;min-width:0}
+.spot-tile-img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);transition:transform .15s}
+.spot-tile:hover .spot-tile-img{transform:translateY(-3px)}
+.spot-tile small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot-badge{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;background:#000a;backdrop-filter:blur(4px)}
+.spot-badge.platinum{background:#7a5a10d0;box-shadow:0 0 0 1px #f4c44c}
+@media(max-width:1100px){.friend-spotlight{grid-template-columns:1fr}.spot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}

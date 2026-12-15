@@ -30,6 +30,17 @@ final class PlayRhythm {
   if(goals!=null&&goals.has("backlog_goal")&&!goals.isNull("backlog_goal"))p.backlogGoal=goals.optInt("backlog_goal");
   p.finishPct=p.finishGoal>0?Math.min(100,Math.round(p.done*100f/p.finishGoal)):0;p.backlogLeft=p.backlogGoal==null?0:Math.max(0,p.backlog-p.backlogGoal);return p;
  }
+ /** Virada do ano: em janeiro, sem meta do ano novo, resume o ano anterior e sugere a próxima meta. */
+ static final class Turn {int year,prev,done,prevGoal,hours,suggestion;boolean hit;}
+ static Turn turn(JSONArray games,JSONObject goals,JSONObject years,Calendar now){
+  int year=now.get(Calendar.YEAR);if(now.get(Calendar.MONTH)!=Calendar.JANUARY)return null;
+  if(goals!=null&&goals.optInt("year")==year&&goals.optInt("finish_goal")>0)return null;
+  Turn t=new Turn();t.year=year;t.prev=year-1;
+  for(int i=0;games!=null&&i<games.length();i++){JSONObject g=games.optJSONObject(i);if(g!=null&&finished(g)&&yearOf(g.optString("data"))==t.prev)t.done++;}
+  t.prevGoal=goals!=null&&goals.optInt("year")==t.prev&&goals.optInt("finish_goal")>0?goals.optInt("finish_goal"):0;t.hit=t.prevGoal>0&&t.done>=t.prevGoal;
+  JSONObject y=years==null?null:years.optJSONObject(String.valueOf(t.prev));double h=y==null?0:y.optDouble("hours",0);t.hours=Double.isNaN(h)?0:(int)Math.round(h);
+  int base=Math.max(t.done,t.prevGoal);t.suggestion=base>0?Math.min(1000,base+Math.max(1,Math.round(base*.1f))):12;return t;
+ }
  /** Valores presentes no backlog, do mais comum para o menos comum. */
  static List<String> options(JSONArray games,boolean genre){
   final Map<String,Integer> count=new LinkedHashMap<>();
@@ -75,6 +86,7 @@ final class PlayRhythm {
   root.removeAllViews();TextView title=NativeSheet.text(c,"Seu ritmo",17,0xffe9e4f2);title.setTypeface(null,Typeface.BOLD);root.addView(title);TextView state=NativeSheet.text(c,"Calculando suas horas e metas…",13,0xff9ca9b8);root.addView(state);
   new AccountRepository(c).playRhythm((rows,error)->{if(error!=null||rows==null){state.setText(error==null?"Resumo indisponível.":error);return;}root.removeView(state);
    JSONObject summary=rows.optJSONObject(0);JSONObject extra=rows.optJSONObject(1);JSONArray games=extra==null?new JSONArray():extra.optJSONArray("games");if(games==null)games=new JSONArray();int year=Retrospective.year(System.currentTimeMillis());
+   JSONObject goalsRow=summary==null?null:summary.optJSONObject("goals");Turn t=turn(games,goalsRow,summary==null?null:summary.optJSONObject("years"),Calendar.getInstance());if(t!=null&&!SessionPreferences.get(c).getBoolean("year_turn_"+t.year,false))root.addView(turnCard(c,root,t,goalsRow));
    root.addView(hours(c,summary,year));root.addView(goals(c,root,games,summary==null?null:summary.optJSONObject("goals"),year));JSONArray queue=summary==null?null:summary.optJSONArray("queue");root.addView(queue(c,root,games,queueItems(games,queue)));root.addView(raffle(c,root,games,queue));});
  }
  private static LinearLayout card(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
@@ -85,6 +97,19 @@ final class PlayRhythm {
   double[] values=new double[weeks==null?0:weeks.length()];boolean any=total>0;for(int i=0;i<values.length;i++){values[i]=weeks.optJSONObject(i)==null?0:weeks.optJSONObject(i).optDouble("hours",0);if(values[i]>0)any=true;}
   if(values.length>0){box.addView(new Bars(c,values),new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,84)));box.addView(NativeSheet.text(c,"Últimas "+values.length+" semanas · esta semana "+fmt(values[values.length-1]),12,0xff9ca9b8));}
   if(!any)box.addView(NativeSheet.text(c,"Jogue no PC com o BatCaverna aberto no Windows: o tempo é registrado sozinho.",13,0xff9ca9b8));
+  return box;
+ }
+ private static View turnCard(Context c,LinearLayout root,Turn t,JSONObject goals){
+  LinearLayout box=card(c);int gold=0xfff4c44c;GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),gold,.22f),NativeTheme.blend(NativeTheme.panelDark(c),NativeTheme.accent(c),.25f)});bg.setCornerRadius(NativeSheet.dp(c,20));bg.setStroke(NativeSheet.dp(c,1),(gold&0xffffff)|0x77000000);box.setBackground(bg);
+  TextView eb=NativeSheet.text(c,"FELIZ "+t.year+"! 🎆",11,gold);eb.setTypeface(null,Typeface.BOLD);eb.setLetterSpacing(.18f);box.addView(eb);
+  TextView head=NativeSheet.text(c,"Em "+t.prev+" você zerou "+t.done+(t.done==1?" jogo":" jogos")+(t.hours>0?" e jogou "+t.hours+" h no PC":"")+".",18,0xfff3f4f8);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,NativeSheet.dp(c,4),0,NativeSheet.dp(c,2));box.addView(head);
+  if(t.prevGoal>0)box.addView(NativeSheet.text(c,t.hit?"Meta de "+t.prevGoal+" batida! 🎉":"A meta era "+t.prevGoal+".",13,0xffd5dbe5));
+  box.addView(NativeSheet.text(c,"Que tal zerar "+t.suggestion+" em "+t.year+"?",14,0xfff3f4f8));
+  Button accept=new Button(c);accept.setText("Definir meta de "+t.suggestion);accept.setAllCaps(false);AppStyle.button(accept,true);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.setMargins(0,NativeSheet.dp(c,10),0,0);box.addView(accept,ap);
+  Button later=new Button(c);later.setText("Agora não");later.setAllCaps(false);AppStyle.button(later,false);box.addView(later,new LinearLayout.LayoutParams(-1,-2));
+  accept.setOnClickListener(v->{accept.setEnabled(false);Integer back=goals!=null&&goals.has("backlog_goal")&&!goals.isNull("backlog_goal")?goals.optInt("backlog_goal"):null;
+   new AccountRepository(c).saveGoals(t.year,t.suggestion,back,(rows,error)->{if(error!=null){accept.setEnabled(true);Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}load(c,root);RhythmWidget.refresh(c);});});
+  later.setOnClickListener(v->{SessionPreferences.get(c).edit().putBoolean("year_turn_"+t.year,true).apply();root.removeView(box);});
   return box;
  }
  private static View meter(Context c,int percent){ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setProgress(percent);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(NativeTheme.accent(c)));bar.setLayoutParams(new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,10)));return bar;}
