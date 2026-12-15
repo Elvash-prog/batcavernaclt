@@ -1,0 +1,5 @@
+Novidades sociais:
+- Notificações: avisos quando um amigo zera ou platina um jogo, lembrete na véspera do fim da votação do clube e aviso do jogo do mês escolhido (agora fecha sozinho, mesmo sem ninguém abrir o app).
+- Configurações › Notificações: novas opções separadas para "Amigos que zeraram ou platinaram", "Clube do mês" e "Desafios".
+- Novo widget "Desafio": você contra o amigo, com as duas barras de progresso e o prazo.
+- Perfil do amigo redesenhado: capa do jogo atual desfocada ao fundo, números em quadros, botões lado a lado e a fileira com os últimos zerados e platinas.
