@@ -37,8 +37,10 @@ public final class RhythmWidget extends AppWidgetProvider {
  }
 
  @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager manager,int id,android.os.Bundle options){redraw(c);}
+ @Override public void onEnabled(Context c){WidgetSync.schedule(c);}
+ @Override public void onDisabled(Context c){WidgetSync.cancelIfUnused(c);}
  @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids){
-  draw(c,manager,ids);
+  draw(c,manager,ids);WidgetSync.schedule(c);
   PendingResult pending=goAsync();Handler main=new Handler(Looper.getMainLooper());final boolean[] finished={false};
   Runnable finish=()->{if(!finished[0]){finished[0]=true;pending.finish();}};
   main.postDelayed(finish,9000);
@@ -46,12 +48,12 @@ public final class RhythmWidget extends AppWidgetProvider {
  }
 
  /** Atualiza os widgets (se houver algum na tela inicial) com dados novos do servidor. */
- static void refresh(Context c){Context app=c.getApplicationContext();if(ids(app).length==0)return;fetch(app,null);}
+ static void refresh(Context c){Context app=c.getApplicationContext();if(ids(app).length==0)return;WidgetSync.schedule(app);fetch(app,null);}
  /** Ao sair da conta, o widget volta ao convite para entrar. */
  static void clear(Context c){Context app=c.getApplicationContext();app.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply();draw(app,AppWidgetManager.getInstance(app),ids(app));}
  static void redraw(Context c){draw(c,AppWidgetManager.getInstance(c),ids(c));}
- private static int[] ids(Context c){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,RhythmWidget.class));}catch(RuntimeException e){return new int[0];}}
- private static void fetch(Context c,Runnable done){
+ static int[] ids(Context c){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,RhythmWidget.class));}catch(RuntimeException e){return new int[0];}}
+ static void fetch(Context c,Runnable done){
   new AccountRepository(c).widgetSummary((rows,error)->{
    SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
    JSONObject s=rows==null?null:rows.optJSONObject(0);

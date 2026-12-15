@@ -97,7 +97,7 @@ final class SocialWidgets {
  private static boolean any(Context c){for(Class<?> k:PROVIDERS)if(ids(c,k).length>0)return true;return false;}
  static int[] ids(Context c,Class<?> k){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,k));}catch(RuntimeException e){return new int[0];}}
  /** Atualiza os widgets na tela inicial (se houver) com dados novos. */
- static void refresh(Context c){Context app=c.getApplicationContext();if(any(app))fetch(app,null);}
+ static void refresh(Context c){Context app=c.getApplicationContext();if(any(app)){WidgetSync.schedule(app);fetch(app,null);}}
  /** Ao sair da conta, os widgets voltam ao convite para entrar. */
  static void clear(Context c){Context app=c.getApplicationContext();app.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply();COVERS.evictAll();drawAll(app);}
  static void fetch(Context c,Runnable done){
@@ -147,8 +147,10 @@ final class SocialWidgets {
 
  /** Base dos três widgets: ao atualizar, desenha o que há em cache e busca dados novos. */
  abstract static class Base extends AppWidgetProvider {
+  @Override public void onEnabled(Context c){WidgetSync.schedule(c);}
+  @Override public void onDisabled(Context c){WidgetSync.cancelIfUnused(c);}
   @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids){
-   drawAll(c);PendingResult pending=goAsync();final boolean[] finished={false};
+   drawAll(c);WidgetSync.schedule(c);PendingResult pending=goAsync();final boolean[] finished={false};
    Runnable finish=()->{if(!finished[0]){finished[0]=true;pending.finish();}};
    MAIN.postDelayed(finish,9000);fetch(c.getApplicationContext(),finish);
   }
