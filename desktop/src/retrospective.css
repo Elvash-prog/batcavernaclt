@@ -47,3 +47,15 @@ body.light-theme .retro-tag-finished { color: #0f7a46; background: rgba(15, 122,
 @keyframes retro-in { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .retro-poster { animation: none; opacity: 1; transform: none; } }
 body.no-animations .retro-poster { animation: none; opacity: 1; transform: none; }
+/* Capítulo "Seu ano com os amigos". */
+.retro-social { padding: 24px 28px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--panel)), var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+.retro-social > small { display: block; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .22em; }
+.retro-social-empty { margin: 10px 0 0; color: color-mix(in srgb, var(--text) 65%, transparent); }
+.retro-partner { display: flex; align-items: center; gap: 16px; margin: 16px 0 6px; }
+.retro-partner img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--accent) 30%, var(--panel)); flex: none; }
+.retro-partner div { display: grid; gap: 2px; min-width: 0; }
+.retro-partner span { color: #f5d77a; font-size: 13px; font-weight: 600; }
+.retro-partner b { font-size: 24px; }
+.retro-partner small { color: color-mix(in srgb, var(--text) 62%, transparent); font-size: 13px; }
+.retro-social-grid { display: flex; flex-wrap: wrap; gap: 16px 44px; margin-top: 18px; }
+.retro-social-grid .retro-stat strong { font-size: 34px; }
