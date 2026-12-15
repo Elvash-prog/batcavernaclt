@@ -16,7 +16,7 @@ public final class WidgetSync extends JobService {
  static final int JOB_ID=4107;
  static final long PERIOD=15*60*1000L;
 
- static boolean anyWidget(Context c){return RhythmWidget.ids(c).length>0||SocialWidgets.ids(c,NowPlayingWidget.class).length>0||SocialWidgets.ids(c,ClubWidget.class).length>0||SocialWidgets.ids(c,FriendsWidget.class).length>0;}
+ static boolean anyWidget(Context c){return RhythmWidget.ids(c).length>0||ChallengeWidget.ids(c).length>0||SocialWidgets.ids(c,NowPlayingWidget.class).length>0||SocialWidgets.ids(c,ClubWidget.class).length>0||SocialWidgets.ids(c,FriendsWidget.class).length>0;}
 
  /** Agenda (uma vez) a atualização periódica; chamado quando um widget é criado ou atualizado e ao abrir o app. */
  static void schedule(Context c){
@@ -38,8 +38,8 @@ public final class WidgetSync extends JobService {
   Context app=getApplicationContext();
   if(!anyWidget(app)){cancelIfUnused(app);return false;}
   if(SessionPreferences.get(app).getString("user_id","").isEmpty()){SocialWidgets.drawAll(app);RhythmWidget.redraw(app);return false;}
-  final int[] left={2};Runnable done=()->{if(--left[0]==0)jobFinished(params,false);};
-  SocialWidgets.fetch(app,done);RhythmWidget.fetch(app,done);
+  final int[] left={3};Runnable done=()->{if(--left[0]==0)jobFinished(params,false);};
+  SocialWidgets.fetch(app,done);RhythmWidget.fetch(app,done);ChallengeWidget.fetch(app,done);
   return true;
  }
  @Override public boolean onStopJob(JobParameters params){return true;}

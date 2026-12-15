@@ -48,10 +48,10 @@ public final class RhythmWidget extends AppWidgetProvider {
  }
 
  /** Atualiza os widgets (se houver algum na tela inicial) com dados novos do servidor. */
- static void refresh(Context c){Context app=c.getApplicationContext();if(ids(app).length==0)return;WidgetSync.schedule(app);fetch(app,null);}
+ static void refresh(Context c){Context app=c.getApplicationContext();ChallengeWidget.refresh(app);if(ids(app).length==0)return;WidgetSync.schedule(app);fetch(app,null);}
  /** Ao sair da conta, o widget volta ao convite para entrar. */
- static void clear(Context c){Context app=c.getApplicationContext();app.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply();draw(app,AppWidgetManager.getInstance(app),ids(app));}
- static void redraw(Context c){draw(c,AppWidgetManager.getInstance(c),ids(c));}
+ static void clear(Context c){Context app=c.getApplicationContext();ChallengeWidget.clear(app);app.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply();draw(app,AppWidgetManager.getInstance(app),ids(app));}
+ static void redraw(Context c){ChallengeWidget.redraw(c);draw(c,AppWidgetManager.getInstance(c),ids(c));}
  static int[] ids(Context c){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,RhythmWidget.class));}catch(RuntimeException e){return new int[0];}}
  static void fetch(Context c,Runnable done){
   new AccountRepository(c).widgetSummary((rows,error)->{
