@@ -46,6 +46,9 @@ public class SocialWidgetsTest {
   List<SocialWidgets.Friend> tiles=SocialWidgets.friendTiles(s,3);
   assertEquals("Rafa",tiles.get(1).who);assertEquals("platinou",tiles.get(1).verb);assertEquals("Celeste",tiles.get(1).game);assertEquals("🏆",tiles.get(1).icon);
   assertEquals("Celeste",tiles.get(1).item.optString("title"));
+  JSONObject mixed=new JSONObject("{\"friends\":[{\"author\":\"Léo\",\"title\":\"A\",\"status\":\"✅ Zerado\"},{\"author\":\"Léo\",\"title\":\"B\",\"status\":\"✅ Zerado\"},{\"author\":\"Bia\",\"title\":\"C\",\"status\":\"📌 Backlog\",\"meta\":{\"acao\":\"adicionou\"}}]}");
+  List<SocialWidgets.Friend> varied=SocialWidgets.friendTiles(mixed,3);
+  assertEquals("Léo",varied.get(0).who);assertEquals("Bia",varied.get(1).who);assertEquals("B",varied.get(2).game);
  }
  @Test public void widgetColorsFollowTheTheme(){
   android.content.Context c=org.robolectric.RuntimeEnvironment.getApplication();

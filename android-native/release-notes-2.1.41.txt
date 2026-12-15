@@ -1,0 +1,3 @@
+Widgets:
+- Corrigido: o fundo com a capa desfocada (Jogando agora e Clube do mês) e o degradê do tema (Amigos e Seu ritmo) agora aparecem de verdade, em vez de uma cor lisa.
+- Amigos jogando mostra primeiro pessoas diferentes; só repete alguém quando não há outros amigos com novidades.

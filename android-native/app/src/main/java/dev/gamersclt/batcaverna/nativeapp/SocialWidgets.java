@@ -82,7 +82,10 @@ final class SocialWidgets {
    String action=GameFeedModel.action(r);Friend f=new Friend();f.who=who;f.game=game;f.icon=icon(action);f.item=r;
    f.verb=action.equals("Atualizou na biblioteca")||action.equals("Adicionou à biblioteca")?"adicionou":action.equals("Começou a jogar")?"está jogando":action.toLowerCase(new Locale("pt","BR"));
    (action.equals("Platinou")||action.equals("Zerou")||action.equals("Começou a jogar")?best:rest).add(f);}
-  List<Friend> out=new ArrayList<>(best);out.addAll(rest);return out.size()>max?new ArrayList<>(out.subList(0,max)):out;
+  // Primeiro uma atividade por pessoa; só depois repete quem já apareceu.
+  List<Friend> all=new ArrayList<>(best);all.addAll(rest);List<Friend> out=new ArrayList<>(),later=new ArrayList<>();HashSet<String> people=new HashSet<>();
+  for(Friend f:all)(people.add(fold(f.who))?out:later).add(f);out.addAll(later);
+  return out.size()>max?new ArrayList<>(out.subList(0,max)):out;
  }
  /** Versão em texto ("🏆 Rafa platinou Celeste"), usada na acessibilidade. */
  static List<String> friends(JSONObject s,int max){List<String> out=new ArrayList<>();for(Friend f:friendTiles(s,max))out.add(f.icon+" "+f.who+" "+f.verb+" "+f.game);return out;}
