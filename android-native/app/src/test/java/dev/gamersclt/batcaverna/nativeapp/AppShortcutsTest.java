@@ -15,7 +15,7 @@ public class AppShortcutsTest {
   Context c=RuntimeEnvironment.getApplication();
   Intent i=AppShortcuts.intent(c,"add");assertEquals("add",i.getStringExtra("widget_route"));assertEquals(MainActivity.class.getName(),i.getComponent().getClassName());
   AppShortcuts.publish(c,true);ShortcutManager m=c.getSystemService(ShortcutManager.class);
-  assertEquals(4,m.getDynamicShortcuts().size());assertEquals("Registrar jogo",String.valueOf(m.getDynamicShortcuts().get(0).getShortLabel()));
+  assertEquals(4,m.getDynamicShortcuts().size());String label=null;for(android.content.pm.ShortcutInfo x:m.getDynamicShortcuts())if("bc_add".equals(x.getId()))label=String.valueOf(x.getShortLabel());assertEquals("Registrar jogo",label);
   AppShortcuts.publish(c,false);assertEquals(0,m.getDynamicShortcuts().size());
  }
  @Test public void tileShowsCurrentGameOrIdleText() throws Exception {
