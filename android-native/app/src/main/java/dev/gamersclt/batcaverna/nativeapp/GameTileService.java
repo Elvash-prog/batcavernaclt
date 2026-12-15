@@ -37,5 +37,5 @@ public final class GameTileService extends TileService {
   if(Build.VERSION.SDK_INT>=34)startActivityAndCollapse(PendingIntent.getActivity(this,31,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   else startActivityAndCollapseLegacy(open);
  }
- @SuppressWarnings("deprecation") private void startActivityAndCollapseLegacy(Intent open){startActivityAndCollapse(open);}
+ @SuppressWarnings("deprecation") @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated") private void startActivityAndCollapseLegacy(Intent open){startActivityAndCollapse(open);}
 }
