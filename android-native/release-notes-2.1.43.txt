@@ -1,5 +1,0 @@
-Atalhos e virada do ano:
-- Atalhos no ícone: segure o ícone do BatCaverna para "Registrar jogo", "Jogando agora", "Feed dos amigos" e "Desafios".
-- Novo bloco nas configurações rápidas ("Jogo atual"): mostra o jogo que você está jogando e abre os detalhes dele com um toque.
-- Virada do ano: em janeiro, "Seu ritmo" mostra o resumo do ano anterior (zerados, horas e se a meta foi batida) e sugere a meta do ano novo com um toque. No dia 1º chega um aviso para definir a meta.
-- Avisos de jogos dos amigos mais certeiros: só quando o amigo realmente avança um jogo (não ao importar a biblioteca), com limite para não lotar as notificações.

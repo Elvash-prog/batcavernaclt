@@ -1,0 +1,2 @@
+Correção:
+- A sincronização das horas da Steam agora dá uma volta pela biblioteca e espera 3 horas antes da próxima, em vez de rodar sem parar. Isso evita o aviso "Muitas tentativas" e as capas que não carregavam.

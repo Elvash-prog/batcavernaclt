@@ -1,4 +1,0 @@
-Perfil do amigo e virada do ano:
-- Perfil do amigo redesenhado: destaque "Jogando agora" com a capa desfocada ao fundo, plataforma, horas e quando foi atualizado, e a fileira com os últimos jogos zerados e platinados (clique para ver detalhes).
-- Virada do ano: em janeiro, "Seu ritmo" mostra o resumo do ano anterior (zerados, horas no PC e se a meta foi batida) e sugere a meta do ano novo com um clique. No dia 1º chega um aviso para definir a meta.
-- Avisos de jogos dos amigos mais certeiros: só quando o amigo realmente avança um jogo, com limite para não lotar as notificações.
