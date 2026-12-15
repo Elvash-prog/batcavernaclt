@@ -2,7 +2,7 @@ package dev.gamersclt.batcaverna.nativeapp;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutManager;
-import androidx.test.core.app.ApplicationProvider;
+import org.robolectric.RuntimeEnvironment;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk={35},manifest=Config.NONE)
 public class AppShortcutsTest {
  @Test public void shortcutsOpenTheirRoutesAndAreRemovedOnSignOut(){
-  Context c=ApplicationProvider.getApplicationContext();
+  Context c=RuntimeEnvironment.getApplication();
   Intent i=AppShortcuts.intent(c,"add");assertEquals("add",i.getStringExtra("widget_route"));assertEquals(MainActivity.class.getName(),i.getComponent().getClassName());
   AppShortcuts.publish(c,true);ShortcutManager m=c.getSystemService(ShortcutManager.class);
   assertEquals(4,m.getDynamicShortcuts().size());assertEquals("Registrar jogo",String.valueOf(m.getDynamicShortcuts().get(0).getShortLabel()));
