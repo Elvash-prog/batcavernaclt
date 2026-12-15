@@ -11,6 +11,15 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk={23,35},manifest=Config.NONE)
 public class RetrospectiveTest {
  private static JSONObject game(String nome,String status,String data,Object horas,String nota)throws JSONException{return new JSONObject().put("nome",nome).put("categoria","jogos").put("status",status).put("data",data).put("horas",horas).put("nota",nota).put("generos","RPG • Ação").put("plataforma","💻 PC");}
+ @Test public void socialChapterKeepsOnlyWhatHappened()throws JSONException{
+  JSONObject j=new JSONObject().put("reactions_received",12).put("top_emoji","🔥").put("reactions_given",1).put("new_friends",0).put("challenges",3).put("challenge_wins",2).put("club_rounds",0).put("partner",new JSONObject().put("nome","Ana").put("avatar_url",JSONObject.NULL));
+  Retrospective.Social s=Retrospective.social(j);
+  assertEquals(3,s.stats.size());assertEquals("12 🔥",s.stats.get(0)[0]);assertEquals("reações recebidas",s.stats.get(0)[1]);assertEquals("reação enviada",s.stats.get(1)[1]);assertEquals("2 de 3",s.stats.get(2)[0]);
+  assertEquals("Ana",s.partner);assertEquals("",s.partnerAvatar);
+  assertEquals("🔥 12 reações · ⚔ 2 desafios vencidos · 🤝 Ana",Retrospective.socialLine(s));
+  assertTrue(Retrospective.social(new JSONObject().put("reactions_received",0).put("top_emoji",JSONObject.NULL)).isEmpty());
+  assertEquals("",Retrospective.socialLine(null));
+ }
  @Test public void onlyDecemberShowsTheRetrospective(){Calendar c=Calendar.getInstance();c.set(2026,Calendar.DECEMBER,1);assertTrue(Retrospective.available(c.getTimeInMillis()));c.set(2026,Calendar.NOVEMBER,30);assertFalse(Retrospective.available(c.getTimeInMillis()));}
  @Test public void ratingsBecomeComparableScores(){assertEquals(6,Retrospective.score("💎 Lenda (GOTY)"),0);assertEquals(4.5,Retrospective.score("⭐⭐⭐⭐½ Excelente"),0);assertEquals(4.5,Retrospective.score("❤️ Excelente"),0);assertEquals(0,Retrospective.score("Sem avaliação"),0);}
  @Test public void yearSummaryUsesStatusDatesHoursAndRatings()throws JSONException{

@@ -45,7 +45,24 @@
   };
  }
  const available=(date=new Date())=>date.getMonth()===11;
- window.BatRetrospective={compute,score,available,online};
+ /** Números do capítulo "Seu ano com os amigos" (só o que for maior que zero). */
+ function social(j){
+  const n=k=>Math.max(0,Number(j?.[k])||0),plural=(v,one,many)=>v===1?one:many,stats=[];
+  const reactions=n('reactions_received'),emoji=j?.top_emoji?String(j.top_emoji):'',given=n('reactions_given'),fresh=n('new_friends'),duels=n('challenges'),wins=n('challenge_wins'),rounds=n('club_rounds'),picks=n('club_wins'),votes=n('votes'),sent=n('recs_sent'),got=n('recs_received');
+  if(reactions)stats.push([reactions+(emoji?' '+emoji:''),plural(reactions,'reação recebida','reações recebidas')]);
+  if(given)stats.push([String(given),plural(given,'reação enviada','reações enviadas')]);
+  if(fresh)stats.push([String(fresh),plural(fresh,'amigo novo','amigos novos')]);
+  if(duels)stats.push([`${wins} de ${duels}`,plural(duels,'desafio vencido','desafios vencidos')]);
+  if(rounds)stats.push([String(rounds),plural(rounds,'mês de clube','meses de clube')]);
+  if(picks)stats.push([String(picks),plural(picks,'sugestão sua venceu','sugestões suas venceram')]);
+  if(votes)stats.push([String(votes),plural(votes,'voto no clube','votos no clube')]);
+  if(sent)stats.push([String(sent),plural(sent,'recomendação enviada','recomendações enviadas')]);
+  if(got)stats.push([String(got),plural(got,'recomendação recebida','recomendações recebidas')]);
+  const partner=j?.partner?.nome?{nome:String(j.partner.nome),avatar:String(j.partner.avatar_url||'')}:null;
+  const line=[reactions&&`${emoji||'❤️'} ${reactions} ${plural(reactions,'reação','reações')}`,wins&&`⚔ ${wins} ${plural(wins,'desafio vencido','desafios vencidos')}`,partner&&`🤝 ${partner.nome}`].filter(Boolean).join(' · ');
+  return {stats,partner,line,empty:!stats.length&&!partner};
+ }
+ window.BatRetrospective={compute,score,available,online,social};
  if(typeof document==='undefined'||typeof navigate!=='function')return;
 
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,7 +76,7 @@
   if(typeof setPage==='function')setPage('Retrospectiva '+year,'SEU ANO NA CAVERNA');
   const content=document.querySelector('#content');content.className='content retro-year';
   content.innerHTML='<div class="loading">Montando sua retrospectiva…</div>';
-  const [rows,pc]=await Promise.all([collections(),Promise.resolve(window.batcavernaPlaySummary?.()).catch(()=>null)]);const data=compute(rows,year);if(state.current!=='retrospective')return;
+  const [rows,pc,friends]=await Promise.all([collections(),Promise.resolve(window.batcavernaPlaySummary?.()).catch(()=>null),(typeof invoke==='function'?invoke('retrospective_social',{year}):Promise.reject()).catch(()=>null)]);const data=compute(rows,year);data.social=friends?social(Array.isArray(friends)?friends[0]:friends):null;if(state.current!=='retrospective')return;
   // Horas medidas pelo detector de jogos do PC (sessões reais), quando houver.
   const pcHours=Number(pc?.years?.[String(year)]?.hours)||0;
   const items=[...data.mostPlayed,...data.completed,...data.bestRated];
@@ -68,6 +85,9 @@
    <section class="retro-hero"><small>RETROSPECTIVA</small><h1>${year}</h1><p>Seu ano em jogos, histórias e conquistas.</p>
     <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'em jogos de história')}${stat(data.started,'começados')}</div>
     <button class="primary retro-save" id="retroSave">Salvar como imagem</button><p class="retro-save-status" role="status"></p></section>
+   ${data.social?`<section class="retro-block retro-social"><small>SEU ANO COM OS AMIGOS</small>${data.social.empty?'<p class="retro-social-empty">Reaja ao feed, entre num clube ou desafie um amigo e este capítulo ganha vida no ano que vem.</p>':`
+    ${data.social.partner?`<div class="retro-partner"><img alt="" src="${esc(data.social.partner.avatar||'icon.png')}"><div><span>🤝 Parceiro do ano</span><b>${esc(data.social.partner.nome)}</b><small>Quem mais trocou reações, desafios e dicas com você</small></div></div>`:''}
+    ${data.social.stats.length?`<div class="retro-social-grid">${data.social.stats.map(([v,l])=>stat(v,l)).join('')}</div>`:''}`}</section>`:''}
    ${data.mostPlayed.length?`<section class="retro-block"><h2>Mais jogados</h2><div class="retro-row">${data.mostPlayed.map((g,i)=>poster(g,i,fmtHours(Number(String(g.horas).replace(',','.'))||0))).join('')}</div></section>`:''}
    ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
    ${data.bestRated.length?`<section class="retro-block"><h2>Melhor avaliados</h2><div class="retro-row">${data.bestRated.map((g,i)=>poster(g,data.mostPlayed.length+data.completed.length+i,String(g.nota||'').replace(/^[^\p{L}]+/u,''))).join('')}</div></section>`:''}
@@ -83,6 +103,7 @@
   // Mesmo carregamento das capas da biblioteca (capa salva, Steam ou busca), para a imagem ser a mesma.
   content.querySelectorAll('[data-retro-cover]').forEach(img=>{const ready=()=>{if(!/icon\.png$/.test(img.src))img.closest('.retro-poster')?.classList.add('ready')};img.addEventListener('load',ready);ready()});
   if(typeof hydrateCovers==='function')hydrateCovers(content);
+  content.querySelector('.retro-partner img')?.addEventListener('error',e=>{e.currentTarget.src='icon.png'},{once:true});
   // Clique abre os detalhes só para leitura (sem editar status, nota ou horas).
   const open=i=>{const item=items[Number(i)];if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item},true)};
   content.querySelectorAll('[data-retro-open]').forEach(el=>{el.addEventListener('click',()=>open(el.dataset.retroOpen));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.dataset.retroOpen)}})});
@@ -119,6 +140,8 @@
    y+=30+Math.ceil(Math.min(16,total)/cols)*(ch+gap)+70}
   const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name],data.longest&&['Jornada mais longa',data.longest.nome]].filter(Boolean);
   const fy=Math.max(y,H-230);facts.forEach(([l,v],i)=>{const cx=80+i*310;muted();x.fillStyle=text;x.font=font(500,24);x.fillText(l,cx,fy);solid();x.font=font(700,32);x.fillText(clip(x,v,290),cx,fy+42)});
+  const friends=data.social?.line||'';
+  if(friends&&fy+110<H-80){x.fillStyle=accent;x.font=font(700,22);x.fillText('COM OS AMIGOS',80,fy+110);x.fillStyle=text;x.font=font(700,30);x.fillText(clip(x,friends,W-160),80,fy+150)}
   muted();x.fillStyle=text;x.font=font(600,22);x.fillText('BatCaverna CLT',80,H-60);solid();
   return canvas.toDataURL('image/png');
  }

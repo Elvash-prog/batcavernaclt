@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const context={window:{}};vm.runInNewContext(fs.readFileSync(new URL('../src/retrospective.js',import.meta.url),'utf8'),context);
-const {compute,score,available}=context.window.BatRetrospective;
+const {compute,score,available,social}=context.window.BatRetrospective;
 test('retrospectiva aparece só em dezembro',()=>{assert.equal(available(new Date(2026,11,1)),true);assert.equal(available(new Date(2026,10,30)),false);});
 test('notas viram pontuação comparável',()=>{assert.equal(score('💎 Lenda (GOTY)'),6);assert.equal(score('⭐⭐⭐⭐½ Excelente'),4.5);assert.equal(score('❤️ Excelente'),4.5);assert.equal(score('Sem avaliação'),0);});
 test('resumo do ano usa status, datas, horas e notas da coleção',()=>{
@@ -29,4 +29,10 @@ test('jogos online ficam fora das horas, dos mais jogados e da jornada mais long
 test('zerado sem data de conclusão não entra na retrospectiva do ano',()=>{
  const r=compute({jogos:[{nome:'Com data',status:'✅ Zerado',data:'2026-02-01',horas:10},{nome:'Sem data',status:'✅ Zerado',updated_at:'2026-11-01T00:00:00Z',horas:99}]},2026);
  assert.equal(r.finished,1);assert.deepEqual([...r.completed.map(g=>g.nome)],['Com data']);assert.equal(r.hours,10);
+});
+test('capítulo social mostra só o que aconteceu no ano',()=>{
+ const s=social({reactions_received:12,top_emoji:'🔥',reactions_given:1,new_friends:0,challenges:3,challenge_wins:2,club_rounds:0,partner:{nome:'Ana',avatar_url:null}});
+ assert.deepEqual(JSON.parse(JSON.stringify(s.stats)),[['12 🔥','reações recebidas'],['1','reação enviada'],['2 de 3','desafios vencidos']]);
+ assert.equal(s.partner.nome,'Ana');assert.equal(s.line,'🔥 12 reações · ⚔ 2 desafios vencidos · 🤝 Ana');
+ assert.equal(social({reactions_received:0,top_emoji:null}).empty,true);assert.equal(social(null).empty,true);
 });

@@ -28,7 +28,7 @@ final class Retrospective {
  private static String group(JSONObject item){return LibraryStatus.group(item.optString("status"),false);}
  private static boolean done(JSONObject item,boolean media){return LibraryStatus.finished(item.optString("status"),media);}
 
- static final class Summary {int year,finished,platinum,started,abandoned,media;double hours;final List<JSONObject> mostPlayed=new ArrayList<>(),completed=new ArrayList<>(),bestRated=new ArrayList<>();JSONObject longest;String genre="",platform="",busiestMonth="";int busiestCount;}
+ static final class Summary {int year,finished,platinum,started,abandoned,media;double hours;final List<JSONObject> mostPlayed=new ArrayList<>(),completed=new ArrayList<>(),bestRated=new ArrayList<>();JSONObject longest;String genre="",platform="",busiestMonth="";int busiestCount;Social social;}
 
  static Summary compute(JSONArray rows,int year){
   Summary s=new Summary();s.year=year;List<JSONObject> active=new ArrayList<>();Map<String,Double> genres=new LinkedHashMap<>();Map<String,Integer> platforms=new LinkedHashMap<>();int[] months=new int[12];
@@ -51,6 +51,32 @@ final class Retrospective {
   for(int m=0;m<12;m++)if(months[m]>s.busiestCount){s.busiestCount=months[m];s.busiestMonth=MONTHS[m];}
   return s;
  }
+ /** Números do capítulo "Seu ano com os amigos"; só entra o que for maior que zero. */
+ static final class Social {final List<String[]> stats=new ArrayList<>();String partner="",partnerAvatar="",emoji="";int reactions,wins;boolean isEmpty(){return stats.isEmpty()&&partner.isEmpty();}}
+ static Social social(JSONObject j){
+  Social s=new Social();if(j==null)return s;
+  s.reactions=j.optInt("reactions_received",0);s.emoji=j.isNull("top_emoji")?"":j.optString("top_emoji","");int given=j.optInt("reactions_given",0),fresh=j.optInt("new_friends",0);
+  int duels=j.optInt("challenges",0);s.wins=j.optInt("challenge_wins",0);int rounds=j.optInt("club_rounds",0),picks=j.optInt("club_wins",0),votes=j.optInt("votes",0),sent=j.optInt("recs_sent",0),got=j.optInt("recs_received",0);
+  if(s.reactions>0)s.stats.add(new String[]{s.reactions+(s.emoji.isEmpty()?"":" "+s.emoji),s.reactions==1?"reação recebida":"reações recebidas"});
+  if(given>0)s.stats.add(new String[]{String.valueOf(given),given==1?"reação enviada":"reações enviadas"});
+  if(fresh>0)s.stats.add(new String[]{String.valueOf(fresh),fresh==1?"amigo novo":"amigos novos"});
+  if(duels>0)s.stats.add(new String[]{s.wins+" de "+duels,duels==1?"desafio vencido":"desafios vencidos"});
+  if(rounds>0)s.stats.add(new String[]{String.valueOf(rounds),rounds==1?"mês de clube":"meses de clube"});
+  if(picks>0)s.stats.add(new String[]{String.valueOf(picks),picks==1?"sugestão sua venceu":"sugestões suas venceram"});
+  if(votes>0)s.stats.add(new String[]{String.valueOf(votes),votes==1?"voto no clube":"votos no clube"});
+  if(sent>0)s.stats.add(new String[]{String.valueOf(sent),sent==1?"recomendação enviada":"recomendações enviadas"});
+  if(got>0)s.stats.add(new String[]{String.valueOf(got),got==1?"recomendação recebida":"recomendações recebidas"});
+  JSONObject p=j.optJSONObject("partner");if(p!=null){s.partner=p.optString("nome","");s.partnerAvatar=p.isNull("avatar_url")?"":p.optString("avatar_url","");}
+  return s;
+ }
+ /** Linha curta para o cartão salvo: "❤️ 12 reações · ⚔ 2 desafios vencidos · 🤝 Ana". */
+ static String socialLine(Social s){
+  if(s==null)return "";List<String> parts=new ArrayList<>();
+  if(s.reactions>0)parts.add((s.emoji.isEmpty()?"❤️":s.emoji)+" "+s.reactions+(s.reactions==1?" reação":" reações"));
+  if(s.wins>0)parts.add("⚔ "+s.wins+(s.wins==1?" desafio vencido":" desafios vencidos"));
+  if(!s.partner.isEmpty())parts.add("🤝 "+s.partner);
+  return android.text.TextUtils.join(" · ",parts);
+ }
  static String fmtHours(double h){return String.format(new Locale("pt","BR"),"%,d h",Math.round(h));}
 
  // Convite no Início.
@@ -67,7 +93,8 @@ final class Retrospective {
  // Tela da Retrospectiva.
  static void show(Context c){
   int year=year(System.currentTimeMillis());NativeSheet sheet=new NativeSheet(c,"Retrospectiva "+year);TextView state=NativeSheet.text(c,"Montando sua retrospectiva…",14,0xffb2a9c1);sheet.body.addView(state);sheet.show();
-  new AccountRepository(c).retrospectiveItems((rows,error)->{if(error!=null){state.setText(error);return;}sheet.body.removeView(state);Summary s=compute(rows,year);render(c,sheet.body,s,null);});
+  new AccountRepository(c).retrospectiveItems((rows,error)->{if(error!=null){state.setText(error);return;}sheet.body.removeView(state);Summary s=compute(rows,year);render(c,sheet.body,s,null);
+   new AccountRepository(c).retrospectiveSocial(year,(social,socialError)->{if(!sheet.dialog.isShowing()||socialError!=null||social==null)return;s.social=social(social.optJSONObject(0));if(sheet.body.getChildCount()>0)sheet.body.addView(socialSection(c,s.social),1);});});
  }
  /** Retrospectiva de um amigo (mesma conta, sem salvar imagem). */
  static void showFriend(Context c,String friend,String name){
@@ -113,6 +140,28 @@ final class Retrospective {
    item.setClickable(true);item.setFocusable(true);item.setOnClickListener(v->{try{JSONObject view=new JSONObject(g.toString());view.put("_readonly",true);TitleDetailsDialog.show(c,view,false,(i,d)->{});}catch(JSONException ignored){}});
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.setMargins(0,0,NativeSheet.dp(c,12),0);row.addView(item,lp);}
  }
+ /** Capítulo "Seu ano com os amigos": parceiro do ano em destaque e uma grade com os números. */
+ static View socialSection(Context c,Social s){
+  LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);box.setTag("retrospective-social");int pad=NativeSheet.dp(c,18);box.setPadding(pad,pad,pad,pad);
+  GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.18f),NativeTheme.panel(c)});bg.setCornerRadius(NativeSheet.dp(c,18));box.setBackground(bg);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,18),0,0);box.setLayoutParams(lp);
+  TextView tag=NativeSheet.text(c,"SEU ANO COM OS AMIGOS",11,NativeTheme.accent(c));tag.setLetterSpacing(.25f);box.addView(tag);
+  if(s.isEmpty()){box.addView(NativeSheet.text(c,"Reaja ao feed, entre num clube ou desafie um amigo e este capítulo ganha vida no ano que vem.",13,0xffb2a9c1));return box;}
+  if(!s.partner.isEmpty()){
+   LinearLayout row=new LinearLayout(c);row.setGravity(android.view.Gravity.CENTER_VERTICAL);row.setPadding(0,NativeSheet.dp(c,8),0,NativeSheet.dp(c,6));
+   ImageView avatar=new ImageView(c);avatar.setImageResource(R.drawable.app_logo);avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable round=new GradientDrawable();round.setShape(GradientDrawable.OVAL);round.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.4f));avatar.setBackground(round);avatar.setClipToOutline(true);
+   int size=NativeSheet.dp(c,52);row.addView(avatar,new LinearLayout.LayoutParams(size,size));if(!s.partnerAvatar.isEmpty())AccountImageLoader.load(avatar,s.partnerAvatar);
+   LinearLayout names=new LinearLayout(c);names.setOrientation(LinearLayout.VERTICAL);names.setPadding(NativeSheet.dp(c,14),0,0,0);
+   names.addView(NativeSheet.text(c,"🤝 Parceiro do ano",12,0xfff5d77a));TextView who=NativeSheet.text(c,s.partner,20,0xfff3effa);who.setTypeface(null,Typeface.BOLD);names.addView(who);
+   names.addView(NativeSheet.text(c,"Quem mais trocou reações, desafios e dicas com você",12,0xffb2a9c1));row.addView(names,new LinearLayout.LayoutParams(0,-2,1f));box.addView(row);
+   box.setContentDescription("Parceiro do ano: "+s.partner);
+  }
+  GridLayout grid=new GridLayout(c);grid.setColumnCount(2);grid.setPadding(0,NativeSheet.dp(c,6),0,0);
+  for(String[] v:s.stats){LinearLayout cell=new LinearLayout(c);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(0,NativeSheet.dp(c,6),NativeSheet.dp(c,12),NativeSheet.dp(c,6));
+   TextView n=NativeSheet.text(c,v[0],24,0xfff3effa);n.setTypeface(null,Typeface.BOLD);cell.addView(n);cell.addView(NativeSheet.text(c,v[1],12,0xffb2a9c1));
+   GridLayout.LayoutParams gp=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(GridLayout.UNDEFINED,1f));gp.width=0;grid.addView(cell,gp);}
+  box.addView(grid);return box;
+ }
  private static void fact(Context c,LinearLayout body,String label,String value){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.panel(c));box.setBackground(bg);
   box.addView(NativeSheet.text(c,label.toUpperCase(new Locale("pt","BR")),11,0xffb2a9c1));TextView v=NativeSheet.text(c,value,17,0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setPadding(0,NativeSheet.dp(c,4),0,0);box.addView(v);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
 
@@ -138,6 +187,8 @@ final class Retrospective {
    y+=30+(float)Math.ceil(Math.min(16,total)/(double)cols)*(ch+gap)+70;}
   List<String[]> facts=new ArrayList<>();if(!s.genre.isEmpty())facts.add(new String[]{"Gênero favorito",s.genre});if(!s.busiestMonth.isEmpty())facts.add(new String[]{"Mês mais ativo",s.busiestMonth});if(s.longest!=null)facts.add(new String[]{"Jornada mais longa",s.longest.optString("nome")});
   float fy=Math.max(y,H-230);for(int i=0;i<facts.size();i++){float cx=80+i*310;t.setColor(muted);t.setTextSize(24);t.setTypeface(Typeface.DEFAULT);x.drawText(facts.get(i)[0],cx,fy,t);t.setColor(text);t.setTextSize(32);t.setTypeface(bold);x.drawText(ellipsize(t,facts.get(i)[1],290),cx,fy+42,t);}
+  String friends=socialLine(s.social);
+  if(!friends.isEmpty()&&fy+110<H-80){t.setColor(accent);t.setTextSize(22);t.setTypeface(bold);x.drawText("COM OS AMIGOS",80,fy+110,t);t.setColor(text);t.setTextSize(30);x.drawText(ellipsize(t,friends,W-160),80,fy+150,t);}
   t.setColor(muted);t.setTextSize(22);t.setTypeface(bold);x.drawText("BatCaverna CLT",80,H-60,t);
   return out;
  }

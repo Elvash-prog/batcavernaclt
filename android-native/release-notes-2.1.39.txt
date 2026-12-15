@@ -1,6 +1,0 @@
-Widgets redesenhados:
-- Jogando agora e Clube do mês: a capa do jogo vira o fundo (desfocada e escurecida), com a capa nítida ao lado, maior, e texto claro.
-- Amigos jogando: três capas lado a lado com o emoji da ação, o nome do amigo e o que ele fez.
-- Seu ritmo: número grande de zerados, quanto falta para a meta, barra de progresso e a fila.
-- Fundos em degradê do tema escolhido, cantos arredondados de verdade e o desenho se ajusta ao tamanho de cada widget.
-- Jogando agora não mostra mais "Backlog": aparecem as horas jogadas.

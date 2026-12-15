@@ -14,3 +14,11 @@ pub fn save_retrospective_image(app: AppHandle, input: RetrospectiveImage) -> Re
     let _ = open::that(&downloads);
     Ok(json!({"name": name}))
 }
+
+/// Capítulo social da Retrospectiva (clt_retrospective_social): reações, clubes, desafios e parceiro do ano.
+#[tauri::command]
+pub async fn retrospective_social(state: tauri::State<'_, AppState>, year: u32) -> Result<Value, String> {
+    if !(2000..=2100).contains(&year) { return Err("Ano inválido.".into()); }
+    let session = current(&state).await?;
+    rpc(&state.client, "clt_retrospective_social", json!({"p_year": year}), &session.access_token).await
+}
