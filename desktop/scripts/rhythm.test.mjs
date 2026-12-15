@@ -41,3 +41,14 @@ test('comparação conta zerados, quem zerou primeiro e quem jogou mais',()=>{
  ]);
  assert.equal(r.total,3);assert.equal(r.meDone,2);assert.equal(r.friendDone,3);assert.equal(r.meFirst,1);assert.equal(r.friendFirst,1);assert.equal(r.meMoreHours,0);assert.equal(r.friendMoreHours,2);
 });
+test('virada do ano: resumo e sugestão só em janeiro e sem meta do ano novo',()=>{
+ const {turn}=context.window.BatRhythm;
+ const list=[{status:'✅ Zerado',data:'2026-03-01'},{status:'🏆 100% (Platina)',data:'2026-11-01'},{status:'✅ Zerado',data:'2027-01-02'},{status:'📌 Backlog'}];
+ const jan=new Date(2027,0,5);
+ const t=JSON.parse(JSON.stringify(turn(list,{year:2026,finish_goal:2,backlog_goal:10},{'2026':{hours:120.4}},jan)));
+ assert.deepEqual(t,{year:2027,prev:2026,done:2,prevGoal:2,hit:true,hours:120,suggestion:3});
+ assert.equal(turn(list,{year:2027,finish_goal:5},{},jan),null);
+ assert.equal(turn(list,null,{},new Date(2027,1,1)),null);
+ assert.equal(turn([],null,{},jan).suggestion,12);
+ assert.equal(turn(Array.from({length:30},()=>({status:'Zerado',data:'2026-05-05'})),{year:2026,finish_goal:40},{},jan).suggestion,44);
+});

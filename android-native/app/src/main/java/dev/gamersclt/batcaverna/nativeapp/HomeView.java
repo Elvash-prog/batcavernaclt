@@ -21,6 +21,7 @@ public final class HomeView extends LinearLayout {
   switch(route){
    case "challenges":FriendChallenges.showAll(getContext());break;
    case "gameFeed":select(13);break;
+   case "home":select(0);break;
    case "lists":CollectionSheet.lists(getContext());break;
    case "clubs":FriendClubs.showAll(getContext(),id);break;
    case "recommendation":CollectionSheet.recommendations(getContext(),ItemEditInput.validId(id)?id:"");break;

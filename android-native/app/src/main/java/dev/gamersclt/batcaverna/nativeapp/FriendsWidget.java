@@ -15,8 +15,12 @@ public final class FriendsWidget extends SocialWidgets.Base {
  static void draw(Context c){
   int[] ids=SocialWidgets.ids(c,FriendsWidget.class);if(ids.length==0)return;AppWidgetManager manager=AppWidgetManager.getInstance(c);
   JSONObject s=SocialWidgets.cached(c);List<SocialWidgets.Friend> rows=s==null?java.util.Collections.emptyList():SocialWidgets.friendTiles(s,TILES);
+  for(int id:ids)manager.updateAppWidget(id,view(c,id,s,rows,item->SocialWidgets.coverOf(c,item)));
+ }
+ interface Covers {Bitmap of(JSONObject item);}
+ /** Monta o widget (também usado pelas capturas de tela do CI). */
+ static RemoteViews view(Context c,int id,JSONObject s,List<SocialWidgets.Friend> rows,Covers covers){
   WidgetTheme.Colors k=WidgetTheme.colors(c);
-  for(int id:ids){
    int[] size=WidgetArt.size(c,id,320,170);RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_friends);
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
    // Capas no tamanho do quadro: largura dividida em 3 e a altura que sobra sem cabeçalho e legenda.
@@ -24,7 +28,7 @@ public final class FriendsWidget extends SocialWidgets.Base {
    for(int i=0;i<TILES;i++){
     if(i>=rows.size()){v.setViewVisibility(TILE[i],rows.isEmpty()?View.GONE:View.INVISIBLE);continue;}
     SocialWidgets.Friend f=rows.get(i);v.setViewVisibility(TILE[i],View.VISIBLE);
-    Bitmap b=SocialWidgets.coverOf(c,f.item);
+    Bitmap b=covers.of(f.item);
     v.setImageViewBitmap(COVER[i],b!=null?WidgetArt.cover(c,b,tileW,tileH,14):WidgetArt.placeholder(c,tileW,tileH,14,k.dark?0x33ffffff:0x1a000000));
     v.setTextViewText(BADGE[i],f.icon);v.setTextViewText(NAME[i],f.who);v.setTextViewText(ACTION[i],f.verb+" "+f.game);
     v.setContentDescription(TILE[i],f.who+" "+f.verb+" "+f.game);
@@ -34,7 +38,6 @@ public final class FriendsWidget extends SocialWidgets.Base {
    SocialWidgets.text(v,R.id.widget_empty,s==null?SocialWidgets.signedOut(c):rows.isEmpty()?"Quando seus amigos jogarem, zerarem ou platinarem algo, aparece aqui.":"");
    if(!rows.isEmpty()||s!=null)v.setViewVisibility(R.id.widget_empty,rows.isEmpty()?View.VISIBLE:View.GONE);
    WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[0],new int[0],new int[]{R.id.widget_hint,R.id.widget_empty},new int[0],0);
-   SocialWidgets.bind(c,v,R.id.widget_root,"feed",23);manager.updateAppWidget(id,v);
-  }
- }
+   SocialWidgets.bind(c,v,R.id.widget_root,"feed",23);return v;
+   }
 }

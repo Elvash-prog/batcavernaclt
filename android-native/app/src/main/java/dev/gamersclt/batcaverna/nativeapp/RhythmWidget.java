@@ -66,8 +66,11 @@ public final class RhythmWidget extends AppWidgetProvider {
   if(ids==null||ids.length==0)return;
   SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
   JSONObject s=null;if(!user.isEmpty()&&user.equals(p.getString("user","")))try{s=new JSONObject(p.getString("summary","{}"));}catch(Exception ignored){}
+  for(int id:ids)manager.updateAppWidget(id,view(c,id,s,user));
+ }
+ /** Monta o widget (também usado pelas capturas de tela do CI). */
+ static RemoteViews view(Context c,int id,JSONObject s,String user){
   WidgetTheme.Colors k=WidgetTheme.colors(c);
-  for(int id:ids){
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_rhythm);int[] size=WidgetArt.size(c,id,320,170);
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
    if(s==null||s.length()==0){
@@ -83,7 +86,6 @@ public final class RhythmWidget extends AppWidgetProvider {
    WidgetTheme.apply(k,v,new int[]{R.id.widget_title},new int[]{R.id.widget_big,R.id.widget_goal},new int[]{R.id.widget_queue},new int[]{R.id.widget_hours},new int[]{R.id.widget_badge,R.id.widget_challenge},R.id.widget_meter);
    Intent open=new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
    v.setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(c,9,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
-   manager.updateAppWidget(id,v);
-  }
- }
+   return v;
+   }
 }

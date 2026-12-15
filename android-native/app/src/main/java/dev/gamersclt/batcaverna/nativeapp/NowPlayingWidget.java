@@ -12,11 +12,13 @@ public final class NowPlayingWidget extends SocialWidgets.Base {
   JSONObject s=SocialWidgets.cached(c);SocialWidgets.Line l;
   if(s==null){l=new SocialWidgets.Line();l.label="JOGANDO AGORA";l.title="BatCaverna";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.nowPlaying(s,System.currentTimeMillis());
   Bitmap cover=s==null?null:SocialWidgets.cover(c,"now");
-  for(int id:ids){
+  for(int id:ids)manager.updateAppWidget(id,view(c,id,l,cover));
+ }
+ /** Monta o widget (também usado pelas capturas de tela do CI). */
+ static RemoteViews view(Context c,int id,SocialWidgets.Line l,Bitmap cover){
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_now_playing);
    SocialWidgets.text(v,R.id.widget_label,l.label);SocialWidgets.text(v,R.id.widget_title,l.title);SocialWidgets.text(v,R.id.widget_detail,l.detail);SocialWidgets.text(v,R.id.widget_extra,l.extra);
    SocialWidgets.paintCover(c,v,id,cover,R.id.widget_title,R.id.widget_detail,R.id.widget_extra,0);
-   SocialWidgets.bind(c,v,R.id.widget_root,"games",21);manager.updateAppWidget(id,v);
-  }
- }
+   SocialWidgets.bind(c,v,R.id.widget_root,"games",21);return v;
+   }
 }

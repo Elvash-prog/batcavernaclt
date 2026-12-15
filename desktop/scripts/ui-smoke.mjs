@@ -2375,6 +2375,11 @@ try {
     .locator(".profile-info p")
     .filter({ hasText: "Bio do amigo" })
     .waitFor();
+  await page.evaluate(()=>{const now=new Date(Date.now()-86400000).toISOString(),rows=[{id:'s1',categoria:'jogos',nome:'Hollow Knight: Silksong',status:'🎮 Em Progresso',horas:12.5,plataforma:'💻 PC',updated_at:now},...['Celeste','Hades','Ori','Dead Cells','Cuphead','Tunic'].map((nome,i)=>({id:'d'+i,categoria:'jogos',nome,status:i%3===0?'🏆 100% (Platina)':'✅ Zerado',data:`2026-1${i%3}-0${i+1}`}))];if(!document.querySelector('.friend-spotlight'))document.querySelector('#content .complete-profile').after(window.BatFriendProfile.spotlight(rows));});
+  await page.locator(".friend-spotlight .spot-tile").first().waitFor();
+  assert.equal(await page.locator(".friend-spotlight .spot-tile").count(), 6);
+  assert.equal(await page.locator(".friend-current-game").count(), 0);
+  await page.screenshot({ path: "preview/friend-profile-check.png" });
   assert.equal(await page.locator("#profileMissions").innerText(), "");
   assert.equal(
     await page.locator('[data-profile-section="statistics"]').count(),

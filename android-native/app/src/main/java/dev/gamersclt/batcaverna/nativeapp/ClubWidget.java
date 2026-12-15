@@ -13,12 +13,14 @@ public final class ClubWidget extends SocialWidgets.Base {
   JSONObject s=SocialWidgets.cached(c);SocialWidgets.Line l;
   if(s==null){l=new SocialWidgets.Line();l.label="CLUBE DO MÊS";l.title="BatCaverna";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.club(s,java.util.Calendar.getInstance());
   Bitmap cover=s==null?null:SocialWidgets.cover(c,"club");
-  for(int id:ids){
+  for(int id:ids)manager.updateAppWidget(id,view(c,id,l,cover));
+ }
+ /** Monta o widget (também usado pelas capturas de tela do CI). */
+ static RemoteViews view(Context c,int id,SocialWidgets.Line l,Bitmap cover){
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_club);
    SocialWidgets.text(v,R.id.widget_label,l.label);SocialWidgets.text(v,R.id.widget_title,l.title);SocialWidgets.text(v,R.id.widget_detail,l.detail);SocialWidgets.text(v,R.id.widget_extra,l.extra);
    if(l.percent>=0){v.setViewVisibility(R.id.widget_meter,View.VISIBLE);v.setProgressBar(R.id.widget_meter,100,Math.max(4,l.percent),false);}else v.setViewVisibility(R.id.widget_meter,View.GONE);
    SocialWidgets.paintCover(c,v,id,cover,R.id.widget_title,R.id.widget_detail,R.id.widget_extra,R.id.widget_meter);
-   SocialWidgets.bind(c,v,R.id.widget_root,"club",22);manager.updateAppWidget(id,v);
-  }
- }
+   SocialWidgets.bind(c,v,R.id.widget_root,"club",22);return v;
+   }
 }

@@ -1,3 +1,0 @@
-Notificações sociais:
-- Avisos quando um amigo zera ou platina um jogo, lembrete na véspera do fim da votação do clube e aviso do jogo do mês escolhido.
-- Preferências de notificação com opções separadas para "Jogos dos amigos", "Clube do mês" e "Desafios".
