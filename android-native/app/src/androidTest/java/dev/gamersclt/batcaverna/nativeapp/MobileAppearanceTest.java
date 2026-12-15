@@ -150,6 +150,36 @@ public final class MobileAppearanceTest {
    getInstrumentation().runOnMainSync(()->refreshPreview[0].sheet.body.findViewWithTag("refresh-result-0").performClick());getInstrumentation().waitForIdleSync();
    capture(refreshPreview[0].reviewSheet.dialog.getWindow().getDecorView(),"catalogo-revisao-claro-android");
    getInstrumentation().runOnMainSync(()->{refreshPreview[0].reviewSheet.dialog.dismiss();refreshPreview[0].sheet.dialog.dismiss();NativeTheme.select(activity,previousTheme);});
+   // Widgets da tela inicial sobre um papel de parede, com capas sintéticas (sem rede).
+   final ScrollView[] widgetWall=new ScrollView[1];
+   getInstrumentation().runOnMainSync(()->{try{
+    float d=activity.getResources().getDisplayMetrics().density;int w=Math.round(340*d);
+    LinearLayout wall=new LinearLayout(activity);wall.setOrientation(LinearLayout.VERTICAL);wall.setPadding(Math.round(10*d),Math.round(16*d),Math.round(10*d),Math.round(16*d));
+    wall.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff8e8ee6,0xff5b4fc4,0xff3a1f6e}));
+    org.json.JSONObject social=new org.json.JSONObject("{\"now_playing\":{\"nome\":\"Split Fiction\",\"status\":\"🎮 Em Progresso\",\"horas\":5.93,\"last_played\":\"2026-12-15T12:00:00Z\"},\"club\":{\"nome\":\"CoDeN\",\"month\":\"2026-12\",\"open\":false,\"winner\":{\"nome\":\"Resident Evil 4\"},\"progress\":[{\"has\":true,\"status\":\"Zerado\"},{\"has\":true,\"status\":\"Jogando\"}]},\"friends\":[{\"author\":\"Léo\",\"title\":\"Grand Theft Auto VI\",\"status\":\"🎮 Em Progresso\",\"meta\":{\"acao\":\"started\"}},{\"author\":\"Bia\",\"title\":\"The Evil Within\",\"status\":\"✅ Zerado\",\"meta\":{\"acao\":\"finished\"}},{\"author\":\"Rafa\",\"title\":\"Celeste\",\"status\":\"🏆 100% (Platina)\",\"meta\":{\"acao\":\"atualizou\"}}]}");
+    java.util.Calendar today=java.util.Calendar.getInstance();
+    android.widget.RemoteViews[] views={
+     NowPlayingWidget.view(activity,0,SocialWidgets.nowPlaying(social,System.currentTimeMillis()),fakeCover(0xffd94f8a,0xff2a6fd1)),
+     ClubWidget.view(activity,0,SocialWidgets.club(social,today),fakeCover(0xff3b2a1e,0xffb3261e)),
+     FriendsWidget.view(activity,0,social,SocialWidgets.friendTiles(social,FriendsWidget.TILES),item->fakeCover(0xff2f8f6b,0xff1b2a5e)),
+     RhythmWidget.view(activity,0,new org.json.JSONObject("{\"year\":2026,\"finished\":25,\"goal\":15,\"week_hours\":1.3,\"queue\":[\"Ghostwire: Tokyo\",\"Hi-Fi RUSH\"]}"),"preview"),
+     ChallengeWidget.view(activity,0,ChallengeWidget.lines(new org.json.JSONArray("[{\"status\":\"active\",\"role\":\"creator\",\"kind\":\"finish\",\"target\":4,\"me\":1,\"friend\":2,\"label\":\"zerar 4 jogos em 14 dias\",\"friend_profile\":{\"nome\":\"Ana\"},\"ends_at\":\"2099-01-01T00:00:00Z\"}]"),System.currentTimeMillis()))};
+    int[] heights={130,130,170,170,170};
+    for(int i=0;i<views.length;i++){View v=views[i].apply(activity,wall);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(w,Math.round(heights[i]*d));lp.bottomMargin=Math.round(14*d);wall.addView(v,lp);}
+    widgetWall[0]=new ScrollView(activity);widgetWall[0].addView(wall);activity.setContentView(widgetWall[0]);
+   }catch(Exception e){throw new AssertionError(e);}});
+   getInstrumentation().waitForIdleSync();capture(((android.view.ViewGroup)widgetWall[0]).getChildAt(0),"widgets-android");
+   // Perfil do amigo: topo com o jogo atual, números e últimos zerados.
+   final LinearLayout[] friendPanel=new LinearLayout[1];
+   getInstrumentation().runOnMainSync(()->{try{
+    org.json.JSONObject profile=new org.json.JSONObject().put("nome","Luna").put("slug","luna").put("status_personalizado","online").put("bio","Caçadora de platinas e fã de metroidvania.");
+    org.json.JSONArray library=new org.json.JSONArray("[{\"nome\":\"Hollow Knight: Silksong\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"horas\":12,\"updated_at\":\"2026-12-14T00:00:00Z\"},{\"nome\":\"Celeste\",\"categoria\":\"jogos\",\"status\":\"🏆 100% (Platina)\",\"data\":\"2026-11-20\",\"horas\":20},{\"nome\":\"Hades\",\"categoria\":\"jogos\",\"status\":\"✅ Zerado\",\"data\":\"2026-10-02\",\"horas\":31},{\"nome\":\"Duna\",\"categoria\":\"filmes\",\"status\":\"✅ Assistido\"}]");
+    friendPanel[0]=new LinearLayout(activity);friendPanel[0].setOrientation(LinearLayout.VERTICAL);friendPanel[0].setPadding(32,32,32,32);
+    FriendProfileHero.render(activity,friendPanel[0],profile,library,"preview-friend");
+    ScrollView scroll=new ScrollView(activity);scroll.setBackgroundColor(NativeTheme.backgroundEnd(activity));scroll.addView(friendPanel[0]);activity.setContentView(scroll);
+    assertNotNull(findDescribed(friendPanel[0],"Celeste, platinou"));
+   }catch(Exception e){throw new AssertionError(e);}});
+   getInstrumentation().waitForIdleSync();capture(friendPanel[0],"perfil-amigo-android");
 
 
 
@@ -164,6 +194,8 @@ public final class MobileAppearanceTest {
 
   } finally { getInstrumentation().runOnMainSync(activity::finish); }
  }
+ /** Capa falsa em degradê, para as capturas não dependerem da rede. */
+ private static Bitmap fakeCover(int top,int bottom){Bitmap b=Bitmap.createBitmap(300,400,Bitmap.Config.ARGB_8888);android.graphics.Canvas x=new android.graphics.Canvas(b);android.graphics.Paint p=new android.graphics.Paint();p.setShader(new android.graphics.LinearGradient(0,0,300,400,top,bottom,android.graphics.Shader.TileMode.CLAMP));x.drawRect(0,0,300,400,p);p.setShader(null);p.setColor(0x55ffffff);x.drawCircle(220,110,70,p);return b;}
  private View findDescribed(View view,String label){if(label.contentEquals(String.valueOf(view.getContentDescription())))return view;if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=findDescribed(group.getChildAt(i),label);if(found!=null)return found;}}return null;}
  Button findButton(View view,String label){if(view instanceof Button&&label.contentEquals(((Button)view).getText()))return (Button)view;if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++){Button found=findButton(group.getChildAt(i),label);if(found!=null)return found;}}return null;}
  private View findDescription(View view,String description){

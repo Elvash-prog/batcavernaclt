@@ -59,8 +59,11 @@ public final class ChallengeWidget extends AppWidgetProvider {
   SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
   JSONArray list=null;if(!user.isEmpty()&&user.equals(p.getString("user","")))try{list=new JSONArray(p.getString("list","[]"));}catch(Exception ignored){}
   Lines l;if(list==null){l=new Lines();l.title="BatCaverna";l.footer=SocialWidgets.signedOut(c);}else l=lines(list,System.currentTimeMillis());
+  for(int id:ids)manager.updateAppWidget(id,view(c,id,l));
+ }
+ /** Monta o widget (também usado pelas capturas de tela do CI). */
+ static RemoteViews view(Context c,int id,Lines l){
   WidgetTheme.Colors k=WidgetTheme.colors(c);
-  for(int id:ids){
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_challenge);int[] size=WidgetArt.size(c,id,320,170);
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
    v.setTextViewText(R.id.widget_label,l.label);SocialWidgets.text(v,R.id.widget_hours,l.status);v.setTextViewText(R.id.widget_title,l.title);
@@ -71,7 +74,6 @@ public final class ChallengeWidget extends AppWidgetProvider {
    }
    SocialWidgets.text(v,R.id.widget_extra,l.footer);
    WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[]{R.id.widget_title,R.id.widget_me_score,R.id.widget_them_score},new int[]{R.id.widget_me_name,R.id.widget_them_name},new int[]{R.id.widget_hours,R.id.widget_extra},new int[0],R.id.widget_meter);
-   SocialWidgets.bind(c,v,R.id.widget_root,"challenges",24);manager.updateAppWidget(id,v);
-  }
- }
+   SocialWidgets.bind(c,v,R.id.widget_root,"challenges",24);return v;
+   }
 }
