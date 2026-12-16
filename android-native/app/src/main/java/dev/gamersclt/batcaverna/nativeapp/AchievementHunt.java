@@ -49,20 +49,19 @@ final class AchievementHunt {
   sheet.show();
  }
  static void section(Context c,LinearLayout parent,String title,List<JSONObject> list,int max){
-  if(list.isEmpty())return;TextView h=NativeSheet.text(c,title+"  ·  "+list.size(),15,0xfff3f4f8);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,NativeSheet.dp(c,16),0,NativeSheet.dp(c,4));parent.addView(h);
-  int n=max>0?Math.min(max,list.size()):list.size();for(int i=0;i<n;i++){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,0);parent.addView(row(c,list.get(i),null),lp);}
+  if(list.isEmpty())return;LinearLayout head=new LinearLayout(c);head.setGravity(Gravity.CENTER_VERTICAL);head.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,4));
+  head.addView(ConceptUi.heading(c,title,17));TextView count=ConceptUi.muted(c,"  "+list.size(),14);head.addView(count);parent.addView(head);
+  int n=max>0?Math.min(max,list.size()):list.size();for(int i=0;i<n;i++){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,8),0,0);parent.addView(row(c,list.get(i),null),lp);}
  }
+ /** Linha do conceito: capa 40×52, nome com a porcentagem à direita e barra fina. */
  static View row(Context c,JSONObject g,String eyebrow){
-  double p=pct(g);LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,8);row.setPadding(pad,pad,NativeSheet.dp(c,12),pad);
-  row.setBackground(AppStyle.interactive(row,(NativeTheme.panel(c)&0xffffff)|0xcc000000,14));
-  ImageView img=new ImageView(c);int w=NativeSheet.dp(c,44);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable();ph.setCornerRadius(NativeSheet.dp(c,8));ph.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f));img.setBackground(ph);img.setClipToOutline(true);img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-  MobileArtworkLoader.load(img,g,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));row.addView(img,new LinearLayout.LayoutParams(w,w*4/3));
+  double p=pct(g);boolean done=p>=100;LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(NativeSheet.dp(c,10),NativeSheet.dp(c,10),NativeSheet.dp(c,12),NativeSheet.dp(c,10));
+  row.setBackground(ConceptUi.rowCard(c));row.setClickable(true);row.setFocusable(true);
+  row.addView(ConceptUi.cover(c,g,8,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f)),new LinearLayout.LayoutParams(NativeSheet.dp(c,40),NativeSheet.dp(c,52)));
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(NativeSheet.dp(c,12),0,0,0);
-  if(eyebrow!=null)info.addView(eyebrow(c,eyebrow));
-  TextView name=NativeSheet.text(c,g.optString("nome"),15,0xfff3f4f8);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(name);
-  ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgress((int)Math.round(p*10));bar.setProgressTintList(android.content.res.ColorStateList.valueOf(p>=100?0xfff4c44c:NativeTheme.accent(c)));
-  LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,8));mp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,2));info.addView(bar,mp);
-  info.addView(NativeSheet.text(c,label(p)+(p>=100?" · completo":" das conquistas"),12,p>=100?0xfff4c44c:0xff9ca9b8));
+  if(eyebrow!=null){TextView e=eyebrow(c,eyebrow);e.setPadding(0,0,0,NativeSheet.dp(c,4));info.addView(e);}
+  info.addView(ConceptUi.titleLine(c,g.optString("nome"),done?"🏆 100%":label(p),done?ConceptUi.GOLD:NativeTheme.muted(c)));
+  info.addView(ConceptUi.bar(c,p,done?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,4,8));
   row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
   row.setContentDescription(g.optString("nome")+", "+label(p)+" das conquistas");
   row.setOnClickListener(v->new AccountRepository(c).details(g,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){Toast.makeText(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));

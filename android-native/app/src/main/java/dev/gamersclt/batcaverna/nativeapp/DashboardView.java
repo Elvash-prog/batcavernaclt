@@ -1,6 +1,7 @@
 package dev.gamersclt.batcaverna.nativeapp;
 import android.content.Context;
 import android.graphics.Typeface;
+import android.view.View;
 import android.widget.*;
 import org.json.*;
 /** Account home with genuine summaries and recent library snapshots, not a simulated feed. */
@@ -25,18 +26,20 @@ final class DashboardView extends ScrollView {
  private void load(){if(loading)return;loading=true;refresh.setEnabled(false);state.setVisibility(GONE);feedback.removeAllViews();if(!loaded)feedback.addView(ScreenState.loading(getContext(),"Preparando sua BatCaverna…",2,false));new AccountRepository(getContext()).dashboard((rows,error)->{loading=false;refresh.setEnabled(true);JSONObject data=rows==null?null:rows.optJSONObject(0);if(error!=null||data==null){feedback.removeAllViews();feedback.addView(ScreenState.message(getContext(),true,"Não foi possível carregar o início",error!=null?error:"O resumo da sua conta está indisponível no momento.","Tentar novamente",()->load()));return;}loaded=true;feedback.removeAllViews();state.setVisibility(VISIBLE);render(data);});}
  private void render(JSONObject data){if(data==null){state.setText("Resumo indisponível. Tente atualizar.");return;}content.removeAllViews();heroContent.removeAllViews();state.setText("");state.setVisibility(GONE);
   JSONObject profile=data.optJSONObject("profile");DashboardBanner banner=new DashboardBanner(getContext(),profile,gamesTab);heroContent.addView(banner);
-  JSONObject heroGame=HomeHero.pick(data.optJSONArray("games"));android.view.View hero=HomeHero.create(getContext(),heroGame,()->openHero(heroGame),gamesTab);if(hero!=null)heroContent.addView(hero);journey=banner.level;xpBar=banner.progress;new AccountRepository(getContext()).ranking((rows,e)->{if(e!=null){journey.setText("Seu espaço de jogos e histórias");return;}String user=SessionPreferences.get(getContext()).getString("user_id","");for(int i=0;i<rows.length();i++){JSONObject me=rows.optJSONObject(i);if(user.equals(me.optString("id"))){long xp=me.optLong("xp");journey.setText(ProfileProgress.title(ProfileProgress.level(xp))+" • Nível "+ProfileProgress.level(xp)+"\n"+xp+" XP • "+(ProfileProgress.next(xp)-xp)+" para o próximo");xpBar.setProgress(ProfileProgress.percentage(xp));xpBar.setContentDescription("Progresso para o próximo nível: "+ProfileProgress.percentage(xp)+"%");xpBar.setVisibility(VISIBLE);break;}}});
+  JSONObject heroGame=HomeHero.pick(data.optJSONArray("games"));android.view.View hero=HomeHero.create(getContext(),heroGame,()->openHero(heroGame),gamesTab);if(hero!=null)heroContent.addView(hero);journey=banner.level;xpBar=banner.progress;new AccountRepository(getContext()).ranking((rows,e)->{if(e!=null)return;String user=SessionPreferences.get(getContext()).getString("user_id","");for(int i=0;i<rows.length();i++){JSONObject me=rows.optJSONObject(i);if(user.equals(me.optString("id"))){long xp=me.optLong("xp");journey.setText(ProfileProgress.title(ProfileProgress.level(xp))+" · Nível "+ProfileProgress.level(xp)+" · "+xp+" XP");journey.setVisibility(VISIBLE);xpBar.setProgress(ProfileProgress.percentage(xp));break;}}});
   JSONArray resume=new JSONArray();for(String key:new String[]{"games","movies"}){JSONArray rows=data.optJSONArray(key);for(int i=0;rows!=null&&i<rows.length();i++)resume.put(rows.optJSONObject(i));}
+  View strip=HomeContinue.strip(getContext(),HomeContinue.games(data.optJSONArray("games"),heroGame,8),this::openHero,gamesTab);if(strip!=null)heroContent.addView(strip);
+  LinearLayout goalSlot=new LinearLayout(getContext());goalSlot.setOrientation(LinearLayout.VERTICAL);heroContent.addView(goalSlot);
   AccountRepository repo=new AccountRepository(getContext());
-  heroContent.addView(new HomeResumeView(getContext(),resume,new HomeResumeView.Actions(){
+  content.addView(new HomeResumeView(getContext(),resume,new HomeResumeView.Actions(){
    public void details(JSONObject item,Button button){openResume(item,!"jogos".equals(item.optString("categoria")),button);}
    public void progress(JSONObject item,AccountRepository.Callback cb){try{repo.journey("progress",new JSONObject().put("item_id",item.optString("id")),cb);}catch(JSONException e){cb.done(null,"Progresso indisponível.");}}
    public void episodes(JSONObject item,Runnable saved){JourneySheet.progress(getContext(),item.optString("id"),saved);}
    public void status(JSONObject item,String status,AccountRepository.Callback cb){repo.updateHomeStatus(item,status,cb);}
    public void explore(String kind){if("refresh".equals(kind))load();else if("all".equals(kind)||"jogos".equals(kind))gamesTab.run();else mediaTab.run();}
   }));
-  heroContent.addView(PlayRhythm.create(getContext()));heroContent.addView(DashboardMetrics.create(getContext(),data,gamesTab,mediaTab));
-  if(Retrospective.available(System.currentTimeMillis()))heroContent.addView(Retrospective.invite(getContext()));
+  content.addView(PlayRhythm.create(getContext(),progress->{goalSlot.removeAllViews();goalSlot.addView(HomeContinue.goal(getContext(),progress));}));content.addView(DashboardMetrics.create(getContext(),data,gamesTab,mediaTab));
+  if(Retrospective.available(System.currentTimeMillis()))content.addView(Retrospective.invite(getContext()));
   content.addView(FriendChallenges.create(getContext()));RhythmWidget.refresh(getContext());SocialWidgets.refresh(getContext());
   retroSummary();
 

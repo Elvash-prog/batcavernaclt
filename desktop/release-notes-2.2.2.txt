@@ -1,5 +1,0 @@
-BatCaverna 3.0 em todas as telas:
-- Início: ao lado do jogo em destaque, "Continue de onde parou" (com o % de conquistas de cada jogo) e o card da sua meta do ano.
-- Perfil: banner mais compacto, números em cartões e conquistas bloqueadas em tom apagado; as desbloqueadas ganham destaque dourado.
-- Detalhes do jogo: a capa aparece desfocada no topo, botões alinhados e abas em formato de pílula.
-- Configurações: interruptores no lugar das caixinhas de seleção e destaque na seção aberta.
