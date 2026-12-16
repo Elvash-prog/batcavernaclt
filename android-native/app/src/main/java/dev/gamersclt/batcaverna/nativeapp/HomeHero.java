@@ -31,7 +31,7 @@ final class HomeHero {
   View shade=new View(c);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x330b0e15,0x660b0e15,0xe60b0e15,0xfa0b0e15}));card.addView(shade,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout body=new LinearLayout(c);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(18*dp,0,18*dp,18*dp);
   boolean playing=playing(game);TextView eyebrow=NativeSheet.text(c,playing?"JOGANDO AGORA":"CONTINUE DE ONDE PAROU",11,NativeTheme.light(c)?0xff7dd3fc:NativeTheme.accent(c));eyebrow.setTypeface(null,Typeface.BOLD);eyebrow.setLetterSpacing(.16f);body.addView(eyebrow);
-  TextView title=NativeSheet.text(c,game.optString("nome"),26,0xffffffff);title.setTypeface(null,Typeface.BOLD);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setPadding(0,4*dp,0,2*dp);title.setShadowLayer(6*dp,0,dp,0x99000000);body.addView(title);
+  TextView title=NativeSheet.text(c,game.optString("nome"),26,0xffffffff);title.setTypeface(null,Typeface.BOLD);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setPadding(0,4*dp,0,2*dp);body.addView(title);
   String line=stats(game);if(!line.isEmpty()){TextView st=NativeSheet.text(c,line,13,0xffd5dbe6);st.setPadding(0,2*dp,0,0);body.addView(st);}
   double pct=AchievementHunt.pct(game);if(pct>=0)body.addView(new ConceptUi.Bar(c,pct,pct>=100?ConceptUi.GOLD:NativeTheme.accent(c),0x33ffffff),ConceptUi.barParams(c,6,12));
   LinearLayout actions=new LinearLayout(c);Button open=ConceptUi.pill(c,pct>=0?"Ver progresso":"Ver detalhes",true);open.setTag("home-hero-open");open.setOnClickListener(v->details.run());
