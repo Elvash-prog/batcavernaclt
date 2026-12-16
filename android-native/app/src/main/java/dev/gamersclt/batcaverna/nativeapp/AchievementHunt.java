@@ -48,11 +48,11 @@ final class AchievementHunt {
   if(g.tracked==0)sheet.body.addView(NativeSheet.text(c,"Vincule sua Steam e sincronize a biblioteca no PC para ver o progresso das conquistas aqui.",14,0xffbfc8d5));
   sheet.show();
  }
- private static void section(Context c,LinearLayout parent,String title,List<JSONObject> list,int max){
+ static void section(Context c,LinearLayout parent,String title,List<JSONObject> list,int max){
   if(list.isEmpty())return;TextView h=NativeSheet.text(c,title+"  ·  "+list.size(),15,0xfff3f4f8);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,NativeSheet.dp(c,16),0,NativeSheet.dp(c,4));parent.addView(h);
   int n=max>0?Math.min(max,list.size()):list.size();for(int i=0;i<n;i++){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,0);parent.addView(row(c,list.get(i),null),lp);}
  }
- private static View row(Context c,JSONObject g,String eyebrow){
+ static View row(Context c,JSONObject g,String eyebrow){
   double p=pct(g);LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,8);row.setPadding(pad,pad,NativeSheet.dp(c,12),pad);
   row.setBackground(AppStyle.interactive(row,(NativeTheme.panel(c)&0xffffff)|0xcc000000,14));
   ImageView img=new ImageView(c);int w=NativeSheet.dp(c,44);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable();ph.setCornerRadius(NativeSheet.dp(c,8));ph.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f));img.setBackground(ph);img.setClipToOutline(true);img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -68,6 +68,6 @@ final class AchievementHunt {
   row.setOnClickListener(v->new AccountRepository(c).details(g,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){Toast.makeText(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
   return row;
  }
- private static LinearLayout panel(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
- private static TextView eyebrow(Context c,String s){TextView t=NativeSheet.text(c,s,11,NativeTheme.accent(c));t.setTypeface(null,Typeface.BOLD);t.setLetterSpacing(.18f);return t;}
+ static LinearLayout panel(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
+ static TextView eyebrow(Context c,String s){TextView t=NativeSheet.text(c,s,11,NativeTheme.accent(c));t.setTypeface(null,Typeface.BOLD);t.setLetterSpacing(.18f);return t;}
 }

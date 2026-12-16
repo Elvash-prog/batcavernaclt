@@ -1,0 +1,7 @@
+Batcaverna CLT 2.2.0 — repaginada (parte 1)
+
+- Visual novo: tema BatCaverna 3.0 (fundo azul-escuro e ciano). Os temas antigos continuam em Configurações.
+- Navegação com 5 abas: Início, Biblioteca, Conquistas, Social e Perfil.
+- Biblioteca junta Jogos, Filmes e séries e Retrô, com seletor no topo.
+- Nova aba Conquistas: média geral, platinas, próxima platina e o progresso de cada jogo.
+- Início com destaque grande para o jogo que você está jogando: arte, horas, conquistas e atalhos.

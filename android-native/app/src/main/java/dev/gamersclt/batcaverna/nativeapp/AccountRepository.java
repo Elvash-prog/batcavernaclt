@@ -170,7 +170,7 @@ public final class AccountRepository {
             String active="&or=(status.ilike.*progresso*,status.ilike.*jogando*)";
             int playing=count(own+active,token,config);
             int finished=count(own+"&or=(status.ilike.*zerado*,status.ilike.*platina*)",token,config);
-            JSONArray recent=get(own+active+"&select=id,nome,categoria,status,capa_adulta,capa,horas,steam_appid,updated_at&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);
+            JSONArray recent=get(own+active+"&select=id,nome,categoria,status,capa_adulta,capa,horas,steam_appid,conquistas,plataforma,updated_at&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);
             int media=count("/rest/v1/itens?user_id=eq."+encode(user)+"&categoria=eq.filmes",token,config);
             JSONArray profile=get("/rest/v1/perfis?select=nome,avatar_url,banner_url&id=eq."+encode(user)+"&limit=1",token,config);
             JSONArray movies=new JSONArray();for(int category=1;category<=3;category++){String filter=LibraryCategory.filter(category);int eq=filter.indexOf('=');String condition="(or(status.ilike.*assistindo*,status.ilike.*maratonando*),"+filter.substring(0,eq)+filter.substring(eq+1)+")";JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,capa_adulta,capa,status,tipo,updated_at&user_id=eq."+encode(user)+"&categoria=eq.filmes&and="+encode(condition)+"&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);for(int i=0;i<page.length();i++)movies.put(page.optJSONObject(i));}
@@ -190,6 +190,10 @@ public final class AccountRepository {
     /** Resumo das sessões de jogo no PC e metas (índice 0) e jogos da coleção para metas e sorteio (índice 1). */
     public void playRhythm(Callback callback){
         execute((user,token,config)->{JSONArray summary=write("/rest/v1/rpc/clt_play_summary","POST",new JSONObject(),token,config);JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,data,generos,plataforma,tempo_est,capa,capa_adulta,steam_appid,conquistas,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}JSONObject first=summary.optJSONObject(0);return new JSONArray().put(first==null?new JSONObject():first).put(new JSONObject().put("games",games));},callback);
+    }
+    /** Jogos com progresso de conquistas, para a aba Conquistas (só as colunas que ela usa). */
+    public void achievementGames(Callback callback){
+        execute((user,token,config)->{JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,plataforma,capa,capa_adulta,steam_appid,conquistas,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&conquistas=not.is.null&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}return games;},callback);
     }
     public void saveQueue(java.util.List<String> ids,Callback callback){
         if(ids.size()>20){callback.done(null,"A fila aceita até 20 jogos.");return;}
