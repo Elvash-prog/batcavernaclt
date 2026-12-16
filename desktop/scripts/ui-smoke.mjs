@@ -1400,6 +1400,9 @@ try {
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
   assert.equal(await page.locator('.game-feed-card').count(),20);
+  await page.locator('.social-overview [data-online-title]').waitFor();
+  assert.match(await page.locator('.social-overview [data-online-title]').innerText(),/^ONLINE AGORA · \d+$/);
+  await page.locator('.social-overview [data-open-club]').waitFor();
   assert.equal(await page.locator('.game-feed-card').first().locator('[data-reaction]').count(),6);
   await page.locator('.game-feed-card').first().locator('[data-reaction="🔥"]').click();
   await page.waitForFunction(()=>document.querySelector('.game-feed-card [data-reaction="🔥"]')?.getAttribute('aria-pressed')==='true');

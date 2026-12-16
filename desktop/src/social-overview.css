@@ -1,0 +1,18 @@
+/* Social › resumo (repaginada 3.0) */
+.social-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:16px;margin:0 0 18px}
+.social-online{padding:16px 18px;border-radius:20px;background:var(--panel,#141a27);border:1px solid rgba(255,255,255,.06);min-width:0}
+.social-online-strip{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:thin}
+.social-online-strip .muted{margin:6px 0}
+.social-online-friend{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;flex:0 0 auto;text-align:center;border-radius:14px;padding:6px 2px}
+.social-online-friend:hover,.social-online-friend:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.social-online-avatar{position:relative;width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 3px #4ade80;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent,#38bdf8),#a78bfa)}
+.social-online-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.social-online-avatar img[src="icon.png"]{opacity:0}
+.social-online-avatar i{font-style:normal;font-weight:800;font-size:20px;color:#fff}
+.social-online-friend b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-online-friend small{font-size:10.5px;opacity:.65;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-club-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;height:100%;padding:16px 18px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#38bdf8) 26%,var(--panel,#141a27)),var(--panel,#141a27));border:1px solid color-mix(in srgb,var(--accent,#38bdf8) 35%,transparent)}
+.social-club-card:hover,.social-club-card:focus-visible{filter:brightness(1.08)}
+.social-club-card b{font-size:18px}
+.social-club-card small{opacity:.75}
+@media (max-width:900px){.social-overview{grid-template-columns:1fr}}

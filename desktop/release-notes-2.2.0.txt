@@ -1,4 +1,0 @@
-BatCaverna 3.0 — visual novo:
-- Novo tema "BatCaverna 3.0" (azul elétrico com toques de roxo), aplicado automaticamente para quem usava o tema padrão. Seus temas personalizados continuam como estavam.
-- Menu lateral reorganizado: Início, Biblioteca, Conquistas e Social no topo, com os grupos "Biblioteca" (Filmes e Séries, Animes, Minha Steam, Meu Retrô) e "Mais" logo abaixo.
-- Nova aba Conquistas: anel com seu progresso geral, platinas, jogos quase lá, próxima platina e listas de jogos quase completos, em andamento e completos.
