@@ -64,6 +64,7 @@ import './themes.css';
 import './friend-profile.css';
 import './achievements-view.css';import './social-overview.css';import './home-v3.css';import './profile-v3.css';import './details-v3.css';import './settings-v3.css';
 import './refined-shell.css';
+import './shell-v4.css';
 import refinedShell from './refined-shell.js?url';
 import retrospective from './retrospective.js?url';
 import rhythm from './rhythm.js?url';

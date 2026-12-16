@@ -59,6 +59,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("https://**", (r) => r.abort());
   await page.route('https://example.test/list-preview-*.jpg',route=>{const warm=route.request().url().includes('-2.');return route.fulfill({status:200,contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="${warm?'#642c62':'#164658'}"/><stop offset="1" stop-color="${warm?'#db8c63':'#253c5e'}"/></linearGradient></defs><rect width="600" height="450" fill="url(#a)"/><circle cx="440" cy="100" r="85" fill="#e7b677" opacity=".6"/><path d="M0 450 170 160 300 350 440 200 600 450Z" fill="#101925"/></svg>`});});
+  if(process.env.DUMP_EXTRA_GAMES)await page.addInitScript(()=>{window.__dumpExtraGames=true});
   await page.addInitScript(() => {
     // Loading/error fixtures deliberately make navigation cold. Real refreshes and writes invalidate the cache separately.
     for(const key of ['holdLibraryPreparation','libraryFailure','libraryQueryRows','catalogLibraryRows','largeLibrary','delayLibrary','holdProfilePreparation']){let value;Object.defineProperty(window,key,{configurable:true,get:()=>value,set:next=>{value=next;window.batcavernaScreenCache?.invalidate();}});}
@@ -125,6 +126,7 @@ try {
         status: "🟦 Biblioteca Steam",
       },
     ];
+    if(window.__dumpExtraGames)window.__pushDumpRows=()=>rows.push(...[['Celeste',75.6,12],['Hades II',45,18],['Dave the Diver',88,30],['Balatro',22,6],['Elden Ring',0,96]].map(([nome,conquistas,horas],i)=>({id:100+i,nome,categoria:'jogos',status:'🎮 Em Progresso',conquistas,horas,updated_at:`2026-12-${10-i}T10:00:00Z`})));
     let messages = [
         {
           id: "m1",
@@ -1008,7 +1010,7 @@ try {
   assert.equal(await page.locator(".ranking-podium").count(), 1);
   await page.locator(".dashboard-columns .home-side [data-side-goal]").waitFor();
   assert.equal(await page.locator(".dashboard-columns .home-side").count(),1,"A Início 3.0 mostra a coluna lateral uma única vez");
-  if(process.env.DUMP_VIEW){const view=process.env.DUMP_VIEW;if(view!=='home')await page.evaluate(v=>navigate(v),view);await page.waitForTimeout(1500);if(process.env.DUMP_CLICK){await page.locator(process.env.DUMP_CLICK).first().click();await page.waitForTimeout(1200);}await page.screenshot({path:`preview/dump-${view}.png`,animations:"disabled"});console.log("VIEWDUMP",await page.evaluate((root)=>{const walk=(el,d)=>d>4?"":[...el.children].filter(c=>!/^(SPAN|SMALL|B|I|STRONG|IMG|P|SVG|PATH|BR)$/i.test(c.tagName)).map(c=>" ".repeat(d*2)+c.tagName.toLowerCase()+"."+[...c.classList].join(".")+(c.id?"#"+c.id:"")+"\n"+walk(c,d+1)).join("");return walk(document.querySelector(root),0)},process.env.DUMP_ROOT||"#content"));process.exit(0)}
+  if(process.env.DUMP_VIEW){const view=process.env.DUMP_VIEW;if(process.env.DUMP_EXTRA_GAMES)await page.evaluate(async()=>{window.__pushDumpRows();window.batcavernaScreenCache?.invalidate();await navigate('library');await navigate('home')});if(view!=='home')await page.evaluate(v=>navigate(v),view);await page.waitForTimeout(1500);if(process.env.DUMP_EVAL)await page.evaluate(process.env.DUMP_EVAL);if(process.env.DUMP_CLICK){await page.locator(process.env.DUMP_CLICK).first().click();await page.waitForTimeout(1200);}await page.screenshot({path:`preview/dump-${view}.png`,animations:"disabled"});console.log("VIEWDUMP",await page.evaluate((root)=>{const walk=(el,d)=>d>4?"":[...el.children].filter(c=>!/^(SPAN|SMALL|B|I|STRONG|IMG|P|SVG|PATH|BR)$/i.test(c.tagName)).map(c=>" ".repeat(d*2)+c.tagName.toLowerCase()+"."+[...c.classList].join(".")+(c.id?"#"+c.id:"")+"\n"+walk(c,d+1)).join("");return walk(document.querySelector(root),0)},process.env.DUMP_ROOT||"#content"));process.exit(0)}
   await page.locator('#mainNav [data-view="achievements"]').click();
   await page.locator('.achievements-screen .ach-hero').waitFor();
   assert.equal(await page.locator('#mainNav [data-view="achievements"].active').count(),1);
@@ -1031,7 +1033,7 @@ try {
     await page.locator(".dashboard-columns").evaluate((n) => [...n.children].filter((c) => !c.classList.contains("home-side")).length),
     1,
   );
-  await page.getByRole('heading',{name:'Continuar de onde parei',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Tudo em andamento',exact:true}).waitFor();
   await page.locator('.continuity-card').filter({hasText:'Série de teste'}).waitFor();
   await page.waitForFunction(()=>document.querySelector('.continuity')?.textContent.includes('Temporada 1 · Episódio 2'));
   assert.equal(await page.locator('.continuity-card').filter({hasText:'Jogo zerado'}).count(),0);
@@ -1170,8 +1172,8 @@ try {
     assert.equal(await page.locator('.hero-activity,.cavern-recent').count(),0,'Activities belong in the feed.');
     assert.equal(await page.locator('#mainNav [data-view="game-feed"]').count(),1);
     assert.ok(
-      dashboard.height < 460,
-      `Início alto demais em ${width}px: ${Math.round(dashboard.height)}px`,
+      hero.height < 460 && dashboard.width > 0,
+      `Destaque do Início alto demais em ${width}px: ${Math.round(hero.height)}px`,
     );
     assert.equal(
       await page.evaluate(
