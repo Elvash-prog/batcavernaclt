@@ -1,3 +1,0 @@
-Social repaginado:
-- Nova seção "Resumo", a primeira da aba Social: quem está online agora e o que está jogando, o seu Clube do mês e a atividade recente dos amigos.
-- Toque em um amigo online para ver o perfil; toque na atividade para abrir o feed completo.

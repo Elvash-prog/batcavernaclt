@@ -1,0 +1,13 @@
+/* Configurações 3.0 */
+.settings-studio .settings-menu-group>button{position:relative;border-radius:14px}
+.settings-studio .settings-menu-group>button.active{background:color-mix(in srgb,var(--accent,#38bdf8) 16%,var(--panel,#141a27));border-color:color-mix(in srgb,var(--accent,#38bdf8) 45%,transparent)}
+.settings-studio .settings-menu-group>button.active::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--accent,#38bdf8)}
+.settings-studio .settings-section-links button{border-radius:999px;padding-inline:14px}
+.settings-studio .native-desktop-settings,.settings-studio .settings-card{border-radius:20px}
+.settings-studio input[type="checkbox"]{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:38px;height:22px;margin:0 10px 0 0;border-radius:999px;background:color-mix(in srgb,var(--text,#fff) 18%,transparent);position:relative;cursor:pointer;transition:background .18s ease;vertical-align:middle;border:0}
+.settings-studio input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .18s ease}
+.settings-studio input[type="checkbox"]:checked{background:var(--accent,#38bdf8)}
+.settings-studio input[type="checkbox"]:checked::after{transform:translateX(16px)}
+.settings-studio input[type="checkbox"]:focus-visible{outline:2px solid var(--accent,#38bdf8);outline-offset:2px}
+.settings-studio input[type="checkbox"]:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.settings-studio input[type="checkbox"],.settings-studio input[type="checkbox"]::after{transition:none}}
