@@ -37,7 +37,7 @@ final class NativeProfileView extends ScrollView {
   TextView name=ConceptUi.heading(c,profile.optString("nome","Meu perfil"),26);name.setPadding(0,dp(10),0,dp(4));summary.addView(name);
   String statusKey=profile.optString("status_personalizado","online");int statusColor=ProfileStatus.COLORS[ProfileStatus.index(statusKey)];
   LinearLayout handle=new LinearLayout(c);handle.setGravity(Gravity.CENTER_VERTICAL);android.view.View dot=new android.view.View(c);GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);d.setColor(statusColor);dot.setBackground(d);LinearLayout.LayoutParams dp8=new LinearLayout.LayoutParams(dp(8),dp(8));dp8.setMargins(0,0,dp(6),0);handle.addView(dot,dp8);
-  String slug=profile.optString("slug","");handle.addView(ConceptUi.muted(c,(slug.isEmpty()?"":"@"+slug+" · ")+status(statusKey),13));summary.addView(handle);
+  String slug=profile.optString("slug","");handle.addView(ConceptUi.muted(c,(slug.isEmpty()?"":"@"+slug+" · ")+status(statusKey).replaceAll("^[^\\p{L}]+",""),13));summary.addView(handle);
   if(!profile.isNull("bio")&&!profile.optString("bio").isEmpty()){TextView bio=NativeSheet.text(c,profile.optString("bio"),14,NativeTheme.text(c));bio.setAlpha(.85f);bio.setPadding(0,dp(10),0,0);bio.setLineSpacing(0,1.15f);summary.addView(bio);}
  }
  private static String status(String value){return ProfileStatus.LABELS[ProfileStatus.index(value)];}
