@@ -30,7 +30,7 @@ public class LibraryTabsTest {
  @Test public void countsAndProgrammaticSelectionNeverTriggerDataCallbacks(){
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();int[] calls={0};LibraryTabs tabs=tabs(a,"all",key->calls[0]++);a.setContentView(tabs);layout(tabs,320);
   tabs.select("anime");Map<String,Integer> counts=new LinkedHashMap<>();counts.put("all",7);counts.put("anime",0);tabs.counts(counts);layout(tabs,320);
-  Button anime=tabs.findViewWithTag("choices:anime");assertEquals("Animes (0)",anime.getText().toString());assertTrue(anime.isSelected());assertEquals("Animes, 0 títulos, selecionado",anime.getContentDescription().toString());assertEquals(0,calls[0]);a.finish();
+  Button anime=tabs.findViewWithTag("choices:anime");assertEquals("Animes · 0",anime.getText().toString());assertTrue(anime.isSelected());assertEquals("Animes, 0 títulos, selecionado",anime.getContentDescription().toString());assertEquals(0,calls[0]);a.finish();
  }
  @Test @Config(sdk=35) @GraphicsMode(GraphicsMode.Mode.NATIVE)
  public void largeTextScrollsWithoutTruncatingOrShrinkingTouchTargets(){

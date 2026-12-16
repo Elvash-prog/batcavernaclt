@@ -1,0 +1,6 @@
+BatCaverna 3.0 — Biblioteca nova
+- Biblioteca refeita no visual do conceito: título "Biblioteca" com o botão "+ Adicionar" em pílula e a busca ao lado do botão Filtrar.
+- Filtros de status viraram chips em pílula com a contagem ao lado (Todos · 106, Jogando · 3, Backlog · 61, Zerados · 42...).
+- Capas em grade de 2 colunas com selos: JOGANDO, a porcentagem de conquistas, ZERADO, PLATINADO e NOVO (adicionados nos últimos 14 dias), além de uma barra fina de progresso.
+- Capas verticais por padrão (dá para voltar ao formato horizontal em Filtrar).
+- Resumo da biblioteca, ranking e "Jogando agora na Steam" foram para o fim da tela, para as capas aparecerem primeiro.
