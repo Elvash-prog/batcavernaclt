@@ -1,3 +1,0 @@
-Capas mais resistentes:
-- Quando uma capa não carrega por instabilidade da rede ou das buscas, o app tenta de novo sozinho (5, 15 e 45 minutos depois), sem precisar recarregar a tela ou clicar em "Buscar capas ausentes".
-- Buscas de capa que falharam por erro não ficam mais guardadas como "sem capa" até fechar o app.

@@ -23,19 +23,23 @@
   club:'<path d="M7 9h10a4 4 0 0 1 4 4v2.5a2.5 2.5 0 0 1-4.6 1.4L15 15H9l-1.4 1.9A2.5 2.5 0 0 1 3 15.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v2M7 12.5h2"/><circle cx="16" cy="12" r=".6"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>'
  };
+ // Repaginada 3.0: as áreas principais no topo (o Perfil fica no cartão da conta), a coleção agrupada em "Biblioteca" e o resto em "Mais".
  const main=[
-  ['home','Início','home'],['library','Biblioteca','library',{collection:'jogos'}],['media','Filmes e Séries','film',{collection:'filmes'}],['anime','Animes','anime',{collection:'animes'}],
-  ['discover','Minha Steam','steam',{kind:'steam'}],['discover','Meu Retrô','retro',{kind:'retro'}],
-  ['game-feed','Feed dos amigos','social'],['settings','Configurações','settings']
+  ['home','Início','home'],['library','Biblioteca','library',{collection:'jogos'}],['achievements','Conquistas','trophy'],
+  ['game-feed','Social','social']
+ ];
+ const collection=[
+  ['media','Filmes e Séries','film',{collection:'filmes'}],['anime','Animes','anime',{collection:'animes'}],
+  ['discover','Minha Steam','steam',{kind:'steam'}],['discover','Meu Retrô','retro',{kind:'retro'}]
  ];
  const more=[
-  ['lists','Listas','lists'],['recommendations','Indicações','recommend'],['clubs','Clube do mês','club']
+  ['lists','Listas','lists'],['recommendations','Indicações','recommend'],['clubs','Clube do mês','club'],['settings','Configurações','settings']
  ];
  const button=([view,label,icon,extra={}])=>{
   const attrs=extra.action?`data-shell-action="${extra.action}"`:`data-view="${view}"`;
   return `<button type="button" ${attrs}${extra.collection?` data-collection="${extra.collection}"`:''}${extra.kind?` data-discover-kind="${extra.kind}"`:''}>${svg(icons[icon])}<span>${label}</span></button>`;
  };
- nav.innerHTML=`<div class="shell-nav-main">${main.map(button).join('')}</div><div class="shell-nav-more"><small>MAIS</small>${more.map(button).join('')}</div>`;
+ nav.innerHTML=`<div class="shell-nav-main">${main.map(button).join('')}</div><div class="shell-nav-more shell-nav-collection"><small>BIBLIOTECA</small>${collection.map(button).join('')}</div><div class="shell-nav-more"><small>MAIS</small>${more.map(button).join('')}</div>`;
 
  const logo=$('.sidebar .logo');
  if(logo)logo.innerHTML='<img src="icon.png" alt=""><strong>BatCaverna <em>CLT</em></strong><small>JOGOS • PESSOAS • HISTÓRIAS</small>';

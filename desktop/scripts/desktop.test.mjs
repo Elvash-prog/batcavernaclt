@@ -173,7 +173,7 @@ test('layout conceitual separa mídias, remove atalhos redundantes e usa capas v
   assert.doesNotMatch(mainNavigation,/\['profile','Perfil'/);
   assert.match(mainNavigation,/\['anime','Animes'/);
   assert.match(mainNavigation,/\['media','Filmes e Séries'/);
-  assert.doesNotMatch(mainNavigation,/Conquistas/);
+  assert.match(mainNavigation,/\['achievements','Conquistas','trophy'\]/);
   assert.doesNotMatch(extraNavigation,/\['statistics','Estatísticas'/);
   assert.doesNotMatch(shell,/rail-all/);
   assert.match(redesign,/library_600x900\.jpg/);
