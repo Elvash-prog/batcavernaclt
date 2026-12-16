@@ -268,6 +268,11 @@ public final class AccountRepository {
     public void searchGameArtwork(JSONObject item,boolean vertical,Callback callback){
         execute((user,token,config)->{JSONObject request=new JSONObject().put("op","capas").put("nomes",new JSONArray().put(item.optString("nome"))).put("format",vertical?"poster":"landscape");String appid=item.optString("steam_appid");if(appid.matches("[1-9][0-9]{0,9}"))request.put("appids",new JSONArray().put(Long.parseLong(appid)));JSONArray covers=brightRequest(request,token,config).optJSONArray("capas");String source=covers==null?"":covers.optString(0,"");if(!CoverPolicy.publicUrl(source))return new JSONArray();return new JSONArray().put(new JSONObject().put("name",item.optString("nome")).put(vertical?"cover_image":"background_image",source).put("_singleOrientation",true));},(rows,error)->{if(error!=null||rows==null||rows.length()==0)searchGames(item.optString("nome"),callback);else callback.done(rows,null);});
     }
+    /** Endereço atual das artes na Steam (muitas mudaram para caminhos com hash). */
+    public void steamArt(String appid,Callback callback){
+        if(appid==null||!appid.matches("[1-9][0-9]{0,9}")){callback.done(new JSONArray(),null);return;}
+        execute((user,token,config)->{JSONObject art=brightRequest(new JSONObject().put("op","steamArt").put("appid",Long.parseLong(appid)),token,config);JSONObject row=new JSONObject();for(String key:new String[]{"poster","landscape"}){String url=art.optString(key);if(CoverPolicy.publicUrl(url))row.put(key,url);}return new JSONArray().put(row);},callback);
+    }
     public void searchGameArtworkOptions(JSONObject item,boolean vertical,Callback callback){
         execute((user,token,config)->{JSONObject request=new JSONObject().put("op","capaOpcoes").put("includeSensitive",true).put("nomes",new JSONArray().put(item.optString("nome"))).put("format",vertical?"poster":"landscape");String appid=item.optString("steam_appid");if(appid.matches("[1-9][0-9]{0,9}"))request.put("appids",new JSONArray().put(Long.parseLong(appid)));JSONArray source=brightRequest(request,token,config).optJSONArray("opcoes"),result=new JSONArray();for(int i=0;source!=null&&i<source.length();i++){JSONObject row=source.optJSONObject(i);if(row!=null&&CoverPolicy.publicUrl(row.optString("url")))result.put(row);}return result;},callback);
     }

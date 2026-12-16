@@ -1,3 +1,0 @@
-Correção de capas:
-- Jogos que ficaram sem capa durante a instabilidade das buscas (por exemplo, os importados da Biblioteca Steam) voltam a buscar a arte sozinhos.
-- Quando a busca não encontra uma capa, o app tenta de novo 30 minutos depois, em vez de desistir para sempre.
