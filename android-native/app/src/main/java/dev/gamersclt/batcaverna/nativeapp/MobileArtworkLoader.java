@@ -11,17 +11,29 @@ final class MobileArtworkLoader {
  private static final Map<String,List<Target>> PENDING=new HashMap<>();
  private static final long MISS_RETRY_MS=30*60*1000L;
  private static final LruCache<String,Long> MISSES=new LruCache<>(256);
- private static void steamFallback(ImageView image,JSONObject item){
-  String key="steam:"+SteamMetadataPolicy.key(item.optString("nome"));String cached=CACHE.get(key);
+ /** Último recurso: a arte atual na Steam pelo App ID; depois, os metadados da IGDB. */
+ static String steamArtChoice(JSONObject row,boolean vertical){if(row==null)return "";String poster=row.optString("poster"),landscape=row.optString("landscape");String source=vertical?(poster.isEmpty()?landscape:poster):(landscape.isEmpty()?poster:landscape);return CoverPolicy.publicUrl(source)?source:"";}
+ private static void steamFallback(ImageView image,JSONObject item,boolean vertical){
+  String appid=item.optString("steam_appid");boolean byApp=appid.matches("[1-9][0-9]{0,9}");
+  String key=byApp?"steamart:"+appid+":"+vertical:"steam:"+SteamMetadataPolicy.key(item.optString("nome"));String cached=CACHE.get(key);
   if(cached!=null){if(!cached.isEmpty())AccountImageLoader.loadArtwork(image,cached,item.optString("capa"));return;}
   List<Target> waiting=PENDING.get(key);if(waiting!=null){waiting.add(new Target(image,item.optString("capa")));return;}
   waiting=new ArrayList<>();waiting.add(new Target(image,item.optString("capa")));PENDING.put(key,waiting);
-  new AccountRepository(image.getContext()).steamMetadata(item,(rows,error)->{List<Target> targets=PENDING.remove(key);if(error!=null||rows==null)return;JSONObject game=rows.optJSONObject(0);String source=game==null?"":game.optString("capa");if(!CoverPolicy.publicUrl(source))source="";CACHE.put(key,source);if(targets!=null&&!source.isEmpty())for(Target target:targets){ImageView view=target.view.get();if(view!=null&&view.isAttachedToWindow()&&view.getTag()==target.ticket)AccountImageLoader.loadArtwork(view,source,target.fallback);}});
+  android.content.SharedPreferences prefs=SessionPreferences.get(image.getContext());String owner=prefs.getString("user_id","");
+  AccountRepository repo=new AccountRepository(image.getContext());
+  AccountRepository.Callback igdb=(rows,error)->{List<Target> targets=PENDING.remove(key);if(error!=null||rows==null)return;JSONObject game=rows.optJSONObject(0);String source=game==null?"":game.optString("capa");if(!CoverPolicy.publicUrl(source))source="";CACHE.put(key,source);if(targets!=null&&!source.isEmpty())for(Target target:targets){ImageView view=target.view.get();if(view!=null&&view.isAttachedToWindow()&&view.getTag()==target.ticket)AccountImageLoader.loadArtwork(view,source,target.fallback);}};
+  if(!byApp){repo.steamMetadata(item,igdb);return;}
+  repo.steamArt(appid,(rows,error)->{
+   String source=error==null&&rows!=null?steamArtChoice(rows.optJSONObject(0),vertical):"";
+   if(source.isEmpty()){repo.steamMetadata(item,igdb);return;}
+   CACHE.put(key,source);if(owner.equals(prefs.getString("user_id",""))){remember(prefs,owner,choiceKey(item,false,vertical),source);MISSES.remove(owner+":"+choiceKey(item,false,vertical));}
+   List<Target> targets=PENDING.remove(key);if(targets!=null)for(Target target:targets){ImageView view=target.view.get();if(view!=null&&view.isAttachedToWindow()&&view.getTag()==target.ticket)AccountImageLoader.loadArtwork(view,source,target.fallback);}
+  });
  }
  private static String choiceKey(JSONObject item,boolean media,boolean vertical){return new org.json.JSONArray().put(media).put(item.optString("tipo")).put(item.optString("nome")).put(item.optString("ano")).put(item.optString("steam_appid")).put(item.optString("capa")).put(vertical).toString();}
  private static String saved(android.content.SharedPreferences prefs,String owner,String key){try{return new JSONObject(prefs.getString("artwork_choices_v3:"+owner,"{}")).optString(key,null);}catch(Exception error){return null;}}
  private static void remember(android.content.SharedPreferences prefs,String owner,String key,String source){try{JSONObject choices=new JSONObject(prefs.getString("artwork_choices_v3:"+owner,"{}"));choices.put(key,source);while(choices.length()>512)choices.remove(choices.keys().next());prefs.edit().putString("artwork_choices_v3:"+owner,choices.toString()).apply();}catch(Exception ignored){}}
- private static void display(ImageView image,JSONObject item,boolean media,boolean vertical,String source){if(source!=null&&!source.isEmpty())AccountImageLoader.loadArtwork(image,source,item.optString("capa"));else AccountImageLoader.loadMobile(image,item.optString("capa"),media?"":item.optString("steam_appid"),vertical,media?null:()->steamFallback(image,item));}
+ private static void display(ImageView image,JSONObject item,boolean media,boolean vertical,String source){if(source!=null&&!source.isEmpty())AccountImageLoader.loadArtwork(image,source,item.optString("capa"));else AccountImageLoader.loadMobile(image,item.optString("capa"),media?"":item.optString("steam_appid"),vertical,media?null:()->steamFallback(image,item,vertical));}
  private static final java.util.regex.Pattern STEAM_CDN=java.util.regex.Pattern.compile("^https://(?:shared|cdn)\\.(?:akamai|cloudflare|fastly)\\.steamstatic\\.com/|^https://steamcdn-a\\.akamaihd\\.net/");
  /** Faz as linhas achadas pelo nome curto valerem para o nome completo salvo na biblioteca. */
  private static org.json.JSONArray renamed(org.json.JSONArray rows,String from,String to){org.json.JSONArray out=new org.json.JSONArray();for(int i=0;i<rows.length();i++){org.json.JSONObject row=rows.optJSONObject(i);if(row==null)continue;try{org.json.JSONObject copy=new org.json.JSONObject(row.toString());if(MobileCoverPolicy.titleKey(copy.optString("name",copy.optString("nome"))).equals(MobileCoverPolicy.titleKey(from)))copy.put("name",to);out.put(copy);}catch(org.json.JSONException ignored){}}return out;}

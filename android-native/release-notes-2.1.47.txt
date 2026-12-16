@@ -1,0 +1,3 @@
+Batcaverna CLT 2.1.47
+
+- Capas de jogos da Steam que mudaram de endereço (ex.: Warspear Online) voltam a aparecer: quando a capa antiga não abre, o app pergunta à Steam o endereço atual da arte e guarda a escolha no aparelho.

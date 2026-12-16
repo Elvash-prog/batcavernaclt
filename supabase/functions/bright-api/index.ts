@@ -93,6 +93,13 @@ function entry(v: unknown): string {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(value)) throw new ApiError(400, "Perfil Steam inválido.");
   return value;
 }
+/** Monta os endereços das artes a partir dos assets da IStoreBrowseService. */
+export function steamArtUrls(assets: any): { poster: string; landscape: string } {
+  const format = typeof assets?.asset_url_format === "string" ? assets.asset_url_format : "";
+  const url = (file: unknown) => typeof file === "string" && /^[A-Za-z0-9_./-]{1,200}$/.test(file) && !file.includes("..") && /^steam\/apps\/[0-9]+\//.test(format) && format.includes("${FILENAME}")
+    ? "https://shared.akamai.steamstatic.com/store_item_assets/" + format.replace("${FILENAME}", file) : "";
+  return { poster: url(assets?.library_capsule_2x) || url(assets?.library_capsule), landscape: url(assets?.header) || url(assets?.main_capsule) };
+}
 function array(v: unknown, max: number, validate: (v: unknown)=>any): any[] {
   if (v === undefined) return [];
   if (!Array.isArray(v) || v.length > max) throw new ApiError(400, "Lista excede o limite permitido.");
@@ -109,6 +116,7 @@ function validate(b: any): {body: any, cost:number} {
       cost = Math.max(1, out.appids.length ? out.appids.length * 2 : out.nomes.length * 3); break;
     case "steamStoreSearch": out.query=name(b.query);cost=6;break;
     case "steamStoreDetails": out.appid=appid(b.appid);cost=2;break;
+    case "steamArt": out.appid=appid(b.appid);break;
     case "perfil": out.entrada = entry(b.entrada ?? b.steamid); cost=3; break;
     case "steamSync": out.appids=array(b.appids,5,appid);cost=10;break;
     case "agora": out.steamid=steamid(b.steamid); break;
@@ -214,6 +222,17 @@ async function resolver(entrada: string): Promise<string> {
       }
       // Compatibility responses for installed versions. No storefront requests.
       case "steamStoreSearch": out={results:[],retired:true};break;
+      case "steamArt": {
+        // A Steam passou a guardar muitas artes em endereços com hash; o caminho antigo
+        // (apps/ID/library_600x900.jpg) dá 404. A loja informa o endereço atual.
+        if (!STEAM) throw new ApiError(503, "Integração Steam indisponível.");
+        out = await providerRequests.cached("steam-art:"+b.appid, 604800, async () => {
+          const input = { ids: [{ appid: b.appid }], context: { language: "english", country_code: "US" }, data_request: { include_assets: true } };
+          const value = await getJson("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?key="+STEAM+"&input_json="+encodeURIComponent(JSON.stringify(input)));
+          return steamArtUrls(value?.response?.store_items?.[0]?.assets);
+        }, { publicMetadata: true });
+        break;
+      }
       case "steamStoreDetails": throw new ApiError(410,"Use o catálogo IGDB para os dados do jogo.");
       case "perfil": {
         if (!STEAM) throw new ApiError(503, "Integração Steam indisponível.");
