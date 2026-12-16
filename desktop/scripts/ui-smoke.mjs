@@ -1006,6 +1006,13 @@ try {
   await page.locator(".home-hero-content .primary").evaluate((button) => button.blur());
   assert.equal(await page.locator('#mainNav [data-view="game-feed"]').count(),1);
   assert.equal(await page.locator(".ranking-podium").count(), 1);
+  await page.locator('#mainNav [data-view="achievements"]').click();
+  await page.locator('.achievements-screen .ach-hero').waitFor();
+  assert.equal(await page.locator('#mainNav [data-view="achievements"].active').count(),1);
+  assert.ok(await page.locator('.achievements-screen .ach-row').count()>=1,'A aba Conquistas deve listar os jogos com progresso');
+  await page.screenshot({path:'preview/conquistas-check.png',animations:'disabled'});
+  await page.locator('#mainNav [data-view="home"]').click();
+  await page.locator(".ranking-podium").waitFor();
   await page.locator("#updateToast [data-update-later]").click({ timeout: 15000 });
   assert.equal(await page.locator("#updateToast").count(), 0);
   assert.match(await page.locator("#updateLink").innerText(), /Atualizar para/);
