@@ -226,7 +226,7 @@ async function resolver(entrada: string): Promise<string> {
         // A Steam passou a guardar muitas artes em endereços com hash; o caminho antigo
         // (apps/ID/library_600x900.jpg) dá 404. A loja informa o endereço atual.
         if (!STEAM) throw new ApiError(503, "Integração Steam indisponível.");
-        out = await providerRequests.cached("steam-art:"+b.appid, 604800, async () => {
+        out = await providerRequests.cached("steam-art:"+b.appid, 86400, async () => {
           const input = { ids: [{ appid: b.appid }], context: { language: "english", country_code: "US" }, data_request: { include_assets: true } };
           const value = await getJson("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?key="+STEAM+"&input_json="+encodeURIComponent(JSON.stringify(input)));
           return steamArtUrls(value?.response?.store_items?.[0]?.assets);
