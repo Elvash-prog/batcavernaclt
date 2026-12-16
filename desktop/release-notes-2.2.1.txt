@@ -1,0 +1,3 @@
+Social repaginado:
+- O topo do Feed dos amigos agora mostra quem está online agora (com o jogo que cada um está jogando) e um atalho para o seu Clube do mês.
+- Clique em um amigo online para abrir o perfil dele.
