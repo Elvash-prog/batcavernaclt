@@ -1,0 +1,83 @@
+/* Perfil 4.0: mesmo acabamento do Início e da Biblioteca 4.0 (painéis, pílulas, números grandes). */
+body.reference-ui[data-screen="profile"] #content#content > :is(section, nav, div) { max-width: var(--workspace-width, 1480px) !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+
+/* Capa e identidade */
+body.reference-ui[data-screen="profile"] #content#content .complete-profile {
+  border-radius: 24px !important; border: 1px solid var(--line) !important; overflow: hidden; margin-bottom: 18px !important;
+  box-shadow: 0 24px 60px -30px #000c;
+}
+body.reference-ui[data-screen="profile"] #content#content .complete-profile .profile-cover { height: 260px !important; }
+body.reference-ui[data-screen="profile"] #content#content .complete-profile .profile-cover::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 45%, transparent 75%);
+}
+body.reference-ui[data-screen="profile"] #content#content .complete-profile .profile-avatar { border-radius: 24px !important; border-width: 3px !important; }
+body.reference-ui[data-screen="profile"] #content#content .profile-info h2 { font-size: 34px !important; letter-spacing: -.02em; line-height: 1.1; }
+body.reference-ui[data-screen="profile"] #content#content .profile-actions button { height: 42px; padding: 0 20px !important; border-radius: 21px !important; font-weight: 650; }
+body.reference-ui[data-screen="profile"] #content#content .profile-actions .secondary { background: color-mix(in srgb, var(--bg) 60%, transparent) !important; backdrop-filter: blur(8px); }
+
+/* Números do perfil em painéis */
+body.reference-ui[data-screen="profile"] #content#content .cavern-stats {
+  display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 14px !important;
+  padding: 0 !important; margin: 0 auto 22px !important; background: none !important; border: 0 !important;
+}
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat {
+  display: flex !important; align-items: center; gap: 14px; padding: 16px 18px !important; border-radius: 18px !important;
+  background: var(--panel) !important; border: 1px solid var(--line) !important; box-shadow: none !important; min-width: 0;
+}
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat > svg {
+  flex: 0 0 auto; width: 40px !important; height: 40px !important; padding: 9px; box-sizing: border-box; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel)); color: var(--accent);
+}
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat b { display: block; font-size: 24px !important; letter-spacing: -.01em; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat small { font-size: 12px !important; color: var(--muted) !important; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat:nth-child(2) > svg { background: color-mix(in srgb, var(--v4-gold, #facc15) 16%, var(--panel)); color: var(--v4-gold, #facc15); }
+body.reference-ui[data-screen="profile"] #content#content .cavern-stat:nth-child(2) b { color: var(--v4-gold, #facc15); }
+body.reference-ui[data-screen="profile"] #content#content .cavern-level > i {
+  flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; font-style: normal; font-weight: 800;
+  background: var(--accent); color: var(--on-accent, #07111c);
+}
+body.reference-ui[data-screen="profile"] #content#content .cavern-level > span { flex: 1; min-width: 0; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-level b { font-size: 18px !important; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-level progress {
+  display: block; width: 100%; height: 6px; margin-top: 6px; border: 0; border-radius: 3px; appearance: none; -webkit-appearance: none; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+body.reference-ui[data-screen="profile"] #content#content .cavern-level progress::-webkit-progress-bar { background: transparent; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-level progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
+
+/* Abas em pílulas */
+body.reference-ui[data-screen="profile"] #content#content .profile-tabs { display: flex !important; gap: 8px !important; border: 0 !important; margin: 0 auto 22px !important; padding: 0 !important; }
+body.reference-ui[data-screen="profile"] #content#content .profile-tabs button {
+  height: 38px; padding: 0 18px !important; border-radius: 19px !important; border: 1px solid var(--line) !important;
+  background: var(--panel) !important; color: color-mix(in srgb, var(--text) 85%, var(--muted)) !important; font-size: 13px !important; font-weight: 600;
+}
+body.reference-ui[data-screen="profile"] #content#content .profile-tabs button.active { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent, #07111c) !important; }
+
+/* Cartões */
+body.reference-ui[data-screen="profile"] #content#content :is(.profile-feature, .mission-period) {
+  border-radius: 20px !important; background: var(--panel) !important; border: 1px solid var(--line) !important; box-shadow: none !important;
+}
+body.reference-ui[data-screen="profile"] #content#content .profile-feature h3, body.reference-ui[data-screen="profile"] #content#content .mission-period h2 { font-size: 16px !important; }
+body.reference-ui[data-screen="profile"] #content#content .cavern-overview-grid { gap: 16px !important; }
+body.reference-ui[data-screen="profile"] #content#content #profileMissions > .section-head h2 { font-size: 22px !important; }
+body.reference-ui[data-screen="profile"] #content#content .mission-cards { gap: 14px !important; }
+body.reference-ui[data-screen="profile"] #content#content .mission-cards article {
+  border-radius: 16px !important; background: color-mix(in srgb, var(--bg) 45%, var(--panel)) !important; border: 1px solid var(--line) !important;
+  min-height: 0 !important; transition: border-color .15s;
+}
+body.reference-ui[data-screen="profile"] #content#content .mission-cards article:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)) !important; }
+body.reference-ui[data-screen="profile"] #content#content .mission-cards progress {
+  height: 6px; border: 0; border-radius: 3px; appearance: none; -webkit-appearance: none; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+body.reference-ui[data-screen="profile"] #content#content .mission-cards progress::-webkit-progress-bar { background: transparent; }
+body.reference-ui[data-screen="profile"] #content#content .mission-cards progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
+body.reference-ui[data-screen="profile"] #content#content .mission-cards button { border-radius: 16px !important; }
+body.reference-ui[data-screen="profile"] #content#content .friend-card { border-radius: 18px !important; background: color-mix(in srgb, var(--bg) 45%, var(--panel)) !important; }
+
+@media (max-width: 1200px) {
+  body.reference-ui[data-screen="profile"] #content#content .cavern-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 760px) {
+  body.reference-ui[data-screen="profile"] #content#content .cavern-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

@@ -67,6 +67,7 @@ import './refined-shell.css';
 import './shell-v4.css';
 import './library-v4.css';
 import './details-v4.css';
+import './profile-v4.css';
 import refinedShell from './refined-shell.js?url';
 import retrospective from './retrospective.js?url';
 import rhythm from './rhythm.js?url';

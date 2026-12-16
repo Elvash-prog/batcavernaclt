@@ -1,0 +1,6 @@
+BatCaverna 2.2.7 — Perfil, Editor e Início 4.0
+- Biblioteca: corrigidas as barras que se acumulavam embaixo das capas a cada atualização. Agora cada jogo tem uma única barra de conquistas, com a legenda "🏆 45%".
+- Perfil 4.0: números em painéis com ícones, barra de nível, abas em pílulas e cartões de missões no mesmo estilo do resto do app.
+- Editor de jogos 4.0: a capa aparece em destaque à esquerda, junto com a busca no catálogo. As abas viram pílulas, os campos ficam maiores e os botões Salvar e Cancelar ficam sempre visíveis no rodapé.
+- Início mais organizado: "Tudo em andamento" virou uma grade compacta, "Recomendados para você" ocupa uma fileira só com rolagem lateral e as seções têm o mesmo espaçamento.
+- Desempenho: o cartão "Online agora" só se redesenha quando algo muda (e não roda com o app minimizado), e desafios e atividade não são buscados de novo a cada volta ao Início.

@@ -67,12 +67,12 @@
  function cards(content,rows){
   const byId=new Map(rows.map(r=>[String(r.id),r])),ach=window.BatAchievements;
   content.querySelectorAll('#libraryGroups .reference-card[data-detail]').forEach(card=>{
-   if(card.querySelector('.library-v4-badge'))return;const row=byId.get(card.dataset.detail);if(!row)return;
+   if(card.dataset.v4)return;card.dataset.v4='1';const row=byId.get(card.dataset.detail);if(!row)return;
    const game=!row.categoria||row.categoria==='jogos',pct=game&&ach?ach.pct(row):-1,b=badge(row,pct),wrap=card.querySelector('.cover-wrap');if(!wrap)return;
    if(b){const em=document.createElement('em');em.className=`library-v4-badge tone-${b.tone}`;em.textContent=b.label;wrap.append(em)}
    const hours=game&&typeof playtimeHours==='function'?Number(playtimeHours(row.horas))||0:0;
    if(hours>0){const h=document.createElement('b');h.className='library-v4-hours';h.textContent=`${formatPlaytime(row.horas)} h`;wrap.append(h)}
-   if(pct>0){const bar=document.createElement('span');bar.className=`library-v4-bar tone-${pct>=100?'gold':pct>=75?'pink':'accent'}`;bar.innerHTML=`<i style="width:${Math.min(100,pct)}%"></i>`;(card.querySelector('.body')||card).append(bar)}
+   if(pct>0){const ach=document.createElement('span');ach.className=`library-v4-ach tone-${pct>=100?'gold':pct>=75?'pink':'accent'}`;ach.setAttribute('aria-label',`Conquistas: ${Math.round(pct)}%`);ach.innerHTML=`<span class="library-v4-bar"><i style="width:${Math.min(100,pct)}%"></i></span><small>🏆 ${(Math.round(pct*10)/10).toLocaleString('pt-BR')}%</small>`;(card.querySelector('.body')||card).append(ach)}
   });
   content.querySelectorAll('#libraryGroups .collection-status-heading').forEach(h=>h.classList.add('library-v4-heading'));
  }
