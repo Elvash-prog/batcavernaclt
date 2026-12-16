@@ -180,6 +180,18 @@ public final class MobileAppearanceTest {
     assertNotNull(findDescribed(friendPanel[0],"Celeste, platinou"));
    }catch(Exception e){throw new AssertionError(e);}});
    getInstrumentation().waitForIdleSync();capture(friendPanel[0],"perfil-amigo-android");
+   final org.json.JSONArray conceptGames=new org.json.JSONArray("[{\"id\":\"c1\",\"nome\":\"Hollow Knight: Silksong\",\"categoria\":\"jogos\",\"status\":\"🎮 Jogando\",\"horas\":12,\"conquistas\":71,\"plataforma\":\"💻 PC\"},{\"id\":\"c2\",\"nome\":\"Celeste\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":75.6},{\"id\":\"c3\",\"nome\":\"Hades II\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":45},{\"id\":\"c4\",\"nome\":\"Elden Ring\",\"categoria\":\"jogos\",\"status\":\"✅ Zerado\",\"conquistas\":100},{\"id\":\"c5\",\"nome\":\"Dave the Diver\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"horas\":4,\"conquistas\":88},{\"id\":\"c6\",\"nome\":\"Balatro\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":22}]");
+   getInstrumentation().runOnMainSync(()->{try{
+    LinearLayout conceptHome=new LinearLayout(activity);conceptHome.setOrientation(LinearLayout.VERTICAL);conceptHome.setPadding(36,24,36,36);
+    conceptHome.addView(new DashboardBanner(activity,new org.json.JSONObject().put("nome","Gamer Clássico"),()->{}));
+    org.json.JSONObject hero=HomeHero.pick(conceptGames);conceptHome.addView(HomeHero.create(activity,hero,()->{},()->{}));
+    conceptHome.addView(HomeContinue.strip(activity,HomeContinue.games(conceptGames,hero,8),g->{},()->{}));
+    PlayRhythm.Progress goal=new PlayRhythm.Progress();goal.year=2027;goal.done=14;goal.finishGoal=40;goal.finishPct=35;conceptHome.addView(HomeContinue.goal(activity,goal));
+    ScrollView scroll=new ScrollView(activity);scroll.setBackgroundColor(NativeTheme.backgroundEnd(activity));scroll.addView(conceptHome);activity.setContentView(scroll);
+   }catch(Exception e){throw new AssertionError(e);}});
+   getInstrumentation().waitForIdleSync();capture(activity,"inicio-conceito-android");
+   getInstrumentation().runOnMainSync(()->{AchievementsView view=new AchievementsView(activity,conceptGames);view.setBackgroundColor(NativeTheme.backgroundEnd(activity));activity.setContentView(view);});
+   getInstrumentation().waitForIdleSync();capture(activity,"conquistas-android");
 
 
 

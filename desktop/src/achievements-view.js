@@ -18,7 +18,7 @@
 
  const baseNavigate=navigate;let generation=0;
  const cover=g=>`<img src="icon.png" ${window.BatSensitive?window.BatSensitive.attrs(g):''} data-cover="${esc(coverUrl(g.capa))}" data-cover-name="${esc(g.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(g.steam_appid||'')}" alt="">`;
- const row=(g,i)=>{const p=pct(g);return `<button type="button" class="ach-row${p>=100?' ach-done':''}" data-ach="${i}"><span class="ach-cover">${cover(g)}</span><span class="ach-info"><b>${esc(g.nome)}</b><span class="ach-bar"><i style="width:${p}%"></i></span><small>${label(p)}${p>=100?' · completo':' das conquistas'}</small></span></button>`};
+ const row=(g,i)=>{const p=pct(g);return `<button type="button" class="ach-row${p>=100?' ach-done':p>=75?' ach-near':''}" data-ach="${i}"><span class="ach-cover">${cover(g)}</span><span class="ach-info"><span class="ach-line"><b>${esc(g.nome)}</b><em>${p>=100?'🏆 100%':label(p)}</em></span><span class="ach-bar"><i style="width:${p}%"></i></span></span></button>`};
  const ring=v=>`<div class="ach-ring" style="--ach:${v}" role="img" aria-label="Média de ${v}% das conquistas"><span>${v}%</span></div>`;
 
  navigate=async function(view){
@@ -31,14 +31,15 @@
   const g=group(Array.isArray(games)?games:(games?.items||[]));
   if(!g.tracked){host.innerHTML='<section class="ach-empty"><span class="eyebrow">CONQUISTAS</span><h2>Nenhum progresso ainda</h2><p>Vincule sua Steam e sincronize a biblioteca para ver o progresso das conquistas aqui.</p></section>';return}
   const all=[...g.near,...g.progress,...g.done];const next=g.near[0]||g.progress[0];
-  const section=(title,list,offset)=>list.length?`<section class="ach-section"><h3>${title} <small>${list.length}</small></h3><div class="ach-list">${list.map((x,i)=>row(x,offset+i)).join('')}</div></section>`:'';
-  host.innerHTML=`<section class="ach-hero">${ring(g.average)}<div class="ach-stats">
+  const section=(title,list,offset,tone)=>list.length?`<section class="ach-section ach-${tone}"><h3><i aria-hidden="true"></i>${title} <small>${list.length}</small></h3><div class="ach-list">${list.map((x,k)=>row(x,offset+k)).join('')}</div></section>`:'';
+  const nextP=next?pct(next):0;
+  host.innerHTML=`<header class="ach-head"><span class="eyebrow">CAÇA ÀS CONQUISTAS</span><h2>Conquistas</h2></header><div class="ach-top"><section class="ach-hero">${ring(g.average)}<div class="ach-stats">
    <div><b class="ach-gold">${g.done.length}</b><span>${g.done.length===1?'platina':'platinas'}</span></div>
    <div><b class="ach-pink">${g.near.length}</b><span>quase lá</span></div>
    <div><b>${g.progress.length}</b><span>em andamento</span></div>
-   <div><b>${g.untouched}</b><span>sem conquistas</span></div></div>
-   ${next?`<div class="ach-next"><span class="eyebrow">PRÓXIMA PLATINA</span>${row(next,all.indexOf(next))}<small>Faltam ${label(100-pct(next))} para 100%</small></div>`:''}</section>
-   ${section('Quase lá',g.near,0)}${section('Em andamento',g.progress,g.near.length)}${section('Completos',g.done,g.near.length+g.progress.length)}`;
+   <div><b>${g.tracked}</b><span>jogos com conquistas</span></div></div></section>
+   ${next?`<button type="button" class="ach-next" data-ach="${all.indexOf(next)}"><span class="ach-next-cover">${cover(next)}</span><span class="ach-next-info"><span class="eyebrow">PRÓXIMA PLATINA</span><b>${esc(next.nome)}</b><span class="ach-bar ach-gold-bar"><i style="width:${nextP}%"></i></span><small>Faltam ${label(100-nextP)} · ${label(nextP)}</small></span></button>`:'<section class="ach-next ach-next-empty"><span class="eyebrow">PRÓXIMA PLATINA</span><b>Comece um jogo com conquistas</b></section>'}</div>
+   <div class="ach-sections">${section('Quase lá',g.near,0,'near')}${section('Em andamento',g.progress,g.near.length,'progress')}${section('Completos',g.done,g.near.length+g.progress.length,'done')}</div>`;
   host.onclick=e=>{const b=e.target.closest('[data-ach]');if(!b)return;const item=all[Number(b.dataset.ach)];if(item)openDetails(item)};
   hydrateCovers(host);
  };

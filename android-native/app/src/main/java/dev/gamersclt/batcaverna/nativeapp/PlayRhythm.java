@@ -78,14 +78,19 @@ final class PlayRhythm {
  static String fmt(double h){return h>=10?String.format(new Locale("pt","BR"),"%d h",Math.round(h)):String.format(new Locale("pt","BR"),"%.1f h",h).replace(",0 h"," h");}
 
  // ——— Interface ———
- static View create(Context c){
+ static View create(Context c){return create(c,null);}
+ static View create(Context c,GoalListener goal){
   LinearLayout root=new LinearLayout(c);root.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));root.setLayoutParams(lp);
-  load(c,root);return root;
+  root.setTag(goal);load(c,root,goal);return root;
  }
- private static void load(Context c,LinearLayout root){
+ /** Avisado com o progresso da meta do ano quando o resumo chega (cartão META do Início). */
+ interface GoalListener {void goal(Progress progress);}
+ private static void load(Context c,LinearLayout root){load(c,root,root.getTag() instanceof GoalListener?(GoalListener)root.getTag():null);}
+ private static void load(Context c,LinearLayout root,GoalListener goal){
   root.removeAllViews();TextView title=NativeSheet.text(c,"Seu ritmo",17,0xffe9e4f2);title.setTypeface(null,Typeface.BOLD);root.addView(title);TextView state=NativeSheet.text(c,"Calculando suas horas e metas…",13,0xff9ca9b8);root.addView(state);
   new AccountRepository(c).playRhythm((rows,error)->{if(error!=null||rows==null){state.setText(error==null?"Resumo indisponível.":error);return;}root.removeView(state);
    JSONObject summary=rows.optJSONObject(0);JSONObject extra=rows.optJSONObject(1);JSONArray games=extra==null?new JSONArray():extra.optJSONArray("games");if(games==null)games=new JSONArray();int year=Retrospective.year(System.currentTimeMillis());
+   if(goal!=null)goal.goal(progress(games,summary==null?null:summary.optJSONObject("goals"),year));
    JSONObject goalsRow=summary==null?null:summary.optJSONObject("goals");Turn t=turn(games,goalsRow,summary==null?null:summary.optJSONObject("years"),Calendar.getInstance());if(t!=null&&!SessionPreferences.get(c).getBoolean("year_turn_"+t.year,false))root.addView(turnCard(c,root,t,goalsRow));
    root.addView(hours(c,summary,year));root.addView(goals(c,root,games,summary==null?null:summary.optJSONObject("goals"),year));JSONArray queue=summary==null?null:summary.optJSONArray("queue");root.addView(queue(c,root,games,queueItems(games,queue)));View hunt=AchievementHunt.card(c,games);if(hunt!=null)root.addView(hunt);root.addView(raffle(c,root,games,queue));});
  }
