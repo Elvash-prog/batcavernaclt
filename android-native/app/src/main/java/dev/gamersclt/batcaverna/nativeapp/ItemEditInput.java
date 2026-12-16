@@ -1,6 +1,6 @@
 package dev.gamersclt.batcaverna.nativeapp;
 public final class ItemEditInput {
- public static final String[] GAME_STATUS={"🎮 Em Progresso","⏸️ Pausado","📌 Backlog","🧪 Simulando","✅ Zerado","🏆 100% (Platina)","❌ Abandonado","⌛ Wishlist","🟦 Biblioteca Steam"};
+ public static final String[] GAME_STATUS={"🎮 Em Progresso","⏸️ Pausado","📌 Backlog","🧪 Simulando","✅ Zerado","🏆 100% (Platina)","❌ Abandonado","⌛ Wishlist"};
  public static final String[] MEDIA_STATUS={"📺 Assistindo","⏸️ Pausado","⏳ Para Assistir","🍿 Maratonando","✅ Assistido","❤️ Favorito","❌ Abandonado"};
  public static final String[] RATINGS={"Sem avaliação","💎 Lenda (GOTY)","⭐⭐⭐⭐⭐ Obra-prima","⭐⭐⭐⭐½ Excelente","⭐⭐⭐⭐ Muito bom","⭐⭐⭐½ Bom","⭐⭐⭐ Ok","⭐⭐ Fraco","⭐ Ruim","🤔 A considerar"};
  public static boolean validId(String id){return id!=null&&(id.matches("[1-9][0-9]{0,18}")||id.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"));}

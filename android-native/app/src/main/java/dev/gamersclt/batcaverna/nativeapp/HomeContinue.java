@@ -21,20 +21,29 @@ final class HomeContinue {
  }
  /** Texto sob a capa: "75,6% · quase lá", "45%" ou as horas jogadas. */
  static String caption(JSONObject g){double p=AchievementHunt.pct(g);if(p>=100)return "🏆 100%";if(p>=75)return AchievementHunt.label(p)+" · quase lá";if(p>=0)return AchievementHunt.label(p);String h=FriendClubs.hoursText(g.optDouble("horas",0));return h.isEmpty()?"Em andamento":h+" jogadas";}
- static View strip(Context c,List<JSONObject> games,Open open,Runnable all){
+ /** Filmes, séries e animes em andamento ("Assistindo agora"). */
+ static List<JSONObject> media(JSONArray rows,int max){
+  List<JSONObject> out=new ArrayList<>();
+  for(int i=0;rows!=null&&i<rows.length()&&out.size()<max;i++){JSONObject m=rows.optJSONObject(i);if(m==null||"jogos".equals(m.optString("categoria","jogos")))continue;if(!"Assistindo".equals(LibraryStatus.group(m.optString("status"),true)))continue;out.add(m);}
+  return out;
+ }
+ static View strip(Context c,List<JSONObject> games,Open open,Runnable all){return strip(c,"Continue de onde parou","Ver todos os jogos",games,false,open,all);}
+ static View mediaStrip(Context c,List<JSONObject> items,Open open,Runnable all){return strip(c,"Assistindo agora","Ver todos os filmes e séries",items,true,open,all);}
+ private static String mediaCaption(JSONObject m){String t=LibraryCategory.classify(m.optString("tipo"));return t.equals("anime")?"Anime":t.equals("serie")?"Série":"Filme";}
+ private static View strip(Context c,String heading,String allLabel,List<JSONObject> games,boolean media,Open open,Runnable all){
   if(games.isEmpty())return null;int dp=NativeSheet.dp(c,1);
   LinearLayout wrap=new LinearLayout(c);wrap.setOrientation(LinearLayout.VERTICAL);
-  LinearLayout head=new LinearLayout(c);head.setGravity(Gravity.CENTER_VERTICAL);head.addView(ConceptUi.heading(c,"Continue de onde parou",17),new LinearLayout.LayoutParams(0,-2,1));
-  TextView more=NativeSheet.text(c,"Ver tudo",13,NativeTheme.accent(c));more.setPadding(12*dp,10*dp,0,10*dp);more.setOnClickListener(v->all.run());more.setContentDescription("Ver todos os jogos");head.addView(more);wrap.addView(head);
+  LinearLayout head=new LinearLayout(c);head.setGravity(Gravity.CENTER_VERTICAL);head.addView(ConceptUi.heading(c,heading,17),new LinearLayout.LayoutParams(0,-2,1));
+  TextView more=NativeSheet.text(c,"Ver tudo",13,NativeTheme.accent(c));more.setPadding(12*dp,10*dp,0,10*dp);more.setOnClickListener(v->all.run());more.setContentDescription(allLabel);head.addView(more);wrap.addView(head);
   HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);scroll.setClipToPadding(false);LinearLayout row=new LinearLayout(c);row.setPadding(0,6*dp,0,4*dp);scroll.addView(row);
   for(JSONObject g:games){LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setClickable(true);tile.setFocusable(true);
-   FrameLayout poster=new FrameLayout(c);poster.addView(ConceptUi.cover(c,g,14,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f)),new FrameLayout.LayoutParams(-1,-1));
+   FrameLayout poster=new FrameLayout(c);poster.addView(ConceptUi.cover(c,g,14,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f),media),new FrameLayout.LayoutParams(-1,-1));
    View shade=new View(c);GradientDrawable sh=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x00000000,0xd9000000});sh.setCornerRadius(14*dp);shade.setBackground(sh);poster.addView(shade,new FrameLayout.LayoutParams(-1,-1));
    TextView name=NativeSheet.text(c,g.optString("nome"),12,0xffffffff);name.setTypeface(null,Typeface.BOLD);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(8*dp,0,8*dp,8*dp);poster.addView(name,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
    tile.addView(poster,new LinearLayout.LayoutParams(104*dp,138*dp));
-   double p=AchievementHunt.pct(g);if(p>=0)tile.addView(ConceptUi.bar(c,p,p>=100?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,3,8));
-   TextView cap=NativeSheet.text(c,caption(g),11,p>=75&&p<100?ConceptUi.PINK:NativeTheme.muted(c));cap.setSingleLine(true);cap.setEllipsize(android.text.TextUtils.TruncateAt.END);cap.setPadding(0,6*dp,0,0);tile.addView(cap,new LinearLayout.LayoutParams(104*dp,-2));
-   tile.setContentDescription(g.optString("nome")+", "+caption(g));tile.setOnClickListener(v->open.open(g));
+   double p=media?-1:AchievementHunt.pct(g);if(p>=0)tile.addView(ConceptUi.bar(c,p,p>=100?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,3,8));
+   String capText=media?mediaCaption(g):caption(g);TextView cap=NativeSheet.text(c,capText,11,p>=75&&p<100?ConceptUi.PINK:NativeTheme.muted(c));cap.setSingleLine(true);cap.setEllipsize(android.text.TextUtils.TruncateAt.END);cap.setPadding(0,6*dp,0,0);tile.addView(cap,new LinearLayout.LayoutParams(104*dp,-2));
+   tile.setContentDescription(g.optString("nome")+", "+capText);tile.setOnClickListener(v->open.open(g));
    LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-2,-2);tp.setMargins(0,0,12*dp,0);row.addView(tile,tp);}
   wrap.addView(scroll,new LinearLayout.LayoutParams(-1,-2));
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,4*dp,0,14*dp);wrap.setLayoutParams(lp);return wrap;

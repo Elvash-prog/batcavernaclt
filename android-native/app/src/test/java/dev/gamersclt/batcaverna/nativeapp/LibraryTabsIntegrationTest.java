@@ -31,11 +31,11 @@ public class LibraryTabsIntegrationTest {
  @Test public void countUsesSearchBeforeProgressSelectionAndEmptyResultsKeepTheSelection()throws Exception{
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();AccountDataView view=new AccountDataView(a,false,1);a.setContentView(view);fixture(view);layout(view);
   EditText search=(EditText)get(view,"search");search.setText("jornada anime");draw(view);
-  assertEquals("Todos (2)",((Button)view.findViewWithTag("library-status-tabs:all")).getText().toString());
+  assertEquals("Todos · 2",((Button)view.findViewWithTag("library-status-tabs:all")).getText().toString());
   ((Button)view.findViewWithTag("library-status-tabs:progress")).performClick();
-  assertEquals("Todos (2)",((Button)view.findViewWithTag("library-status-tabs:all")).getText().toString());
+  assertEquals("Todos · 2",((Button)view.findViewWithTag("library-status-tabs:all")).getText().toString());
   search.setText("nenhum título assim");draw(view);layout(view);
-  assertNotNull(view.findViewWithTag("screen-state-empty"));assertEquals("progress",get(view,"summaryFilter"));assertEquals("Assistindo (0)",((Button)view.findViewWithTag("library-status-tabs:progress")).getText().toString());a.finish();
+  assertNotNull(view.findViewWithTag("screen-state-empty"));assertEquals("progress",get(view,"summaryFilter"));assertEquals("Assistindo · 0",((Button)view.findViewWithTag("library-status-tabs:progress")).getText().toString());a.finish();
  }
  private void fixture(AccountDataView view)throws Exception{
   JSONArray rows=new JSONArray();rows.put(item("movie","Jornada Filme","filme","▶️ Assistindo","Drama","Netflix"));rows.put(item("series","Jornada Série","serie","✅ Concluído","Drama","Netflix"));rows.put(item("anime-one","Jornada Anime Um","anime","▶️ Assistindo","Ação","Crunchyroll"));rows.put(item("anime-two","Jornada Anime Dois","anime","⏳ Para Assistir","Ação","Netflix"));

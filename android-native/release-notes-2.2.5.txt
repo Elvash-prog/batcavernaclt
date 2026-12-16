@@ -1,3 +1,0 @@
-BatCaverna 3.0 — Perfil novo e barra de abas fixa
-- Perfil refeito no visual do conceito: capa com avatar sobreposto, status, números em cartões (jogos, zerados, platinas, horas), cartão de nível com posição no ranking, conquistas em grade, jogos em destaque em capas e missões com barra fina.
-- Barra de abas embaixo agora fica fixa: não sobe nem desce ao trocar de aba (os nomes não quebram mais de linha) e some enquanto o teclado está aberto.

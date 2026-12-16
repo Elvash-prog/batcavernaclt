@@ -22,9 +22,10 @@ final class ConceptUi {
  static TextView heading(Context c,String text,int sp){TextView t=NativeSheet.text(c,text,sp,NativeTheme.text(c));t.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));t.setIncludeFontPadding(false);return t;}
  static TextView muted(Context c,String text,int sp){TextView t=NativeSheet.text(c,text,sp,NativeTheme.muted(c));t.setIncludeFontPadding(false);return t;}
  /** Capa com cantos arredondados e cor de espera enquanto a arte carrega. */
- static ImageView cover(Context c,JSONObject item,int radiusDp,int placeholder){
+ static ImageView cover(Context c,JSONObject item,int radiusDp,int placeholder){return cover(c,item,radiusDp,placeholder,false);}
+ static ImageView cover(Context c,JSONObject item,int radiusDp,int placeholder,boolean media){
   ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable ph=new GradientDrawable();ph.setCornerRadius(dp(c,radiusDp));ph.setColor(placeholder);img.setBackground(ph);img.setClipToOutline(true);img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-  if(item!=null)MobileArtworkLoader.load(img,item,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));return img;
+  if(item!=null)MobileArtworkLoader.load(img,item,media,true);return img;
  }
  /** Barra de progresso fina e arredondada (o ProgressBar do sistema varia muito entre aparelhos). */
  static final class Bar extends View {

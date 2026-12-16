@@ -1,3 +1,0 @@
-BatCaverna 3.0 — Conquistas no novo visual
-- Aba Conquistas refeita como no conceito: anel de progresso, números das platinas, cartão "Próxima platina" com barra dourada e listas Quase lá, Em andamento e Completos com capas e barras finas.
-- A tela agora ocupa toda a largura da janela.

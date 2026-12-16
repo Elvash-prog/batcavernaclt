@@ -12,7 +12,7 @@ import java.io.FileOutputStream;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-/** Telas do visual 3.0 (Início, Conquistas, Perfil, barra de abas), num processo novo do app:
+/** Telas do visual 3.0 (Início, Conquistas, Perfil, Biblioteca, barra de abas), num processo novo do app:
  *  somadas às capturas antigas elas esgotavam a GPU simulada do emulador. */
 public final class ConceptAppearanceTest {
  private Instrumentation getInstrumentation(){return InstrumentationRegistry.getInstrumentation();}
@@ -42,6 +42,19 @@ public final class ConceptAppearanceTest {
    getInstrumentation().waitForIdleSync();capture(activity,"conquistas-android");
    getInstrumentation().runOnMainSync(()->{try{org.json.JSONObject me=new org.json.JSONObject().put("nome","Gamer Clássico").put("slug","gamerclassico").put("status_personalizado","online").put("bio","Caçador de platinas e fã de metroidvania.").put("jogos_destaque",new org.json.JSONArray().put("Hollow Knight: Silksong").put("Celeste").put("Elden Ring")).put("conquistas_destaque",new org.json.JSONArray().put("0"));NativeProfileView view=new NativeProfileView(activity,me,conceptGames);view.setBackground(NativeTheme.background(activity));activity.setContentView(view);}catch(Exception e){throw new AssertionError(e);}});
    getInstrumentation().waitForIdleSync();capture(activity,"perfil-android");
+   final AccountDataView[] library=new AccountDataView[1];
+   getInstrumentation().runOnMainSync(()->{library[0]=new AccountDataView(activity,false,0);library[0].setBackgroundColor(NativeTheme.backgroundEnd(activity));activity.setContentView(library[0]);});
+   final boolean[] libraryLoading={true};long libraryDeadline=android.os.SystemClock.uptimeMillis()+5000;
+   while(libraryLoading[0]&&android.os.SystemClock.uptimeMillis()<libraryDeadline){getInstrumentation().waitForIdleSync();getInstrumentation().runOnMainSync(()->{try{java.lang.reflect.Field f=AccountDataView.class.getDeclaredField("loading");f.setAccessible(true);libraryLoading[0]=f.getBoolean(library[0]);}catch(Exception e){throw new AssertionError(e);}});if(libraryLoading[0])Thread.sleep(20);}
+   getInstrumentation().runOnMainSync(()->{try{
+    String fresh=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",java.util.Locale.ROOT){{setTimeZone(java.util.TimeZone.getTimeZone("UTC"));}}.format(new java.util.Date());
+    org.json.JSONArray rows=new org.json.JSONArray(conceptGames.toString());rows.put(new org.json.JSONObject().put("id","c-novo").put("nome","Blue Prince").put("categoria","jogos").put("status","📌 Backlog").put("plataforma","PC").put("created_at",fresh));
+    for(String name:new String[]{"all","loaded","loading","loadError"}){java.lang.reflect.Field f=AccountDataView.class.getDeclaredField(name);f.setAccessible(true);f.set(library[0],name.equals("all")?rows:name.equals("loaded")?Boolean.TRUE:name.equals("loading")?Boolean.FALSE:"");}
+    for(String name:new String[]{"feedback","currentSteam","overview"}){java.lang.reflect.Field f=AccountDataView.class.getDeclaredField(name);f.setAccessible(true);((LinearLayout)f.get(library[0])).removeAllViews();}
+    for(String method:new String[]{"rebuildFilters","render"}){java.lang.reflect.Method m=AccountDataView.class.getDeclaredMethod(method);m.setAccessible(true);m.invoke(library[0]);}
+    assertNotNull(library[0].findViewWithTag("library-badge"));assertNotNull(library[0].findViewWithTag("library-add"));
+   }catch(Exception e){throw new AssertionError(e);}});
+   getInstrumentation().waitForIdleSync();android.util.Log.i("BatVisual","conceito: biblioteca");capture(activity,"biblioteca-android");
    getInstrumentation().runOnMainSync(()->{SessionPreferences.get(activity).edit().putBoolean("authenticated",false).apply();HomeView nav=new HomeView(activity);activity.setContentView(nav);nav.navigate(14);});
    getInstrumentation().waitForIdleSync();capture(activity,"abas-android");
   } finally { MobileArtworkLoader.previewOffline=false;getInstrumentation().runOnMainSync(activity::finish); }
