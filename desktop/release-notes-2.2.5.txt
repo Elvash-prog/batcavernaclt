@@ -1,0 +1,6 @@
+BatCaverna 2.2.5 — Início 4.0
+- Novo Início: cabeçalho com a data, busca na biblioteca (Ctrl K) e o sininho de notificações.
+- Destaque maior, com a capa do jogo em evidência e botões mais fáceis de tocar.
+- "Continue de onde parou" virou uma faixa de capas com selo (porcentagem das conquistas, ZERADO ou PLATINADO) e barra de progresso.
+- Painel ao lado: a meta do ano em anel, quem está online agora, o desafio ativo com um amigo e a atividade recente dos amigos.
+- Menu lateral repaginado: logo mais compacto, item ativo destacado, quantidade de jogos na Biblioteca e a Coleção com cores para cada categoria.

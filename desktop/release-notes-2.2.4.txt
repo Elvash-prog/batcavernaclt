@@ -1,3 +1,0 @@
-BatCaverna 2.2.4
-- Minha Steam: "+ Adicionar à biblioteca" agora coloca o jogo direto no Backlog da sua biblioteca (antes ele ficava escondido com o status "Biblioteca Steam").
-- O status "Biblioteca Steam" saiu das opções de status, e os jogos que estavam nele foram movidos para o Backlog.

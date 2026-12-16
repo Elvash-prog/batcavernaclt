@@ -39,10 +39,10 @@
   const attrs=extra.action?`data-shell-action="${extra.action}"`:`data-view="${view}"`;
   return `<button type="button" ${attrs}${extra.collection?` data-collection="${extra.collection}"`:''}${extra.kind?` data-discover-kind="${extra.kind}"`:''}>${svg(icons[icon])}<span>${label}</span></button>`;
  };
- nav.innerHTML=`<div class="shell-nav-main">${main.map(button).join('')}</div><div class="shell-nav-more shell-nav-collection"><small>BIBLIOTECA</small>${collection.map(button).join('')}</div><div class="shell-nav-more"><small>MAIS</small>${more.map(button).join('')}</div>`;
+ nav.innerHTML=`<div class="shell-nav-main">${main.map(button).join('')}</div><div class="shell-nav-more shell-nav-collection"><small>COLEÇÃO</small>${collection.map(button).join('')}</div><div class="shell-nav-more"><small>MAIS</small>${more.map(button).join('')}</div>`;
 
  const logo=$('.sidebar .logo');
- if(logo)logo.innerHTML='<img src="icon.png" alt=""><strong>BatCaverna <em>CLT</em></strong><small>JOGOS • PESSOAS • HISTÓRIAS</small>';
+ if(logo)logo.innerHTML='<img src="icon.png" alt=""><span class="logo-copy"><strong>BatCaverna</strong><small>DOS CLTs</small></span>';
 
  const bell=$('#notificationBell');if(bell&&logo)logo.after(bell);
  const rail=document.createElement('aside');
