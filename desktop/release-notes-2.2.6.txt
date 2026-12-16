@@ -1,0 +1,6 @@
+BatCaverna 2.2.6 — Biblioteca 4.0
+- Novo cabeçalho da Biblioteca: título, resumo da coleção e atalho para Jogos, Filmes e séries, Animes e Retrô, com o botão "+ Adicionar" ao lado.
+- Filtros num painel à esquerda: plataformas e gêneros com a quantidade de cada um, ordenação e o atalho "Sortear" para escolher o próximo jogo do backlog.
+- Abas de status em pílulas, com a contagem (ex.: "Todos · 128").
+- Capas com selo de status (porcentagem das conquistas, ZERADO, PLATINADO, ASSISTINDO, FAVORITO ou NOVO), horas jogadas e barra de conquistas.
+- Detalhes 4.0: topo maior com a arte do jogo, chips de status, plataforma, gêneros e ano, números grandes (horas, conquistas, nota e desde quando está na coleção) e "▶ Jogar na Steam" quando o jogo tem vínculo.

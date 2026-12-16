@@ -1,0 +1,57 @@
+/* Detalhes 4.0 (conceito C) */
+.reference-detail.detail-v4 { width: min(1180px, 94vw) !important; max-width: none !important; }
+.reference-detail.detail-v4::before {
+  height: 460px !important; opacity: .55 !important; filter: blur(34px) saturate(1.25) !important;
+}
+.reference-detail.detail-v4::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 460px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--accent) 22%, transparent) 0, transparent 45%),
+              radial-gradient(circle at 96% 92%, color-mix(in srgb, var(--v4-violet-line, #3b2f63) 70%, transparent) 0, transparent 40%);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+}
+.reference-detail.detail-v4.has-v4-achievements :is(.detail-progress-meter, .detail-progress-caption) { display: none !important; }
+.reference-detail.detail-v4 .detail-collection-label { display: none; }
+.detail-v4-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.detail-v4-chips span {
+  padding: 5px 11px; border-radius: 99px; font-size: 12px; color: #cfd6e2;
+  background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  backdrop-filter: blur(6px);
+}
+.detail-v4-chips span[class^="tone-"] { font-weight: 700; font-size: 11px; letter-spacing: .06em; color: #07111c; border-color: transparent; }
+.detail-v4-chips .tone-accent { background: var(--accent); }
+.detail-v4-chips .tone-gold { background: var(--v4-gold, #facc15); }
+.detail-v4-chips .tone-pink { background: var(--v4-pink, #f472b6); }
+.detail-v4-chips .tone-violet { background: var(--v4-violet-bg, #1a1530); color: #c4b5fd; border-color: var(--v4-violet-line, #3b2f63); }
+.detail-v4-chips .tone-muted { background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--muted); }
+.reference-detail.detail-v4 .detail-title-row h2 { font-size: clamp(32px, 3vw, 46px) !important; line-height: 1.05; letter-spacing: -.02em; }
+
+/* Números grandes */
+.reference-detail.detail-v4 .detail-v4-stats {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; gap: 12px !important;
+}
+.reference-detail.detail-v4 .detail-v4-stats > :is(button, article) {
+  display: flex !important; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  padding: 14px 16px !important; border-radius: 16px !important; min-height: 0 !important;
+  background: color-mix(in srgb, var(--panel) 82%, transparent) !important; border: 1px solid var(--line) !important;
+}
+.reference-detail.detail-v4 .detail-v4-stats strong { order: 1; font-size: 24px !important; font-weight: 700; letter-spacing: -.01em; }
+.reference-detail.detail-v4 .detail-v4-stats small { order: 2; font-size: 12px !important; color: var(--muted) !important; }
+.reference-detail.detail-v4 .detail-v4-stats button span { order: 3; font-size: 11px; color: var(--accent); }
+.detail-v4-stat.tone-accent strong { color: var(--accent); }
+.detail-v4-stat.tone-pink strong { color: var(--v4-pink, #f472b6); }
+.detail-v4-stat.tone-gold strong { color: var(--v4-gold, #facc15); }
+
+/* Status e progresso */
+.reference-detail.detail-v4 .detail-progress {
+  border-radius: 18px !important; background: color-mix(in srgb, var(--panel) 82%, transparent) !important; border: 1px solid var(--line) !important;
+}
+.reference-detail.detail-v4 .detail-progress progress { accent-color: var(--accent); appearance: none; -webkit-appearance: none; height: 8px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.reference-detail.detail-v4 .detail-progress progress::-webkit-progress-bar { background: transparent; }
+.reference-detail.detail-v4 .detail-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+.reference-detail.detail-v4 #detailStatus { border-radius: 12px !important; }
+
+/* Ações */
+.reference-detail.detail-v4 .detail-primary-actions > button { border-radius: 23px !important; min-height: 44px; }
+.reference-detail.detail-v4 .detail-v4-play { color: var(--on-accent, #07111c) !important; font-weight: 700; }
+.reference-detail.detail-v4 .journey-detail-actions button { border-radius: 19px !important; }
+.reference-detail.detail-v4 .detail-tabs { background: color-mix(in srgb, var(--panel) 82%, transparent) !important; border: 1px solid var(--line) !important; }
