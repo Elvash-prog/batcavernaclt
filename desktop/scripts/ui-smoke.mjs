@@ -1010,7 +1010,7 @@ try {
   assert.equal(await page.locator(".ranking-podium").count(), 1);
   await page.locator(".dashboard-columns .home-side [data-side-goal]").waitFor();
   assert.equal(await page.locator(".dashboard-columns .home-side").count(),1,"A Início 3.0 mostra a coluna lateral uma única vez");
-  if(process.env.DUMP_VIEW){const view=process.env.DUMP_VIEW;if(process.env.DUMP_EXTRA_GAMES)await page.evaluate(async()=>{window.__pushDumpRows();window.batcavernaScreenCache?.invalidate();await navigate('library');await navigate('home')});if(view!=='home')await page.evaluate(v=>navigate(v),view);await page.waitForTimeout(1500);if(process.env.DUMP_EVAL)await page.evaluate(process.env.DUMP_EVAL);if(process.env.DUMP_CLICK){await page.locator(process.env.DUMP_CLICK).first().click();await page.waitForTimeout(1200);}await page.screenshot({path:`preview/dump-${view}.png`,animations:"disabled"});console.log("VIEWDUMP",await page.evaluate((root)=>{const walk=(el,d)=>d>4?"":[...el.children].filter(c=>!/^(SPAN|SMALL|B|I|STRONG|IMG|P|SVG|PATH|BR)$/i.test(c.tagName)).map(c=>" ".repeat(d*2)+c.tagName.toLowerCase()+"."+[...c.classList].join(".")+(c.id?"#"+c.id:"")+"\n"+walk(c,d+1)).join("");return walk(document.querySelector(root),0)},process.env.DUMP_ROOT||"#content"));process.exit(0)}
+  if(process.env.DUMP_VIEW){const view=process.env.DUMP_VIEW;if(process.env.DUMP_EXTRA_GAMES)await page.evaluate(async()=>{window.__pushDumpRows();window.batcavernaScreenCache?.invalidate();await navigate('library');await navigate('home')});if(view!=='home')await page.evaluate(v=>navigate(v),view);await page.waitForTimeout(1500);if(process.env.DUMP_EVAL)console.log("DUMPEVAL",await page.evaluate(process.env.DUMP_EVAL));if(process.env.DUMP_CLICK){await page.locator(process.env.DUMP_CLICK).first().click();await page.waitForTimeout(1200);}await page.screenshot({path:`preview/dump-${view}.png`,animations:"disabled"});console.log("VIEWDUMP",await page.evaluate((root)=>{const walk=(el,d)=>d>4?"":[...el.children].filter(c=>!/^(SPAN|SMALL|B|I|STRONG|IMG|P|SVG|PATH|BR)$/i.test(c.tagName)).map(c=>" ".repeat(d*2)+c.tagName.toLowerCase()+"."+[...c.classList].join(".")+(c.id?"#"+c.id:"")+"\n"+walk(c,d+1)).join("");return walk(document.querySelector(root),0)},process.env.DUMP_ROOT||"#content"));process.exit(0)}
   await page.locator('#mainNav [data-view="achievements"]').click();
   await page.locator('.achievements-screen .ach-hero').waitFor();
   assert.equal(await page.locator('#mainNav [data-view="achievements"].active').count(),1);
@@ -1140,7 +1140,8 @@ try {
       for(const category of ['jogos','animes']) {
         await page.evaluate(async category=>{state.libraryCategory=category;await navigate('library')},category);
         const hero=await page.locator('#libraryCollectionHero').boundingBox(),add=await page.locator('#addItem').boundingBox(),metrics=await page.locator('.library-hero-metrics').boundingBox();
-        assert.ok(add.y>=hero.y+hero.height-1,`Adicionar sobrepõe resumo: ${category}, ${width}px, escala ${scale}, compacto ${compact}`);
+        const overlap=(a,b)=>a.x<b.x+b.width-1&&b.x<a.x+a.width-1&&a.y<b.y+b.height-1&&b.y<a.y+a.height-1;
+        assert.ok(!overlap(add,metrics)&&add.y>=hero.y-1&&add.y+add.height<=hero.y+hero.height+1,`Adicionar sobrepõe resumo: ${category}, ${width}px, escala ${scale}, compacto ${compact}`);
         assert.ok(metrics.x+metrics.width<=hero.x+hero.width+1);
         const contentBounds=await page.locator('#content').boundingBox();
         assert.ok(add.x+add.width<=contentBounds.x+contentBounds.width+1);
@@ -1462,7 +1463,7 @@ try {
   }
   await page.screenshot({ path: "preview/library-check.png" });
   const libraryLeftEdges = await page.evaluate(() =>
-    ["#libraryCollectionHero", ".library-controls", "#libraryGroups"].map(
+    ["#libraryCollectionHero", ".library-controls", ".library-v4-body"].map(
       (selector) =>
         Math.round(document.querySelector(selector).getBoundingClientRect().left),
     ),
@@ -1545,7 +1546,7 @@ try {
       document.querySelector("#libraryGroups [data-cover-kind]")?.getAttribute("src")?.startsWith("data:image/"),
     );
     const categoryLeftEdges = await page.evaluate(() =>
-      ["#libraryCollectionHero", ".library-controls", "#libraryGroups"].map(
+      ["#libraryCollectionHero", ".library-controls", ".library-v4-body"].map(
         (selector) =>
           Math.round(document.querySelector(selector).getBoundingClientRect().left),
       ),

@@ -93,7 +93,7 @@
   const ticket=++generation;await base.apply(this,arguments);
   if(ticket!==generation||state.current!=='home')return;
   const host=$('#content'),columns=host.querySelector('.dashboard-columns');if(!columns)return;
-  host.classList.add('home-v3','home-v4');columns.querySelector('.home-side')?.remove();header(host);
+  host.classList.add('home-v3','home-v4');host.classList.remove('library-v4');columns.querySelector('.home-side')?.remove();header(host);
   const invite=host.querySelector(':scope>.retro-invite'),welcome=host.querySelector(':scope>.studio-welcome');if(invite&&welcome)welcome.after(invite);
   const owner=state.userId,alive=()=>ticket===generation&&state.current==='home'&&state.userId===owner&&columns.isConnected;
   const games=Array.isArray(state.resumeGames)?state.resumeGames:[];
