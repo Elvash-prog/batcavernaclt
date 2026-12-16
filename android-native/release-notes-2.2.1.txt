@@ -1,0 +1,3 @@
+Social repaginado:
+- A aba Social ganhou uma barra de seções igual à da Biblioteca: Conversas, Amigos, Feed e Comunidade, sempre à mão no topo.
+- Os atalhos antigos de "Amigos" e "Feed dos amigos" saíram da aba Social, já que agora estão na barra.
