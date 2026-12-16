@@ -11,8 +11,8 @@ import static org.junit.Assert.*;
 public class HomeHeroTest {
  @Test public void prefersTheGameBeingPlayedAndDescribesProgress()throws Exception{
   JSONArray games=new JSONArray()
-   .put(new JSONObject().put("nome","Biped").put("categoria","jogos").put("status","📚 Backlog"))
-   .put(new JSONObject().put("nome","CONTROL Resonant").put("categoria","jogos").put("status","🎮 Jogando").put("horas",12).put("conquistas",71.4).put("plataforma","💻 PC"));
+   .put(new JSONObject().put("nome","Biped").put("categoria","jogos").put("status","📌 Backlog"))
+   .put(new JSONObject().put("nome","CONTROL Resonant").put("categoria","jogos").put("status","🎮 Em Progresso").put("horas",12).put("conquistas",71.4).put("plataforma","💻 PC"));
   JSONObject hero=HomeHero.pick(games);
   assertEquals("CONTROL Resonant",hero.optString("nome"));
   assertEquals("12h jogadas · 71,4% das conquistas · PC",HomeHero.stats(hero));

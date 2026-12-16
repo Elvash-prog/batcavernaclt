@@ -13,9 +13,11 @@ final class HomeHero {
  /** O jogo em andamento mais recente; sem um "jogando", o mais recente da lista. */
  static JSONObject pick(JSONArray games){
   JSONObject first=null;
-  for(int i=0;games!=null&&i<games.length();i++){JSONObject g=games.optJSONObject(i);if(g==null||!"jogos".equals(g.optString("categoria","jogos")))continue;if(first==null)first=g;if("Jogando agora".equals(LibraryStatus.group(g.optString("status"),false)))return g;}
+  for(int i=0;games!=null&&i<games.length();i++){JSONObject g=games.optJSONObject(i);if(g==null||!"jogos".equals(g.optString("categoria","jogos")))continue;if(first==null)first=g;if(playing(g))return g;}
   return first;
  }
+ /** "Jogando agora" e "Em progresso" contam como jogo em andamento. */
+ static boolean playing(JSONObject game){String group=LibraryStatus.group(game.optString("status"),false);return "Jogando agora".equals(group)||"Em progresso".equals(group);}
  static String stats(JSONObject game){
   StringBuilder out=new StringBuilder();String hours=FriendClubs.hoursText(game.optDouble("horas",0));if(!hours.isEmpty())out.append(hours).append(" jogadas");
   double pct=AchievementHunt.pct(game);if(pct>=0){if(out.length()>0)out.append(" · ");out.append(AchievementHunt.label(pct)).append(" das conquistas");}
@@ -29,7 +31,7 @@ final class HomeHero {
   MobileArtworkLoader.load(cover,game,false,false);art.addView(cover,new FrameLayout.LayoutParams(-1,-1));
   View shade=new View(c);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,(NativeTheme.panel(c)&0xffffff)|0xcc000000,NativeTheme.panel(c)}));art.addView(shade,new FrameLayout.LayoutParams(-1,-1));
   LinearLayout titleBox=new LinearLayout(c);titleBox.setOrientation(LinearLayout.VERTICAL);titleBox.setPadding(dp16,0,dp16,NativeSheet.dp(c,6));
-  boolean playing="Jogando agora".equals(LibraryStatus.group(game.optString("status"),false));TextView eyebrow=NativeSheet.text(c,playing?"JOGANDO AGORA":"CONTINUE DE ONDE PAROU",11,NativeTheme.accent(c));eyebrow.setTypeface(null,Typeface.BOLD);eyebrow.setLetterSpacing(.15f);titleBox.addView(eyebrow);
+  boolean playing=playing(game);TextView eyebrow=NativeSheet.text(c,playing?"JOGANDO AGORA":"CONTINUE DE ONDE PAROU",11,NativeTheme.accent(c));eyebrow.setTypeface(null,Typeface.BOLD);eyebrow.setLetterSpacing(.15f);titleBox.addView(eyebrow);
   TextView title=NativeSheet.text(c,game.optString("nome"),26,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);titleBox.addView(title);
   art.addView(titleBox,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));card.addView(art,new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,170)));
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp16,NativeSheet.dp(c,4),dp16,dp16);

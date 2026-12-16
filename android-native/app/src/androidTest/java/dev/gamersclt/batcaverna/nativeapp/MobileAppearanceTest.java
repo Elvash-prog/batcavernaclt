@@ -51,8 +51,8 @@ public final class MobileAppearanceTest {
    final HomeView[] home=new HomeView[1];
    getInstrumentation().runOnMainSync(()->{home[0]=new HomeView(activity);activity.setContentView(home[0]);home[0].navigate(12);});
    getInstrumentation().waitForIdleSync();
-   View retro=findDescription(home[0],"Retrô, selecionado"),library=findDescription(home[0],"Biblioteca, selecionado"),games=findDescription(home[0],"Jogos");
-   assertNotNull(retro);assertNotNull(library);assertNotNull(games);assertTrue(retro.isSelected());assertTrue(library.isSelected());assertFalse(games.isSelected());
+   View retro=findDescription(home[0],"Retrô, selecionado"),libraryTab=findDescription(home[0],"Biblioteca, selecionado"),games=findDescription(home[0],"Jogos");
+   assertNotNull(retro);assertNotNull(libraryTab);assertNotNull(games);assertTrue(retro.isSelected());assertTrue(libraryTab.isSelected());assertFalse(games.isSelected());
    for(String name:new String[]{"Início","Biblioteca, selecionado","Conquistas","Social","Perfil"}){View tab=findDescription(home[0],name);assertNotNull(name,tab);assertTrue(tab.getWidth()>=NativeSheet.dp(activity,48));}
    capture(activity,"navegacao-retro-android");
    getInstrumentation().runOnMainSync(()->{assertTrue(home[0].back());assertTrue(findDescription(home[0],"Início").isSelected());});
