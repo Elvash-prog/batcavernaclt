@@ -48,9 +48,8 @@ final class FriendChallenges {
  }
 
  // ——— Interface ———
- private static LinearLayout card(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
+ private static LinearLayout card(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(ConceptUi.card(c,20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}
  private static TextView eyebrow(Context c,String s){TextView t=NativeSheet.text(c,s,11,NativeTheme.accent(c));t.setTypeface(null,Typeface.BOLD);t.setLetterSpacing(.18f);return t;}
- private static View meter(Context c,int percent,boolean mine){ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setProgress(percent);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(mine?NativeTheme.accent(c):0xff8a93a3));return bar;}
 
  /** Cartão "Desafios" do Início (some quando não há desafios). */
  static View create(Context c){LinearLayout box=card(c);box.setVisibility(View.GONE);fill(c,box,true);return box;}
@@ -67,14 +66,15 @@ final class FriendChallenges {
   TextView title=NativeSheet.text(c,d.title,15,0xfff3f4f8);title.setTypeface(null,Typeface.BOLD);row.addView(title);row.addView(NativeSheet.text(c,"vs "+d.friend,12,0xff9ca9b8));
   if(d.scored){for(int k=0;k<2;k++){boolean mine=k==0;LinearLayout line=new LinearLayout(c);line.setGravity(android.view.Gravity.CENTER_VERTICAL);line.setPadding(0,NativeSheet.dp(c,4),0,0);
    TextView who=NativeSheet.text(c,mine?"Você":d.friend,12,0xffc8c0d6);who.setSingleLine(true);who.setEllipsize(android.text.TextUtils.TruncateAt.END);line.addView(who,new LinearLayout.LayoutParams(NativeSheet.dp(c,72),-2));
-   line.addView(meter(c,mine?d.mePct:d.themPct,mine),new LinearLayout.LayoutParams(0,NativeSheet.dp(c,10),1));TextView val=NativeSheet.text(c,mine?d.me:d.them,13,0xfff3f4f8);val.setTypeface(null,Typeface.BOLD);val.setPadding(NativeSheet.dp(c,8),0,0,0);line.addView(val);row.addView(line);}}
-  LinearLayout foot=new LinearLayout(c);foot.setGravity(android.view.Gravity.CENTER_VERTICAL);foot.setPadding(0,NativeSheet.dp(c,4),0,0);TextView st=NativeSheet.text(c,d.status,12,"won".equals(ch.optString("result"))?0xff6ee7a8:0xff9ca9b8);foot.addView(st,new LinearLayout.LayoutParams(0,-2,1));
+   line.addView(ConceptUi.bar(c,mine?d.mePct:d.themPct,mine?NativeTheme.accent(c):ConceptUi.PINK),new LinearLayout.LayoutParams(0,NativeSheet.dp(c,6),1));TextView val=NativeSheet.text(c,mine?d.me:d.them,13,0xfff3f4f8);val.setTypeface(null,Typeface.BOLD);val.setPadding(NativeSheet.dp(c,8),0,0,0);line.addView(val);row.addView(line);}}
+  TextView st=NativeSheet.text(c,d.status,12,"won".equals(ch.optString("result"))?0xff6ee7a8:NativeTheme.muted(c));st.setPadding(0,NativeSheet.dp(c,6),0,0);if(d.status!=null&&!d.status.isEmpty())row.addView(st);
+  LinearLayout foot=new LinearLayout(c);foot.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);foot.setPadding(0,NativeSheet.dp(c,8),0,0);
   String id=ch.optString("id");
-  for(String a:d.actions){Button b=new Button(c);b.setText("accept".equals(a)?"Aceitar":"decline".equals(a)?"Recusar":"cancel".equals(a)?"Cancelar":"Desistir");AppStyle.button(b,"accept".equals(a));b.setMinWidth(0);b.setMinimumWidth(0);foot.addView(b);
+  for(String a:d.actions){Button b=ConceptUi.pill(c,"accept".equals(a)?"Aceitar":"decline".equals(a)?"Recusar":"cancel".equals(a)?"Cancelar":"Desistir","accept".equals(a));b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(NativeSheet.dp(c,48));b.setMinimumHeight(NativeSheet.dp(c,48));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);bp.setMargins(NativeSheet.dp(c,8),0,0,0);foot.addView(b,bp);
    b.setOnClickListener(v->{Runnable go=()->{b.setEnabled(false);AccountRepository.Callback done=(rows,error)->{if(error!=null){b.setEnabled(true);Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}reload.run();RhythmWidget.refresh(c);};
      if("accept".equals(a)||"decline".equals(a))new AccountRepository(c).respondChallenge(id,"accept".equals(a),done);else new AccountRepository(c).cancelChallenge(id,done);};
     if("giveup".equals(a)||"cancel".equals(a))new AlertDialog.Builder(c).setMessage("giveup".equals(a)?"Desistir deste desafio?":"Cancelar este desafio?").setNegativeButton("Voltar",null).setPositiveButton("Confirmar",(dlg,w)->go.run()).show();else go.run();});}
-  row.addView(foot);return row;
+  if(foot.getChildCount()>0)row.addView(foot);return row;
  }
  /** Todos os desafios (aberto pela notificação). */
  static void showAll(Context c){NativeSheet sheet=new NativeSheet(c,"Desafios");LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);sheet.body.addView(box);box.addView(NativeSheet.text(c,"Carregando desafios…",13,0xff9ca9b8));sheet.show();fill(c,box,false);}

@@ -26,8 +26,9 @@ final class LibraryTabs extends HorizontalScrollView {
   for(int i=0;i<keys.length;i++){
    final int index=i;Button button=new Button(c);button.setTag(tag+":"+keys[i]);button.setAllCaps(false);button.setTextSize(13);button.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
    button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(NativeSheet.dp(c,ResponsivePolicy.controlHeight(getResources().getConfiguration().fontScale)));button.setSingleLine(true);button.setBackgroundTintList(null);button.setElevation(0);button.setStateListAnimator(null);
-   button.setPadding(NativeSheet.dp(c,14),NativeSheet.dp(c,10),NativeSheet.dp(c,14),NativeSheet.dp(c,10));
+   // O fundo vem antes do padding: setBackground troca o padding pelo do drawable.
    button.setBackground(chip(c));
+   button.setPadding(NativeSheet.dp(c,16),NativeSheet.dp(c,10),NativeSheet.dp(c,16),NativeSheet.dp(c,10));
    button.setAccessibilityDelegate(new View.AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View view,AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(view,info);info.setClassName("android.widget.RadioButton");info.setCheckable(true);info.setChecked(view.isSelected());}});
    LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);if(i>0)bp.setMargins(NativeSheet.dp(c,8),0,0,0);strip.addView(button,bp);buttons.add(button);
    button.setOnClickListener(v->{if(selected.equals(keys[index]))return;select(keys[index]);callback.choose(keys[index]);});

@@ -1941,7 +1941,7 @@ try {
   await page.locator('[data-steam-add="steam-123"]').click();
   await page.waitForFunction(()=>window.saved.some(s=>s.c==='save_item'&&s.p.item.steam_appid===123));
   const importedSteam=await page.evaluate(()=>window.saved.find(s=>s.c==='save_item'&&s.p.item.steam_appid===123).p.item);
-  assert.equal(importedSteam.nome,'Jogo Steam com muitas horas');assert.equal(importedSteam.loja,undefined);assert.equal(importedSteam.preco,undefined);
+  assert.equal(importedSteam.nome,'Jogo Steam com muitas horas');assert.equal(importedSteam.status,'📌 Backlog','Jogo adicionado da Steam vai para a biblioteca normal');assert.equal(importedSteam.loja,undefined);assert.equal(importedSteam.preco,undefined);
   await page.evaluate(()=>window.missingIgdbDetails=false);
 
   await page.locator('#mainNav [data-discover-kind="retro"]').click();
