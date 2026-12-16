@@ -1391,7 +1391,8 @@ try {
   );
   assert.equal(await page.locator('#mainNav [data-view="social"]').count(),0,'A Comunidade deve permanecer oculta enquanto estiver desativada.');
   await page.evaluate(async()=>await navigate('social'));
-  await page.locator('.friends-compact,.reference-friends,.friend-grid').first().waitFor();
+  await page.locator('body.friends-open #railAddFriend').waitFor();
+  await page.evaluate(()=>window.batcavernaFriendsDrawer.close());
   await page.locator('#mainNav [data-view="clubs"]').click();
   await page.locator('.club-panel').waitFor();
   assert.equal(await page.locator('.club-suggestion').count(),2);
@@ -1440,7 +1441,7 @@ try {
   assert.match(await page.locator('.editor-overlay form header').innerText(),/Adicionar/i);
   assert.equal(await page.locator('.editor-overlay form [name="id"]').count(),0);
   await page.locator('.editor-overlay [data-close]').first().click();
-  await page.evaluate(async()=>{window.delayFeed=true;const pending=navigate('game-feed');await navigate('friends');await pending;delete window.delayFeed;});
+  await page.evaluate(async()=>{window.delayFeed=true;const pending=navigate('game-feed');await navigate('library');await pending;delete window.delayFeed;});
   assert.equal(await page.locator('.game-feed-card').count(),0,'Delayed feed must not overwrite another screen.');
   await page.locator('[data-view="home"]').click();
   await page.evaluate(() => (window.delayLibrary = true));
@@ -2128,13 +2129,16 @@ try {
   );
   assert.equal(await page.locator('#friendsDock').count(),0);
   await page.evaluate(async()=>await navigate('friends'));
-  await page.locator('#unifiedAddFriend').click();
+  assert.equal(await page.locator('.community-split-tabs').count(),0,'A tela de Amigos foi substituída pelo painel lateral.');
+  await page.locator('#railAddFriend').click();
   await page.locator("#unifiedFriendSearch input").fill("Amigo");
   await page.locator("#unifiedFriendSearch button").click();
   await page.locator('[data-unified-invite="friend"]').waitFor();
   await page.locator(".friend-search-dialog [data-close]").click();
   await page.evaluate(async()=>await navigate('home'));
+  if(await page.locator('#friendsToggle[aria-expanded="true"]').count())await page.locator('#friendsToggle').click();
   await page.locator('#friendsToggle').click();
+  assert.equal(await page.locator('#friendsToggle').getAttribute('aria-expanded'),'true');
   await page.screenshot({path:'preview/friends-reference.png'});
   await page.locator('[data-sidebar-chat="friend"]').click();
   await page.locator('#profileAction').click();
@@ -2501,9 +2505,8 @@ try {
   await page.evaluate(()=>{window.batcavernaConfirm('Excluir teste?').then(value=>window.confirmResult=value)});
   await page.locator('.app-confirm-dialog [data-cancel]').click();
   await page.waitForFunction(()=>window.confirmResult===false);
-  await page.evaluate(async()=>{window.testGroups=[{id:'group-test',nome:'Grupo de teste',criado_por:'test'}];window.testGroupMembers=[{user_id:'test',admin:true},{user_id:'member-2',nome:'Luna',admin:false}];window.testGroupMessages=[{id:'g-author',remetente_id:'member-2',texto:'Vamos jogar?',created_at:new Date().toISOString()}];await navigate('friends')});
-  await page.locator('.community-split-tabs [data-pane="groups"]').click();
-  await page.locator('[data-group="group-test"]').click();
+  await page.evaluate(async()=>{window.testGroups=[{id:'group-test',nome:'Grupo de teste',criado_por:'test'}];window.testGroupMembers=[{user_id:'test',admin:true},{user_id:'member-2',nome:'Luna',admin:false}];window.testGroupMessages=[{id:'g-author',remetente_id:'member-2',texto:'Vamos jogar?',created_at:new Date().toISOString()}];await navigate('friends');await window.batcavernaFriendsDrawer.refreshGroups()});
+  await page.locator('[data-rail-group="group-test"]').click();
   await page.locator('[data-message="g-author"] .message-author').waitFor();
   assert.equal(await page.locator('[data-message="g-author"] .message-author').innerText(),'Luna');
   await page.locator('#liveChatText').fill('Mensagem de grupo sem duplicação');

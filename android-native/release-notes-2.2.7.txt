@@ -1,0 +1,3 @@
+BatCaverna 2.2.7
+- Social: a seção Comunidade saiu da barra de seções. Ficam Resumo, Conversas, Amigos e Feed.
+- Avisos de comentários e curtidas continuam abrindo o post normalmente.

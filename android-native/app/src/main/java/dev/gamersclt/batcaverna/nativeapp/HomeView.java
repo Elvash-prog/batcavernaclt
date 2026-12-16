@@ -18,8 +18,8 @@ public final class HomeView extends LinearLayout {
  private static final int[] DESTINATIONS={0,1,14,3,4};
  /** Biblioteca junta Jogos, Filmes e séries e Retrô; Social junta amigos, conversas e feeds. */
  static int tabFor(int destination){switch(destination){case 1:case 5:case 6:case 9:case 10:case 11:case 12:return 1;case 2:case 3:case 7:case 13:case 15:return 3;default:return destination;}}
- /** Barra de seções: Biblioteca (Jogos, Filmes e séries, Retrô) e Social (Conversas, Amigos, Feed, Comunidade). */
- private static final int[] LIBRARY={1,5,12},SOCIAL={15,3,2,13,7};private static final String[] LIBRARY_NAMES={"Jogos","Filmes e séries","Retrô"},SOCIAL_NAMES={"Resumo","Conversas","Amigos","Feed","Comunidade"};private Button[] librarySegments=new Button[0];private int[] shownSegments;private LinearLayout librarySwitch;
+ /** Barra de seções: Biblioteca (Jogos, Filmes e séries, Retrô) e Social (Resumo, Conversas, Amigos, Feed). */
+ private static final int[] LIBRARY={1,5,12},SOCIAL={15,3,2,13};private static final String[] LIBRARY_NAMES={"Jogos","Filmes e séries","Retrô"},SOCIAL_NAMES={"Resumo","Conversas","Amigos","Feed"};private Button[] librarySegments=new Button[0];private int[] shownSegments;private LinearLayout librarySwitch;
  void refreshPresence(){presence.refresh();}
  void openNotification(org.json.JSONObject row){String type=row.optString("tipo"),route=NotificationRoute.destination(type),id=row.optString("referencia_id"),actor=row.optString("actor_id");
   switch(route){
