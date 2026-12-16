@@ -40,7 +40,9 @@ final class MobileArtworkLoader {
  interface SelectedImage {void display(ImageView image,String source);}
  // A capa salva pode ter saído do ar (a Steam mudou o endereço de muitas artes): se ela
  // falhar, procura outra pelo nome e App ID, sem alterar o que está salvo.
- static void load(ImageView image,JSONObject item,boolean media,boolean vertical){SensitiveCover.load(image,item,()->{String capa=item.optString("capa");
+ /** Só nos testes visuais: não baixa artes (capas enormes derrubam a GPU simulada do emulador). */
+ static volatile boolean previewOffline;
+ static void load(ImageView image,JSONObject item,boolean media,boolean vertical){if(previewOffline)return;SensitiveCover.load(image,item,()->{String capa=item.optString("capa");
   if(capa.trim().isEmpty()||capa.equals("null")){load(image,item,media,vertical,AccountImageLoader::load);return;}
   // Capa da Steam gravada na importação: a capa principal vem da IGDB (a da Steam fica de reserva).
   // SteamGridDB, IGDB e imagens enviadas continuam valendo como escolha manual.
@@ -53,6 +55,7 @@ final class MobileArtworkLoader {
  }
  /** Escolhe a arte pela busca (Steam, IGDB), guardando a escolha no aparelho. */
  static void lookup(ImageView image,JSONObject item,boolean media,boolean vertical){
+  if(previewOffline)return;
   String fallback=item.optString("capa");
   android.content.SharedPreferences prefs=SessionPreferences.get(image.getContext());String owner=prefs.getString("user_id",""),choice=choiceKey(item,media,vertical),key=owner+":"+choice;
   // Escolha vazia gravada por versões antigas (ex.: busca bloqueada) não vale mais: tenta de novo.

@@ -30,7 +30,7 @@ final class HomeContinue {
   for(JSONObject g:games){LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setClickable(true);tile.setFocusable(true);
    FrameLayout poster=new FrameLayout(c);poster.addView(ConceptUi.cover(c,g,14,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f)),new FrameLayout.LayoutParams(-1,-1));
    View shade=new View(c);GradientDrawable sh=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x00000000,0xd9000000});sh.setCornerRadius(14*dp);shade.setBackground(sh);poster.addView(shade,new FrameLayout.LayoutParams(-1,-1));
-   TextView name=NativeSheet.text(c,g.optString("nome"),12,0xffffffff);name.setTypeface(null,Typeface.BOLD);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(8*dp,0,8*dp,8*dp);name.setShadowLayer(4*dp,0,dp,0x99000000);poster.addView(name,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+   TextView name=NativeSheet.text(c,g.optString("nome"),12,0xffffffff);name.setTypeface(null,Typeface.BOLD);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(8*dp,0,8*dp,8*dp);poster.addView(name,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
    tile.addView(poster,new LinearLayout.LayoutParams(104*dp,138*dp));
    double p=AchievementHunt.pct(g);if(p>=0)tile.addView(ConceptUi.bar(c,p,p>=100?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,3,8));
    TextView cap=NativeSheet.text(c,caption(g),11,p>=75&&p<100?ConceptUi.PINK:NativeTheme.muted(c));cap.setSingleLine(true);cap.setEllipsize(android.text.TextUtils.TruncateAt.END);cap.setPadding(0,6*dp,0,0);tile.addView(cap,new LinearLayout.LayoutParams(104*dp,-2));
