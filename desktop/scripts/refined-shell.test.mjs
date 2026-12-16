@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync(new URL('../src/'+file,import.meta.url),'utf8')
 test('visual refinado carrega por último e sobrepõe as camadas anteriores',()=>{
  const main=read('main.tsx');
  assert.ok(main.indexOf("import './refined-shell.css'")>main.indexOf("import './card-layout.css'"));
- assert.match(main,/\{name:'Visual refinado',src:refinedShell\},\{name:'Retrospectiva do ano',src:retrospective\},\{name:'Seu ritmo',src:rhythm\},\{name:'Backup da coleção',src:backup\},\{name:'Desafios entre amigos',src:challenges\},\{name:'Etiquetas do editor',src:genrePicker\},\{name:'Regras do clube do mês',src:clubsModel\},\{name:'Clube do jogo do mês',src:clubs\},\{name:'Perfil do amigo',src:friendProfile\},\{name:'Aba Conquistas',src:achievementsView\},\{name:'Resumo social',src:socialOverview\},\{name:'Início 3.0',src:homeV3\},\{name:'Detalhes 3.0',src:detailsV3\},\{name:'Biblioteca 4.0',src:libraryV4\}\n?\];/);
+ assert.match(main,/\{name:'Visual refinado',src:refinedShell\},\{name:'Retrospectiva do ano',src:retrospective\},\{name:'Seu ritmo',src:rhythm\},\{name:'Backup da coleção',src:backup\},\{name:'Desafios entre amigos',src:challenges\},\{name:'Etiquetas do editor',src:genrePicker\},\{name:'Regras do clube do mês',src:clubsModel\},\{name:'Clube do jogo do mês',src:clubs\},\{name:'Perfil do amigo',src:friendProfile\},\{name:'Aba Conquistas',src:achievementsView\},\{name:'Resumo social',src:socialOverview\},\{name:'Início 3.0',src:homeV3\},\{name:'Detalhes 3.0',src:detailsV3\},\{name:'Biblioteca 4.0',src:libraryV4\},\{name:'Detalhes 4.0',src:detailsV4\}\n?\];/);
 });
 test('painel de amigos fixável e acessível, com botão fora do rodapé redesenhado',()=>{
  const js=read('refined-shell.js'),css=read('refined-shell.css');
