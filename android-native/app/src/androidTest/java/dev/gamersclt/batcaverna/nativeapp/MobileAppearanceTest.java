@@ -222,6 +222,7 @@ public final class MobileAppearanceTest {
  }
  private void capture(Activity activity,String name) throws Exception {capture(activity.findViewById(android.R.id.content),name);}
  private void capture(View content,String name) throws Exception {
+  android.util.Log.i("BatVisual","capturando "+name+" "+content.getWidth()+"x"+content.getHeight());
   // Capture the app view itself; emulator launcher/system dialogs are separate windows.
   final Bitmap[] pixels=new Bitmap[1];
   getInstrumentation().runOnMainSync(()->{
