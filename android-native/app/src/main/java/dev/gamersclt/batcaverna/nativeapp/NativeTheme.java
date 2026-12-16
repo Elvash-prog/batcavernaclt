@@ -5,8 +5,8 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 
 final class NativeTheme {
- static final String[] KEYS={"caverna","oceano","esmeralda","rubi","ambar","aurora","claro","meia-noite","grafite","sakura","lavanda","neon","floresta","vulcao","gelo","cafe","vinho","oliva","cobalto","perola","menta"};
- static final String[] LABELS={"Caverna","Oceano","Esmeralda","Rubi","Âmbar","Aurora","Claro","Meia-noite","Grafite","Sakura","Lavanda","Neon","Floresta","Vulcão","Gelo","Café","Vinho","Oliva","Cobalto","Pérola","Menta"};
+ static final String[] KEYS={"caverna","oceano","esmeralda","rubi","ambar","aurora","claro","meia-noite","grafite","sakura","lavanda","neon","floresta","vulcao","gelo","cafe","vinho","oliva","cobalto","perola","menta","batcaverna"};
+ static final String[] LABELS={"Caverna","Oceano","Esmeralda","Rubi","Âmbar","Aurora","Claro","Meia-noite","Grafite","Sakura","Lavanda","Neon","Floresta","Vulcão","Gelo","Café","Vinho","Oliva","Cobalto","Pérola","Menta","BatCaverna 3.0"};
  private static final int[][] COLORS={
   {0xff9869f4,0xff6e44c8,0xff181225,0xff0d1019,0xff2c263c},
   {0xff39bff5,0xff2379c9,0xff071923,0xff09111b,0xff17313e},
@@ -28,11 +28,15 @@ final class NativeTheme {
   {0xffb5c46a,0xff7c8a38,0xff12140b,0xff0b0c07,0xff22261a},
   {0xff6c8cff,0xff3f5fd6,0xff080c1c,0xff050713,0xff141b33},
   {0xff7a4a1c,0xff5e3815,0xfffbf8f3,0xfff4efe6,0xffffffff},
-  {0xff0f766e,0xff0b5a54,0xfff4fbf9,0xffe9f6f2,0xffffffff}
+  {0xff0f766e,0xff0b5a54,0xfff4fbf9,0xffe9f6f2,0xffffffff},
+  {0xff38bdf8,0xff0e8fc4,0xff0b0e15,0xff07090e,0xff141a27}
  };
+ /** Tema da repaginada 3.0: vale para quem ainda não escolheu e é aplicado uma vez na atualização. */
+ static final String DEFAULT_KEY="batcaverna";
+ static void adoptRedesign(Context c){android.content.SharedPreferences prefs=SessionPreferences.get(c);if(prefs.getBoolean("theme_v3_applied",false))return;prefs.edit().putString("native_theme",DEFAULT_KEY).putBoolean("theme_v3_applied",true).apply();}
  private static final java.util.Set<String> LIGHT=new java.util.HashSet<>(java.util.Arrays.asList("claro","sakura","lavanda","perola","menta"));
  private NativeTheme(){}
- static int index(Context c){String key=SessionPreferences.get(c).getString("native_theme","caverna");for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return i;return 0;}
+ static int index(Context c){String key=SessionPreferences.get(c).getString("native_theme",DEFAULT_KEY);for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return i;return 0;}
  static void select(Context c,int index){int safe=Math.max(0,Math.min(KEYS.length-1,index));SessionPreferences.get(c).edit().putString("native_theme",KEYS[safe]).apply();WidgetTheme.redraw(c);}
  static int accent(Context c){return COLORS[index(c)][0];}
  static int accentDark(Context c){return COLORS[index(c)][1];}

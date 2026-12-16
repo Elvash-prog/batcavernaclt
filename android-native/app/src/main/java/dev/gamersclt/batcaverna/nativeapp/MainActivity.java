@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
     private final android.os.Handler updateHandler=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable updateTick=new Runnable(){public void run(){if(!foreground)return;AppUpdater.automatic(MainActivity.this);updateHandler.postDelayed(this,60000);}};
     @Override public void onCreate(Bundle state) {
+        NativeTheme.adoptRedesign(this);
         setTheme(NativeTheme.light(this)?R.style.AppThemeLight:R.style.AppTheme);
         super.onCreate(state);
         NativeDiagnostics.install(getApplicationContext());NativeDiagnostics.log(this,"INFO","APP_START","Inicialização nativa "+BuildConfig.VERSION_NAME);

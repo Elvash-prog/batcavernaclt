@@ -191,6 +191,10 @@ public final class AccountRepository {
     public void playRhythm(Callback callback){
         execute((user,token,config)->{JSONArray summary=write("/rest/v1/rpc/clt_play_summary","POST",new JSONObject(),token,config);JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,data,generos,plataforma,tempo_est,capa,capa_adulta,steam_appid,conquistas,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}JSONObject first=summary.optJSONObject(0);return new JSONArray().put(first==null?new JSONObject():first).put(new JSONObject().put("games",games));},callback);
     }
+    /** Jogos com progresso de conquistas, para a aba Conquistas (só as colunas que ela usa). */
+    public void achievementGames(Callback callback){
+        execute((user,token,config)->{JSONArray games=new JSONArray();for(int offset=0;offset<20000;offset+=250){JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,status,plataforma,capa,capa_adulta,steam_appid,conquistas,updated_at&user_id=eq."+encode(user)+"&categoria=eq.jogos&conquistas=not.is.null&order=id.asc&limit=250&offset="+offset,token,config);for(int i=0;i<page.length();i++)games.put(page.optJSONObject(i));if(page.length()<250)break;}return games;},callback);
+    }
     public void saveQueue(java.util.List<String> ids,Callback callback){
         if(ids.size()>20){callback.done(null,"A fila aceita até 20 jogos.");return;}
         JSONArray items=new JSONArray();for(String id:ids){if(!id.matches("[1-9][0-9]{0,17}")){callback.done(null,"Fila inválida.");return;}items.put(Long.parseLong(id));}
