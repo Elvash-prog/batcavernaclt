@@ -192,6 +192,10 @@ public final class MobileAppearanceTest {
    getInstrumentation().waitForIdleSync();capture(activity,"inicio-conceito-android");
    getInstrumentation().runOnMainSync(()->{AchievementsView view=new AchievementsView(activity,conceptGames);view.setBackgroundColor(NativeTheme.backgroundEnd(activity));activity.setContentView(view);});
    getInstrumentation().waitForIdleSync();capture(activity,"conquistas-android");
+   getInstrumentation().runOnMainSync(()->{try{org.json.JSONObject me=new org.json.JSONObject().put("nome","Gamer Clássico").put("slug","gamerclassico").put("status_personalizado","online").put("bio","Caçador de platinas e fã de metroidvania.").put("jogos_destaque",new org.json.JSONArray().put("Hollow Knight: Silksong").put("Celeste").put("Elden Ring")).put("conquistas_destaque",new org.json.JSONArray().put("0"));NativeProfileView view=new NativeProfileView(activity,me,conceptGames);view.setBackground(NativeTheme.background(activity));activity.setContentView(view);}catch(Exception e){throw new AssertionError(e);}});
+   getInstrumentation().waitForIdleSync();capture(activity,"perfil-android");
+   getInstrumentation().runOnMainSync(()->{SessionPreferences.get(activity).edit().putBoolean("authenticated",false).apply();HomeView nav=new HomeView(activity);activity.setContentView(nav);nav.navigate(14);});
+   getInstrumentation().waitForIdleSync();capture(activity,"abas-android");
 
 
 

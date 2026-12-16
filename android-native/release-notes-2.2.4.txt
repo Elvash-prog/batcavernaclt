@@ -1,3 +1,0 @@
-BatCaverna 3.0 — Início e Conquistas no visual do conceito
-- Início: cabeçalho com avatar e saudação, destaque "Jogando agora" com a arte do jogo, faixa "Continue de onde parou" com capas e cartão da meta do ano com anel.
-- Conquistas: título grande, resumo com anel, cartão "Próxima platina" com barra dourada e listas com capas e barras finas.

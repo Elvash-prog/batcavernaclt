@@ -65,7 +65,9 @@ jobs:
             adb exec-out run-as dev.gamersclt.batcaverna.nativeapp.preview.debug cat files/mobile-previews/perfil-amigo-android.png > build/mobile-previews/perfil-amigo-android.png
             adb exec-out run-as dev.gamersclt.batcaverna.nativeapp.preview.debug cat files/mobile-previews/inicio-conceito-android.png > build/mobile-previews/inicio-conceito-android.png
             adb exec-out run-as dev.gamersclt.batcaverna.nativeapp.preview.debug cat files/mobile-previews/conquistas-android.png > build/mobile-previews/conquistas-android.png
-            python3 -c "from pathlib import Path; files=list(Path('build/mobile-previews').glob('*.png')); assert len(files)==22 and all(p.read_bytes().startswith(bytes([137,80,78,71,13,10,26,10])) for p in files)"
+            adb exec-out run-as dev.gamersclt.batcaverna.nativeapp.preview.debug cat files/mobile-previews/perfil-android.png > build/mobile-previews/perfil-android.png
+            adb exec-out run-as dev.gamersclt.batcaverna.nativeapp.preview.debug cat files/mobile-previews/abas-android.png > build/mobile-previews/abas-android.png
+            python3 -c "from pathlib import Path; files=list(Path('build/mobile-previews').glob('*.png')); assert len(files)==24 and all(p.read_bytes().startswith(bytes([137,80,78,71,13,10,26,10])) for p in files)"
       - name: Publicar prévias no log (para revisão remota)
         if: always()
         working-directory: android-native
