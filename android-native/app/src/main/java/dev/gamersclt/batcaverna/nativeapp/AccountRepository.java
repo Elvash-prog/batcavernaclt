@@ -170,7 +170,7 @@ public final class AccountRepository {
             String active="&or=(status.ilike.*progresso*,status.ilike.*jogando*)";
             int playing=count(own+active,token,config);
             int finished=count(own+"&or=(status.ilike.*zerado*,status.ilike.*platina*)",token,config);
-            JSONArray recent=get(own+active+"&select=id,nome,categoria,status,capa_adulta,capa,horas,steam_appid,updated_at&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);
+            JSONArray recent=get(own+active+"&select=id,nome,categoria,status,capa_adulta,capa,horas,steam_appid,conquistas,plataforma,updated_at&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);
             int media=count("/rest/v1/itens?user_id=eq."+encode(user)+"&categoria=eq.filmes",token,config);
             JSONArray profile=get("/rest/v1/perfis?select=nome,avatar_url,banner_url&id=eq."+encode(user)+"&limit=1",token,config);
             JSONArray movies=new JSONArray();for(int category=1;category<=3;category++){String filter=LibraryCategory.filter(category);int eq=filter.indexOf('=');String condition="(or(status.ilike.*assistindo*,status.ilike.*maratonando*),"+filter.substring(0,eq)+filter.substring(eq+1)+")";JSONArray page=get("/rest/v1/itens?select=id,nome,categoria,capa_adulta,capa,status,tipo,updated_at&user_id=eq."+encode(user)+"&categoria=eq.filmes&and="+encode(condition)+"&order=updated_at.desc.nullslast,id.desc&limit=8",token,config);for(int i=0;i<page.length();i++)movies.put(page.optJSONObject(i));}
