@@ -29,3 +29,7 @@
 .ach-done .ach-info small{color:#facc15}
 .ach-empty{padding:28px;border-radius:24px;background:var(--panel)}
 @media (max-width:980px){.ach-hero{grid-template-columns:auto minmax(0,1fr)}.ach-next{grid-column:1/-1}}
+
+/* Barra de conquistas no destaque da Início */
+.home-hero-progress{display:block;width:min(360px,100%);height:6px;margin:4px 0 14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.home-hero-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent,#38bdf8),#a78bfa)}
