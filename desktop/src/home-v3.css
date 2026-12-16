@@ -1,0 +1,25 @@
+/* Início 3.0 */
+#content.home-v3 .dashboard-columns{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:0;align-items:stretch;margin:0 0 18px}
+#content.home-v3 .dashboard-columns>.home-hero{min-height:300px;margin:0}
+#content.home-v3 .home-hero-content h2{font-size:clamp(28px,3vw,42px)}
+.home-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.home-side-card{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:var(--panel,#141a27);border:1px solid rgba(255,255,255,.06)}
+.home-side-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-side-card h3{margin:0;font-size:16px}
+.home-side-card .muted{margin:4px 0}
+.home-side-game{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px}
+.home-side-game:hover,.home-side-game:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.home-side-game img{width:44px;height:58px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:rgba(255,255,255,.05)}
+.home-side-game>span{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.home-side-game b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-side-game small,.home-side-goal small{font-size:12px;opacity:.7}
+.home-side-bar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.home-side-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent,#38bdf8),#a78bfa)}
+.home-side-bar.goal{height:8px}
+.home-side-bar.goal i{background:linear-gradient(90deg,#facc15,#f472b6)}
+.home-side-goal{background:linear-gradient(135deg,color-mix(in srgb,#facc15 14%,var(--panel,#141a27)),var(--panel,#141a27))}
+.home-side-goal b{font-size:18px}
+.home-side-goal .secondary{align-self:flex-start;margin-top:4px}
+#content.home-v3 .studio-metrics article{padding:14px 16px;min-height:0}
+@media (max-width:1100px){#content.home-v3 .dashboard-columns{grid-template-columns:1fr}.home-side{flex-direction:row;flex-wrap:wrap}.home-side-card{flex:1 1 280px}}
+.reference-dashboard .home-hero-progress{display:none}

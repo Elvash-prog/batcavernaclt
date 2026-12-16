@@ -1,0 +1,5 @@
+BatCaverna 3.0 em todas as telas:
+- Início: saudação de bom dia/boa tarde/boa noite, depois "Jogando agora", "Continue de onde parou" e as suas metas do ano no topo. O cartão repetido "Sua jornada nos jogos" saiu.
+- Perfil: agora segue as cores do tema escolhido (antes ficava sempre lilás).
+- Detalhes do jogo: cabeçalho com brilho na cor do tema e o status do título em destaque; textos e rótulos seguem o tema.
+- Configurações: ícones e cartões no visual novo.

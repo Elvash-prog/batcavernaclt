@@ -1,0 +1,13 @@
+/* Detalhes 3.0 */
+.reference-detail.detail-v3{position:relative;isolation:isolate}
+.reference-detail.detail-v3::before{content:"";position:absolute;inset:0 0 auto 0;height:340px;z-index:-1;border-radius:inherit;background:var(--detail-art,none) center 30%/cover no-repeat;filter:blur(28px) saturate(1.2);opacity:.35;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none}
+.reference-detail.detail-v3 .detail-poster img{border-radius:18px;box-shadow:0 18px 40px -16px #000c}
+.reference-detail.detail-v3 .detail-primary-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.reference-detail.detail-v3 .detail-primary-actions>button,.reference-detail.detail-v3 .journey-detail-actions{width:100%}
+.reference-detail.detail-v3 .journey-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reference-detail.detail-v3 .journey-detail-actions button{width:100%;justify-content:center;white-space:nowrap;font-size:13px;padding-inline:8px}
+.reference-detail.detail-v3 .detail-title-row h2{font-size:clamp(28px,2.6vw,40px);letter-spacing:-.01em}
+.reference-detail.detail-v3 .detail-tabs{border-radius:999px;padding:5px;gap:4px}
+.reference-detail.detail-v3 .detail-tabs button{border-radius:999px}
+.reference-detail.detail-v3 .detail-tabs button.active{background:var(--accent,#38bdf8);color:#071019;border-color:transparent}
+.reference-detail.detail-v3 .detail-personal-metrics>button{border-radius:18px}

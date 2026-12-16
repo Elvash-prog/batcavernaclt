@@ -22,14 +22,14 @@ final class SettingsUi {
  static LinearLayout card(Context c,LinearLayout panel,String title){
   if(title!=null&&!title.isEmpty()){TextView t=new TextView(c);t.setText(title.toUpperCase(new java.util.Locale("pt","BR")));t.setTextSize(11);t.setLetterSpacing(.12f);t.setTypeface(null,Typeface.BOLD);t.setPadding(dp(c,4),dp(c,18),0,dp(c,8));t.setTextColor(NativeTheme.textColor(c,NativeTheme.accent(c)));panel.addView(t);}
   LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);
-  GradientDrawable bg=new GradientDrawable();bg.setColor(NativeTheme.panel(c));bg.setCornerRadius(dp(c,18));bg.setStroke(dp(c,1),NativeTheme.border(c));box.setBackground(bg);box.setClipToOutline(true);
+  GradientDrawable bg=new GradientDrawable();bg.setColor(NativeTheme.panel(c));bg.setCornerRadius(dp(c,20));bg.setStroke(dp(c,1),NativeTheme.border(c));box.setBackground(bg);box.setClipToOutline(true);
   GradientDrawable line=new GradientDrawable();line.setColor(NativeTheme.border(c));line.setSize(1,Math.max(1,dp(c,1)/2));box.setDividerDrawable(line);box.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);box.setDividerPadding(dp(c,14));
   panel.addView(box,new LinearLayout.LayoutParams(-1,-2));return box;
  }
  /** Quadradinho colorido com um emoji, usado como ícone das linhas. */
  static TextView icon(Context c,String emoji,boolean danger){
   TextView i=new TextView(c);i.setText(emoji);i.setTextSize(16);i.setGravity(Gravity.CENTER);i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-  GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(c,10));bg.setColor(danger?NativeTheme.blend(NativeTheme.panel(c),danger(c),.16f):NativeTheme.soft(c));i.setBackground(bg);return i;
+  GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(c,10));bg.setColor(danger?NativeTheme.blend(NativeTheme.panel(c),danger(c),.16f):NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.18f));i.setBackground(bg);return i;
  }
  /** Linha tocável: ícone, título, descrição opcional, valor opcional e seta. */
  static LinearLayout row(Context c,LinearLayout card,String emoji,String label,String detail,String value,boolean danger,Runnable click){

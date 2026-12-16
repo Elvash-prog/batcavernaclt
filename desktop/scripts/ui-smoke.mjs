@@ -1006,6 +1006,9 @@ try {
   await page.locator(".home-hero-content .primary").evaluate((button) => button.blur());
   assert.equal(await page.locator('#mainNav [data-view="game-feed"]').count(),1);
   assert.equal(await page.locator(".ranking-podium").count(), 1);
+  await page.locator(".dashboard-columns .home-side [data-side-goal]").waitFor();
+  assert.equal(await page.locator(".dashboard-columns .home-side").count(),1,"A Início 3.0 mostra a coluna lateral uma única vez");
+  if(process.env.DUMP_VIEW){const view=process.env.DUMP_VIEW;if(view!=='home')await page.evaluate(v=>navigate(v),view);await page.waitForTimeout(1500);if(process.env.DUMP_CLICK){await page.locator(process.env.DUMP_CLICK).first().click();await page.waitForTimeout(1200);}await page.screenshot({path:`preview/dump-${view}.png`,animations:"disabled"});console.log("VIEWDUMP",await page.evaluate((root)=>{const walk=(el,d)=>d>4?"":[...el.children].filter(c=>!/^(SPAN|SMALL|B|I|STRONG|IMG|P|SVG|PATH|BR)$/i.test(c.tagName)).map(c=>" ".repeat(d*2)+c.tagName.toLowerCase()+"."+[...c.classList].join(".")+(c.id?"#"+c.id:"")+"\n"+walk(c,d+1)).join("");return walk(document.querySelector(root),0)},process.env.DUMP_ROOT||"#content"));process.exit(0)}
   await page.locator('#mainNav [data-view="achievements"]').click();
   await page.locator('.achievements-screen .ach-hero').waitFor();
   assert.equal(await page.locator('#mainNav [data-view="achievements"].active').count(),1);
@@ -1025,7 +1028,7 @@ try {
     0,
   );
   assert.equal(
-    await page.locator(".dashboard-columns").evaluate((n) => n.children.length),
+    await page.locator(".dashboard-columns").evaluate((n) => [...n.children].filter((c) => !c.classList.contains("home-side")).length),
     1,
   );
   await page.getByRole('heading',{name:'Continuar de onde parei',exact:true}).waitFor();
