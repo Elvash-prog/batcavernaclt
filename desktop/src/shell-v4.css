@@ -237,3 +237,41 @@ span.tone-accent { color: var(--accent); }
 #content.home-v4 > .retro-invite b { font-size: 17px !important; }
 /* No Início o sininho fica no cabeçalho */
 body.reference-ui[data-screen="home"] .sidebar #notificationBell { display: none !important; }
+
+/* Início 4.0 — abaixo da dobra: seções compactas, no mesmo ritmo de painéis. */
+body.refined-ui #content.home-v4 > :is(.continuity, .rhythm-panel, .recommendations, .ranking-showcase, .stats-drawer) { margin-top: 36px !important; }
+body.refined-ui #content.home-v4 :is(.continuity .section-head h2, .rhythm-title, .recommendations > .section-head h2, .ranking-showcase h2) { font-size: 20px !important; letter-spacing: -.01em; }
+
+/* Tudo em andamento: linhas curtas em três colunas */
+body.refined-ui #content.home-v4 .continuity-group h3 { font-size: 13px !important; color: var(--muted) !important; font-weight: 600; margin: 16px 0 10px !important; }
+body.refined-ui #content.home-v4 .continuity-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 10px !important; }
+body.refined-ui #content.home-v4 .continuity-card {
+  display: grid !important; grid-template-columns: 54px minmax(0, 1fr) !important; gap: 14px !important; align-items: center;
+  padding: 10px !important; min-height: 0 !important; border-radius: 16px !important;
+  background: var(--panel) !important; border: 1px solid var(--line) !important;
+}
+body.refined-ui #content.home-v4 .continuity-card > img { width: 54px !important; height: 72px !important; border-radius: 10px !important; object-fit: cover; }
+body.refined-ui #content.home-v4 .continuity-card > div { display: grid; gap: 2px; min-width: 0; }
+body.refined-ui #content.home-v4 .continuity-card h4 { font-size: 14px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.refined-ui #content.home-v4 .continuity-card > div > small { font-size: 11px !important; }
+body.refined-ui #content.home-v4 .continuity-card :is(.continuity-meta, .continuity-updated) { margin: 0 !important; font-size: 12px !important; color: var(--muted); }
+body.refined-ui #content.home-v4 .continuity-card .playtime-badge small,
+body.refined-ui #content.home-v4 .continuity-card .playtime-badge svg { display: none !important; }
+body.refined-ui #content.home-v4 .continuity-card .playtime-badge strong { font-size: 12px !important; }
+body.refined-ui #content.home-v4 .continuity-card .continuity-feedback:empty { display: none; }
+body.refined-ui #content.home-v4 .continuity-actions { display: flex !important; flex-wrap: wrap; gap: 6px !important; margin-top: 6px !important; }
+body.refined-ui #content.home-v4 .continuity-actions button { min-height: 28px !important; padding: 0 12px !important; border-radius: 14px !important; font-size: 12px !important; }
+
+/* Recomendados: uma fileira só, rolando para o lado; a largura segue Aparência. */
+body.refined-ui #content.home-v4 .recommendation-row {
+  display: grid !important; grid-auto-flow: column !important; grid-template-columns: none !important;
+  grid-auto-columns: min(var(--reference-card-width, 220px), 78vw) !important; gap: 14px !important;
+  overflow-x: auto !important; overflow-y: hidden; scroll-snap-type: x proximity; padding-bottom: 10px !important; overscroll-behavior-x: contain;
+}
+body.refined-ui #content.home-v4 .recommendation-row > * { scroll-snap-align: start; min-width: 0; }
+body.refined-ui #content.home-v4 .recommendation-row .reference-card { border-radius: 16px !important; }
+body.refined-ui #content.home-v4 .recommendation-row .recommend-add { border-radius: 14px !important; margin-top: 8px; min-height: 32px; }
+
+/* Seu ritmo: cartões no mesmo painel */
+body.refined-ui #content.home-v4 .rhythm-card { border-radius: 18px !important; background: var(--panel) !important; border: 1px solid var(--line) !important; }
+

@@ -61,18 +61,23 @@
   box.querySelector('[data-continue-all]').onclick=()=>{state.libraryCategory='jogos';navigate('library')};
  }
 
+ // Desafios e atividade mudam devagar: reaproveita a resposta por 60 s ao voltar para o Início.
+ const memo=new Map();
+ function cached(key,load,ttl=60000){const k=String(typeof state!=='undefined'&&state.userId||'')+':'+key,hit=memo.get(k),now=Date.now();
+  if(hit&&now-hit.at<ttl)return hit.value;const value=Promise.resolve().then(load);memo.set(k,{at:now,value});value.catch(()=>memo.delete(k));return value}
+
  function online(side){
   const card=document.createElement('section');card.className='home-side-card home-v4-online';side.append(card);
-  const paint=()=>{if(!card.isConnected)return false;const friends=typeof window.batcavernaFriends==='function'?window.batcavernaFriends():[],presence=window.batcavernaFriendPresence||(()=>null);
+  let last='';const paint=()=>{if(!card.isConnected)return false;if(document.hidden)return true;const friends=typeof window.batcavernaFriends==='function'?window.batcavernaFriends():[],presence=window.batcavernaFriendPresence||(()=>null);
    const list=window.BatSocialOverview?window.BatSocialOverview.online(friends,presence):[];const initial=n=>(String(n||'').trim()[0]||'?').toLocaleUpperCase('pt-BR');
-   card.innerHTML=`<header><h3>Online agora</h3><small>${list.length} de ${friends.length}</small></header>`+(list.length?list.slice(0,5).map(({friend,text,game})=>`<button type="button" class="home-v4-friend" data-friend="${esc(friend.id)}"><span class="home-v4-avatar"><img src="icon.png" data-private-src="${esc(friend.avatar_url||'')}" alt=""><i>${esc(initial(friend.nome))}</i></span><span><b>${esc(friend.nome||'Amigo')}</b><small class="${game?'is-game':''}">${esc(text)}</small></span></button>`).join(''):`<p class="muted">${friends.length?'Nenhum amigo online agora.':'Adicione amigos para ver quem está jogando.'}</p>`);
+   const html=`<header><h3>Online agora</h3><small>${list.length} de ${friends.length}</small></header>`+(list.length?list.slice(0,5).map(({friend,text,game})=>`<button type="button" class="home-v4-friend" data-friend="${esc(friend.id)}"><span class="home-v4-avatar"><img src="icon.png" data-private-src="${esc(friend.avatar_url||'')}" alt=""><i>${esc(initial(friend.nome))}</i></span><span><b>${esc(friend.nome||'Amigo')}</b><small class="${game?'is-game':''}">${esc(text)}</small></span></button>`).join(''):`<p class="muted">${friends.length?'Nenhum amigo online agora.':'Adicione amigos para ver quem está jogando.'}</p>`);if(last===html)return true;last=html;card.innerHTML=html;
    card.querySelectorAll('[data-friend]').forEach(b=>b.onclick=()=>{state.profileUser=b.dataset.friend;navigate('profile')});
    Promise.resolve().then(()=>hydrateMedia(card)).catch(()=>{});return true};
   paint();const timer=setInterval(()=>{if(!paint())clearInterval(timer)},15000);
  }
 
  async function challenge(side,alive){
-  const C=window.BatChallenges;if(!C)return;let list=[];try{list=await call('challenges')}catch{list=[]}
+  const C=window.BatChallenges;if(!C)return;let list=[];try{list=await cached('challenges',()=>call('challenges'))}catch{list=[]}
   if(!alive())return;const active=(Array.isArray(list)?list:[]).find(c=>c&&c.status==='active');if(!active)return;
   const d=C.describe(active),card=document.createElement('section');card.className='home-side-card home-v4-challenge';
   card.innerHTML=`<span class="eyebrow">DESAFIO${d.status?' · '+esc(d.status.toUpperCase()):''}</span><b>${esc(d.title||'Desafio entre amigos')}</b><div class="home-v4-duel"><span>Você</span><span class="home-v4-bar"><i style="width:${d.mePct}%"></i></span><strong>${esc(d.me)}</strong></div><div class="home-v4-duel them"><span>${esc(d.friend)}</span><span class="home-v4-bar tone-pink"><i style="width:${d.themPct}%"></i></span><strong>${esc(d.them)}</strong></div>`;
@@ -81,7 +86,7 @@
  }
 
  async function activity(side,alive){
-  let rows=[];try{rows=await call('community',{input:{op:'game_feed',action:'list',data:{}}})}catch{rows=[]}
+  let rows=[];try{rows=await cached('feed',()=>call('community',{input:{op:'game_feed',action:'list',data:{}}}))}catch{rows=[]}
   if(!alive())return;rows=(Array.isArray(rows)?rows:[]).filter(r=>r&&String(r.user_id)!==String(state.userId)).slice(0,3);if(!rows.length)return;
   const model=window.BatGameFeed,card=document.createElement('section');card.className='home-side-card home-v4-activity';
   card.innerHTML=`<header><h3>Atividade</h3><button type="button" class="link-button" data-feed-all>Ver feed</button></header>`+rows.map(r=>{const act=model?model.action(r):'',tone=/platin|zerou/i.test(act)?'gold':'accent';return `<p><b>${esc(r.author?.nome||'Amigo')}</b> ${esc(act.toLowerCase())} <span class="tone-${tone}">${esc(r.title?.nome||'um jogo')}</span><small>${esc(ago(r.created_at))}</small></p>`}).join('');

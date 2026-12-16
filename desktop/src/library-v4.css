@@ -118,6 +118,11 @@ body.refined-ui #content.library-v4 .cavern-lib-tabs button.active {
   background: #0b0e15b3; color: #cfd6e2;
 }
 #content.library-v4 #libraryGroups .reference-card:hover .card-open { top: auto; bottom: 10px; }
+.library-v4-ach { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.library-v4-ach small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.library-v4-ach .library-v4-bar { flex: 1; margin: 0; }
+.library-v4-ach.tone-gold i { background: var(--v4-gold, #facc15); }
+.library-v4-ach.tone-pink i { background: var(--v4-pink, #f472b6); }
 .library-v4-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .library-v4-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .library-v4-bar.tone-gold i { background: var(--v4-gold, #facc15); }

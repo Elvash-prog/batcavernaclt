@@ -38,4 +38,27 @@
    actions.querySelector('#editInformation')?.classList.replace('primary','secondary');
   }
  });
+ // Editor 4.0: a capa do título abre a coluna da esquerda (com a busca no catálogo); abas e campos à direita.
+ if(typeof openItemEditor==='function'){
+  const baseEditor=openItemEditor;
+  openItemEditor=function(...args){
+   const result=baseEditor.apply(this,args);
+   const f=document.querySelector('.editor-overlay:last-of-type form.item-editor-modern');
+   if(!f||f.classList.contains('editor-v4'))return result;
+   f.classList.add('editor-v4');f.parentElement?.classList.add('editor-v4-overlay');
+   const search=f.querySelector(':scope>.catalog-search'),preview=f.querySelector('#itemCoverPreview');
+   const side=document.createElement('aside');side.className='editor-v4-side';
+   const figure=document.createElement('figure');figure.className='editor-v4-poster';
+   const img=document.createElement('img');img.alt='';img.decoding='async';
+   const empty=document.createElement('figcaption');empty.textContent='Sem capa ainda';
+   figure.append(img,empty);side.append(figure);
+   const sync=()=>{const src=preview?.getAttribute('src')||'';const ok=!!src&&!/^(about:blank|undefined|null)?$/.test(src);
+    img.dataset.sensitive=preview?.dataset.sensitive||'0';if(ok&&img.getAttribute('src')!==src)img.src=src;figure.classList.toggle('is-empty',!ok)};
+   img.onerror=()=>figure.classList.add('is-empty');img.onload=()=>figure.classList.remove('is-empty');
+   sync();if(preview)new MutationObserver(sync).observe(preview,{attributes:true,attributeFilter:['src','data-sensitive']});
+   if(search){search.before(side);side.append(search)}else f.querySelector(':scope>header')?.after(side);
+   const small=f.querySelector(':scope>header small');if(small)small.textContent=small.textContent.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
+   return result;
+  };
+ }
 })();
