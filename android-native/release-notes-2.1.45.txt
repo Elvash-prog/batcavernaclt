@@ -1,0 +1,3 @@
+Caça às conquistas:
+- Novo cartão "Caça às conquistas" em Seu ritmo, no Início: sua média de conquistas da Steam, quantos jogos você completou e o jogo mais perto dos 100%.
+- "Ver todas as conquistas" abre a lista completa separada em "Quase lá" (75% ou mais), "Em andamento" e "Completos". Toque em um jogo para ver as conquistas dele.
