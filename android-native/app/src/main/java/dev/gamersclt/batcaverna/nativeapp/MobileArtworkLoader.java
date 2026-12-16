@@ -9,6 +9,8 @@ final class MobileArtworkLoader {
  private static final class Target {final WeakReference<ImageView> view;final String fallback;final Object ticket;Target(ImageView image,String source){view=new WeakReference<>(image);fallback=source;ticket=image.getTag();}}
  private static final LruCache<String,String> CACHE=new LruCache<>(128);
  private static final Map<String,List<Target>> PENDING=new HashMap<>();
+ private static final long MISS_RETRY_MS=30*60*1000L;
+ private static final LruCache<String,Long> MISSES=new LruCache<>(256);
  private static void steamFallback(ImageView image,JSONObject item){
   String key="steam:"+SteamMetadataPolicy.key(item.optString("nome"));String cached=CACHE.get(key);
   if(cached!=null){if(!cached.isEmpty())AccountImageLoader.loadArtwork(image,cached,item.optString("capa"));return;}
@@ -41,13 +43,17 @@ final class MobileArtworkLoader {
  static void lookup(ImageView image,JSONObject item,boolean media,boolean vertical){
   String fallback=item.optString("capa");
   android.content.SharedPreferences prefs=SessionPreferences.get(image.getContext());String owner=prefs.getString("user_id",""),choice=choiceKey(item,media,vertical),key=owner+":"+choice;
-  String cached=saved(prefs,owner,choice);if(cached!=null){display(image,item,media,vertical,cached);return;}
+  // Escolha vazia gravada por versões antigas (ex.: busca bloqueada) não vale mais: tenta de novo.
+  String cached=saved(prefs,owner,choice);if(cached!=null&&!cached.isEmpty()){display(image,item,media,vertical,cached);return;}
+  // Sem arte na última busca: mostra a capa salva e só busca de novo depois de 30 minutos.
+  Long missed=MISSES.get(key);if(missed!=null&&System.currentTimeMillis()-missed<MISS_RETRY_MS){display(image,item,media,vertical,"");return;}
   image.setTag(new Object());
   List<Target> waiting=PENDING.get(key);if(waiting!=null){waiting.add(new Target(image,fallback));return;}
   waiting=new ArrayList<>();waiting.add(new Target(image,fallback));PENDING.put(key,waiting);
   AccountRepository.Callback complete=(rows,error)->{
    List<Target> targets=PENDING.remove(key);if(!owner.equals(prefs.getString("user_id","")))return;
-   String source="";if(error==null&&rows!=null){source=MobileCoverPolicy.artwork(rows,item.optString("nome"),item.optString("ano"),media,vertical);remember(prefs,owner,choice,source);if(rows.length()==0||!rows.optJSONObject(0).optBoolean("_singleOrientation"))remember(prefs,owner,choiceKey(item,media,!vertical),MobileCoverPolicy.artwork(rows,item.optString("nome"),item.optString("ano"),media,!vertical));}
+   String source="";if(error==null&&rows!=null){source=MobileCoverPolicy.artwork(rows,item.optString("nome"),item.optString("ano"),media,vertical);if(!source.isEmpty())remember(prefs,owner,choice,source);if(rows.length()==0||!rows.optJSONObject(0).optBoolean("_singleOrientation")){String other=MobileCoverPolicy.artwork(rows,item.optString("nome"),item.optString("ano"),media,!vertical);if(!other.isEmpty())remember(prefs,owner,choiceKey(item,media,!vertical),other);}}
+   if(source.isEmpty())MISSES.put(key,System.currentTimeMillis());else MISSES.remove(key);
    if(targets!=null)for(Target target:targets){ImageView view=target.view.get();if(view!=null&&view.getTag()==target.ticket)display(view,item,media,vertical,source);}
   };
   AccountRepository repo=new AccountRepository(image.getContext());if(media){repo.searchMedia(item.optString("nome"),LibraryCategory.classify(item.optString("tipo")).equals("filme")?0:1,complete);return;}
