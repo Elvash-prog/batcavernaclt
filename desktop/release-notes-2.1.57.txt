@@ -1,3 +1,0 @@
-Correção importante:
-- O app consultava a Steam sem parar, mesmo minimizado na bandeja, e estourava o limite diário da conta. Por isso apareciam "Muitas tentativas" nas recomendações e no Meu Retrô, e muitas capas ficavam pretas.
-- Agora as horas da Steam são sincronizadas só com a janela aberta, uma volta pela biblioteca a cada 3 horas, e o status "Jogando na Steam" é consultado a cada minuto (a cada 5 minutos com o app na bandeja).
