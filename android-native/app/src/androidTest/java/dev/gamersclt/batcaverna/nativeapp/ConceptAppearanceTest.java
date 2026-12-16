@@ -21,6 +21,8 @@ public final class ConceptAppearanceTest {
   Activity activity=getInstrumentation().startActivitySync(intent);
   try {
    getInstrumentation().waitForIdleSync();
+   // Desenho por software: a GPU simulada do emulador cai com estas telas (no aparelho não acontece).
+   getInstrumentation().runOnMainSync(()->activity.findViewById(android.R.id.content).setLayerType(View.LAYER_TYPE_SOFTWARE,null));
    MobileArtworkLoader.previewOffline=true;
    final org.json.JSONArray conceptGames=new org.json.JSONArray("[{\"id\":\"c1\",\"nome\":\"Hollow Knight: Silksong\",\"categoria\":\"jogos\",\"status\":\"🎮 Jogando\",\"horas\":12,\"conquistas\":71,\"plataforma\":\"💻 PC\"},{\"id\":\"c2\",\"nome\":\"Celeste\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":75.6},{\"id\":\"c3\",\"nome\":\"Hades II\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":45},{\"id\":\"c4\",\"nome\":\"Elden Ring\",\"categoria\":\"jogos\",\"status\":\"✅ Zerado\",\"conquistas\":100},{\"id\":\"c5\",\"nome\":\"Dave the Diver\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"horas\":4,\"conquistas\":88},{\"id\":\"c6\",\"nome\":\"Balatro\",\"categoria\":\"jogos\",\"status\":\"🎮 Em Progresso\",\"conquistas\":22}]");
    final LinearLayout[] conceptHome=new LinearLayout[1];
