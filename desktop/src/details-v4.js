@@ -56,7 +56,7 @@
     img.dataset.sensitive=preview?.dataset.sensitive||'0';if(ok&&img.getAttribute('src')!==src)img.src=src;figure.classList.toggle('is-empty',!ok)};
    img.onerror=()=>figure.classList.add('is-empty');img.onload=()=>figure.classList.remove('is-empty');
    sync();if(preview)new MutationObserver(sync).observe(preview,{attributes:true,attributeFilter:['src','data-sensitive']});
-   if(search){search.before(side);side.append(search)}else f.querySelector(':scope>header')?.after(side);
+   (search||f.querySelector(':scope>header'))?.after(side);
    const small=f.querySelector(':scope>header small');if(small)small.textContent=small.textContent.trim().toLowerCase().replace(/^./,c=>c.toUpperCase());
    return result;
   };

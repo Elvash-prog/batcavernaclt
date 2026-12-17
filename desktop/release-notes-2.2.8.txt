@@ -1,0 +1,5 @@
+BatCaverna 2.2.8
+- Amigos no painel lateral: a tela de Amigos saiu. O botão "Amigos" da barra lateral abre o painel com todos os seus amigos (online e offline), o botão "＋ Adicionar amigo" e os seus grupos, com o botão de criar grupo.
+- "Ver meus amigos", os convites de amizade e o "voltar" do chat agora abrem esse painel.
+- Editor de jogos: a busca na IGDB voltou a ocupar a largura toda, com os resultados legíveis. A capa fica embaixo, ao lado dos campos.
+- Perfil: a foto de capa volta a ocupar o cartão inteiro, sem a faixa escura embaixo.

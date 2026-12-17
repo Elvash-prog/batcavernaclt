@@ -96,6 +96,7 @@ renderFriends=async function(){
  $('#unifiedAddFriend').onclick=openFriendSearch;
  $('#compactFriendsSearch').oninput=event=>{const query=event.target.value.trim().toLocaleLowerCase('pt-BR');let visible=0;rows.querySelectorAll('.friend-card').forEach(card=>{card.hidden=!card.textContent.toLocaleLowerCase('pt-BR').includes(query);if(!card.hidden)visible++;});$('#compactFriendsEmpty').hidden=visible>0||!query;};
 };
+window.batcavernaOpenFriendSearch=()=>openFriendSearch();
 function openFriendSearch(){
  $('.friend-search-overlay')?.remove();
  const overlay=document.createElement('div');overlay.className='editor-overlay friend-search-overlay';
