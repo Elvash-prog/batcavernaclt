@@ -76,7 +76,7 @@ O responsável gerou uma chave de backup com validade até 23/10/2028, exportou 
 
 `backup.py --recipient-file CAMINHO_PUBLICO.asc --output CAMINHO_EXTERNO.tar.gz.gpg` permite criptografia desassistida. O script verifica o pacote em claro antes da criptografia e retorna `decryption_verified: false` nesse modo: um runner que possui apenas a chave pública não pode comprovar a descriptografia do resultado. Baixar e descriptografar a primeira cópia produzida pela automação no computador do responsável, conferir os hashes e repetir ensaios periodicamente. O modo manual por senha mantém a verificação de descriptografia e retorna `decryption_verified: true`.
 
-O responsável escolheu sete cópias diárias em 24/10/2026. A pasta privada do Meu Drive e as sete reservas pertencem ao responsável; somente ele e a conta de serviço de backup podem acessá-las. O fluxo atualiza os arquivos existentes, sem criar arquivos pertencentes à conta de serviço e sem alterar compartilhamentos. Nunca usar a pasta pública de instaladores.
+O responsável escolheu sete cópias diárias em 24/10/2026. A pasta privada do Meu Drive e as sete reservas pertencem ao responsável; somente ele e a conta de serviço de backup podem acessá-las. O fluxo atualiza os arquivos existentes, sem criar arquivos pertencentes à conta de serviço e sem alterar compartilhamentos. As reservas são localizadas pelo nome exato (`BatCaverna-backup-slot-01.txt` a `-07`, ou `.tar.gz.gpg` depois do primeiro uso) dentro da pasta; se sumirem, basta o responsável criar de novo os sete arquivos vazios na pasta. Nunca usar a pasta pública de instaladores.
 
 ## Workflow privado e primeira execução
 

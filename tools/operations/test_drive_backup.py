@@ -10,6 +10,18 @@ import drive_backup as db
 
 
 class DriveBackupTests(unittest.TestCase):
+    def setUp(self):
+        db.SLOTS[:] = [f'slot-id-{n}' for n in range(1, db.SLOT_COUNT + 1)]
+
+    def test_discovers_slots_by_exact_name_and_rejects_missing_or_duplicate(self):
+        files = [{'id': f'x{n}', 'name': f'BatCaverna-backup-slot-{n:02d}.txt'} for n in range(7, 0, -1)]
+        files.append({'id': 'other', 'name': 'anotacoes.txt'})
+        self.assertEqual(db.discover_slots(files), [f'x{n}' for n in range(1, 8)])
+        with self.assertRaisesRegex(RuntimeError, '03'):
+            db.discover_slots([f for f in files if f['id'] != 'x3'])
+        with self.assertRaisesRegex(RuntimeError, 'duplicada'):
+            db.discover_slots(files + [{'id': 'y', 'name': 'BatCaverna-backup-slot-02.tar.gz.gpg'}])
+
     def slot(self, number=1, date=None):
         return {'id': db.SLOTS[number - 1], 'name': f'BatCaverna-backup-slot-{number:02d}.txt',
                 'mimeType': 'text/plain', 'parents': [db.FOLDER], 'trashed': False,
