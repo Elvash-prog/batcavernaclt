@@ -659,3 +659,10 @@ test('desktop 2.2.15: capas completas na indicação e trocas de aba sem esperas
  assert.match(polish,/void xapi\(\{op:'ranking'\}\)/,'ranking não segura a troca de aba');
  assert.match(home,/void call\('play_summary'\)/,'meta do ano não segura a troca de aba');
 });
+
+test('desktop 2.2.16: avatar do parceiro da retrospectiva usa URL assinada (bucket privado)',()=>{
+ const retro=read('src/retrospective.js');
+ assert.match(retro,/retro-partner"><img alt="" src="icon\.png" data-private-src=/);
+ assert.match(retro,/hydrateMedia\(content\)/);
+ assert.doesNotMatch(retro,/ src="\$\{esc\(data\.social\.partner\.avatar/);
+});
