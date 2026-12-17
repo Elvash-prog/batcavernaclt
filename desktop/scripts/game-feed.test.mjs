@@ -5,3 +5,8 @@ test('a shared game never inherits another person’s item ID or private progres
 test('cursor preserves timestamp ties and bigint precision',()=>assert.deepEqual(model.cursor({id:'9007199254740993',created_at:'2026-11-09T12:00:00Z'}),{before_id:'9007199254740993',before_time:'2026-11-09T12:00:00Z'}));
 test('reações listam os seis emojis com contagem e a minha marcada',()=>{const list=model.reactions({reactions:{'🔥':2,'❤️':1},my_reaction:'🔥'});assert.deepEqual(list.map(r=>r.emoji),['❤️','🔥','👏','🎉','😮','😂']);assert.deepEqual(list.find(r=>r.emoji==='🔥'),{emoji:'🔥',count:2,mine:true});assert.equal(list.find(r=>r.emoji==='👏').count,0)});
 test('zerar e platinar ganham destaque de conquista',()=>{assert.equal(model.highlight({status:'🏆 100% (Platina)'}),'platinum');assert.equal(model.highlight({status:'✅ Zerado'}),'finished');assert.equal(model.highlight({status:'📌 Backlog',meta:{acao:'adicionou'}}),'')});
+test('resume a semana da turma pelos últimos 7 dias',()=>{
+ const now=Date.parse('2026-12-17T12:00:00Z');
+ const w=model.week([{meta:{acao:'finished'},created_at:'2026-12-16T10:00:00Z'},{meta:{acao:'started'},created_at:'2026-12-15T10:00:00Z'},{meta:{acao:'started'},created_at:'2026-12-01T10:00:00Z'},{status:'🏆 Platinado',created_at:'2026-12-17T08:00:00Z'},{meta:{acao:'recommend'},created_at:'2026-12-12T10:00:00Z'},{meta:{acao:'adicionou'},created_at:'2026-12-16T10:00:00Z'},{meta:{acao:'finished'},created_at:'x'}],now);
+ assert.deepEqual({...w},{finished:1,started:1,recommend:1,platinum:1});
+});
