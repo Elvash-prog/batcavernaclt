@@ -72,6 +72,7 @@ import './social-v4.css';
 import './lists-v4.css';
 import './clubs-v4.css';
 import './recommend-v4.css';
+import './settings-v4.css';
 import refinedShell from './refined-shell.js?url';
 import retrospective from './retrospective.js?url';
 import rhythm from './rhythm.js?url';
