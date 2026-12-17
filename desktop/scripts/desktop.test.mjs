@@ -640,3 +640,12 @@ test('sessões fecham na troca de jogo e repetem o mesmo identificador após fal
 
 
 test('desktop, Android and website share the canonical application PNG',()=>{const canonical=fs.readFileSync(new URL('../src/icon.png',import.meta.url));assert.equal(canonical.subarray(1,4).toString(),'PNG');for(const path of ['../../android-native/app/src/main/res/drawable-nodpi/app_icon.png','../../public/marketing/icon.png'])assert.deepEqual(fs.readFileSync(new URL(path,import.meta.url)),canonical);});
+
+test('desktop 2.2.14: sino do início abre notificações e chat abre direto nas conversas',()=>{
+ const redesign=read('src/redesign.js'),home=read('src/home-v3.js'),chat=read('src/chat-v4.js'),journey=read('src/journey.js');
+ assert.match(redesign,/closest\('#notificationPopup,#notificationBell,\.home-v4-bell'\)/,'clique no sino do início não pode fechar o popup que ele abriu');
+ assert.match(home,/new MutationObserver\(/,'contador do sino do início acompanha as notificações');
+ for(const marker of ["view==='chat'&&target()==='lobby'",'batcavernaChooseChat','chat-v4-info','data-chat-recommend','data-chat-find',"op:'profile_bundle'"])assert.ok(chat.includes(marker),marker);
+ assert.match(journey,/window\.batcavernaRecommend=/);
+ assert.match(journey,/for\(const target of targets\)await feature\('recommend'/,'indicação para vários amigos');
+});

@@ -1,5 +1,0 @@
-BatCaverna CLT 2.2.13
-
-- Retrospectiva: a imagem salva agora inclui as capas dos jogos (Mais jogados e Zerados).
-- Retrospectiva: o rodapé "BatCaverna CLT" não sobrepõe mais a linha dos amigos.
-- Retrospectiva: nomes longos dos mais jogados quebram em duas linhas em vez de cortar.

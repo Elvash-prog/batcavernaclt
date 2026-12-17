@@ -1,0 +1,60 @@
+/* Conversas 4.0 (conceito K) */
+body #content#content>.chat-studio.chat-v4{grid-template-columns:280px minmax(0,1fr) 300px!important}
+body #content#content>.chat-studio.chat-v4.chat-v4-panel-off,
+body #content#content>.chat-studio.chat-v4.chat-v4-no-panel{grid-template-columns:280px minmax(0,1fr)!important}
+.chat-studio.chat-v4.chat-v4-panel-off .chat-v4-info,.chat-studio.chat-v4.chat-v4-no-panel .chat-v4-info{display:none}
+@media(max-width:1400px){body #content#content>.chat-studio.chat-v4{grid-template-columns:250px minmax(0,1fr) 260px!important}}
+@media(max-width:1150px){body #content#content>.chat-studio.chat-v4{grid-template-columns:230px minmax(0,1fr)!important}.chat-studio.chat-v4 .chat-v4-info{display:none}}
+
+/* Lista de conversas: prévia e horário */
+.chat-studio.chat-v4 [data-chat-user]{position:relative}
+.chat-studio.chat-v4 .chat-v4-last{display:block;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px}
+.chat-studio.chat-v4 .chat-v4-time{position:absolute;top:10px;right:10px;font-size:10.5px;color:var(--muted)}
+.chat-studio.chat-v4 [data-chat-user]:has(.chat-v4-time) .chat-contact-copy strong{padding-right:38px}
+.chat-studio.chat-v4 .chat-v4-playing .chat-contact-copy small{color:#4ade80}
+
+/* Cabeçalho: busca e ações */
+.chat-studio.chat-v4 .conversation>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body #content#content .chat-studio.chat-v4 .chat-v4-tools{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin-left:auto;width:auto!important;height:auto!important;grid-template-columns:none!important}
+.chat-v4-tools .icon-button{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.chat-v4-tools .icon-button svg{width:18px;height:18px}
+.chat-v4-tools .icon-button:hover,.chat-v4-tools [aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent)}
+.chat-v4-find:not([hidden]){display:flex;align-items:center;gap:6px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:10px;height:36px}
+body #content#content .chat-v4-find input{outline:none!important;width:200px;border:0!important;background:transparent!important;height:32px;padding:0!important;box-shadow:none!important}
+.chat-v4-find span{font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:0}
+.chat-v4-find .icon-button{width:28px;height:28px;border:0}
+#liveMessages article.message.chat-v4-hit{outline:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+#liveMessages article.message.chat-v4-current{outline:2px solid var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+/* Fotos com tamanho contido */
+body #content#content .chat-studio.chat-v4 #liveMessages img.message-media{max-width:min(260px,100%)!important;max-height:200px!important;object-fit:cover!important;border-radius:12px}
+body #content#content .chat-studio.chat-v4 #liveMessages .message.has-media{max-width:290px}
+
+/* Compositor: Indicar jogo */
+.chat-studio.chat-v4 .chat-v4-recommend{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chat-studio.chat-v4 .chat-v4-recommend svg{width:16px;height:16px;color:var(--accent)}
+.chat-studio.chat-v4 .chat-v4-recommend:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* Painel do amigo */
+.chat-v4-info{display:flex;flex-direction:column;gap:18px;padding:22px 18px;border-left:1px solid var(--line);overflow-y:auto;min-height:0;background:color-mix(in srgb,var(--panel) 80%,transparent)}
+.chat-v4-who{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.chat-v4-who img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.chat-v4-who strong{font-size:17px;margin-top:4px}
+.chat-v4-status{font-size:12px;color:var(--muted)}
+.chat-v4-status.online{color:#4ade80}
+.chat-v4-actions{display:flex;gap:8px;margin-top:8px;width:100%}
+.chat-v4-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 10px;font-size:12.5px}
+.chat-v4-actions svg{width:15px;height:15px}
+.chat-v4-info h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chat-v4-info h4 span{color:var(--accent);letter-spacing:0}
+.chat-v4-now div{padding:12px;border-radius:12px;background:linear-gradient(120deg,rgba(34,197,94,.16),transparent);border:1px solid rgba(34,197,94,.3);font-weight:600;font-size:13px}
+.chat-v4-common{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chat-v4-common button{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:transparent;color:var(--text);cursor:pointer;text-align:left;min-width:0}
+.chat-v4-common img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:var(--line)}
+.chat-v4-common span{font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-v4-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chat-v4-photos button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:var(--line)}
+.chat-v4-photos img{width:100%;height:100%;object-fit:cover;display:block}
+.chat-v4-muted{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+.chat-v4-friends{display:inline-flex;align-items:center;gap:6px;align-self:center;margin-top:auto;font-size:12.5px;color:var(--muted)!important;background:transparent;border:0;cursor:pointer}
+.chat-v4-friends svg{width:16px;height:16px}
