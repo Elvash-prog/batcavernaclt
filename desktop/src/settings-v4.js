@@ -28,7 +28,7 @@
  const pause=()=>new Promise(r=>setTimeout(r,0));
  const features=(action,data={})=>call('community',{input:{op:'features',action,data}});
  const base=renderSettings;
- let generation=0,interaction=null;
+ let generation=0,interaction=null,busy=null;
 
  async function renderTab(tab){
   state.settingsTab=tab==='credits'?'account':tab;
@@ -107,17 +107,24 @@
  renderSettings=async function(...args){
   // Cada chamada nova vence: a anterior percebe e para sem mexer na tela.
   const my=++generation,stale=()=>my!==generation||state.current!=='settings';
+  const run=paint(my,stale,args);busy=run.catch(()=>{});return run;
+ };
+ async function paint(my,stale,args){
   const content=document.querySelector('#content');if(!content)return base(...args);
   const current=content.querySelector(':scope>.settings-v4');
   const recent=interaction&&Date.now()-interaction.at<8000?interaction.tab:null;
   const start=state.settingsTab;
   if(current&&recent&&state.current==='settings'){
    // Só a seção mexida é montada de novo, com a página congelada na frente.
-   interaction=null;const frozen=freeze(current,content);
+   interaction=null;
+   // A seção que será refeita vira só imagem (sem ids e inerte): nunca há dois controles iguais na tela.
+   const live=current.querySelector('#settings-v4-'+recent),ghost=live?.cloneNode(true);
+   if(ghost){ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));ghost.inert=true;live.replaceWith(ghost);}
+   const frozen=freeze(current,content);
    try{
     const panel=await renderTab(recent);
     if(stale()){frozen.cover.remove();if(my===generation)content.classList.remove('settings-v4-building');return;}
-    const old=current.querySelector('#settings-v4-'+recent);if(panel&&old)old.replaceWith(section(recent,panel));
+    if(ghost)ghost.replaceWith(panel?section(recent,panel):live);
     thaw(frozen,current,content);state.settingsTab=recent==='credits'?start:recent;
    }catch(error){frozen.cover.remove();content.classList.remove('settings-v4-building');throw error;}
    return;
@@ -131,6 +138,15 @@
    const focus=TABS.some(t=>t[0]===start)&&start!=='account'?root.querySelector('#settings-v4-'+start):null;
    content.scrollTop=0;if(focus)focus.scrollIntoView({block:'start'});
   }finally{if(my===generation)content.classList.remove('settings-v4-building');}
- };
+ }
+ // Trocar de tela espera a montagem das configurações em curso (até 3 s): ela escreve em #content
+ // e não pode cair por cima da tela nova.
+ if(typeof navigate==='function'){
+  const baseNavigate=navigate;
+  navigate=async function(...args){
+   if(busy)await Promise.race([busy,new Promise(r=>setTimeout(r,3000))]);
+   return baseNavigate.apply(this,args);
+  };
+ }
  window.batcavernaSettingsV4={tabs:TABS.map(t=>t[0])};
 })();
