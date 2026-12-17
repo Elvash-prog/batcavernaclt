@@ -1,7 +1,0 @@
-BatCaverna CLT 2.2.16
-
-Correções
-- Retrospectiva: a foto do "Parceiro do ano" agora carrega (antes ficava quebrada porque as fotos de perfil são privadas).
-
-Manutenção
-- Backup automático: o diagnóstico do Google Drive mostra o código do erro, sem expor dados.

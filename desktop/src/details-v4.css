@@ -14,8 +14,7 @@
 .detail-v4-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .detail-v4-chips span {
   padding: 5px 11px; border-radius: 99px; font-size: 12px; color: #cfd6e2;
-  background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
 }
 .detail-v4-chips span[class^="tone-"] { font-weight: 700; font-size: 11px; letter-spacing: .06em; color: #07111c; border-color: transparent; }
 .detail-v4-chips .tone-accent { background: var(--accent); }
@@ -57,7 +56,6 @@
 .reference-detail.detail-v4 .detail-tabs { background: color-mix(in srgb, var(--panel) 82%, transparent) !important; border: 1px solid var(--line) !important; }
 
 /* Editor 4.0 — capa à esquerda, abas em pílulas e campos em painéis à direita. */
-.editor-overlay.editor-v4-overlay { backdrop-filter: blur(6px); }
 .editor-overlay form.item-editor-modern.editor-v4 {
   --ed-radius: 14px;
   width: min(1120px, 94vw); max-width: none; max-height: min(880px, 92vh); padding: 0; overflow: hidden auto;
@@ -138,7 +136,7 @@
 .item-editor-modern.editor-v4 > footer {
   grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 3; margin: 24px 0 0 !important; padding: 16px 32px !important;
   display: flex; justify-content: space-between; align-items: center;
-  background: color-mix(in srgb, var(--panel) 92%, transparent) !important; backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 97%, transparent) !important; border-top: 1px solid var(--line);
 }
 .item-editor-modern.editor-v4 > footer button { min-height: 42px; padding: 0 22px; border-radius: 999px; font-weight: 650; }
 .item-editor-modern.editor-v4 > footer > div { display: flex; gap: 10px; }
@@ -153,3 +151,8 @@
   .item-editor-modern.editor-v4 > header, .item-editor-modern.editor-v4 > footer { padding-inline: 20px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .item-editor-modern.editor-v4 * { transition: none !important; } }
+
+/* Desempenho 2.2.17 — desfoque atrás do modal recalculava a tela inteira a cada quadro de rolagem. */
+body .editor-overlay { backdrop-filter: none !important; background: rgba(4, 6, 12, .86) !important; }
+.reference-detail.detail-v4 { overscroll-behavior: contain; }
+.reference-detail.detail-v4::before { will-change: transform; transform: translateZ(0); }

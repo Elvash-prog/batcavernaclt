@@ -666,3 +666,14 @@ test('desktop 2.2.16: avatar do parceiro da retrospectiva usa URL assinada (buck
  assert.match(retro,/hydrateMedia\(content\)/);
  assert.doesNotMatch(retro,/ src="\$\{esc\(data\.social\.partner\.avatar/);
 });
+
+test('desktop 2.2.17: sorteio na biblioteca, selo da capa sem pílula repetida e detalhes sem desfoque de fundo',()=>{
+ const lib=read('src/library-v4.js'),libCss=read('src/library-v4.css'),rhythm=read('src/rhythm.js'),details=read('src/details-v4.css');
+ assert.doesNotMatch(rhythm,/\$\{raffleCard\(options\(list\)\)\}/,'sorteio saiu do início');
+ for(const marker of ['data-v4-raffle-form','data-pick-again','data-pick-clear','library-v4-unpicked','function platformOptions('])assert.ok(lib.includes(marker),marker);
+ assert.ok((lib.match(/'[^']+'/g)||[]).length>30,'lista com todas as plataformas');
+ assert.match(lib,/classList\.toggle\('v4-badged',!!b\)/);
+ assert.match(libCss,/\.v4-badged \.card-status/);
+ assert.match(details,/body \.editor-overlay \{ backdrop-filter: none !important;/,'desfoque atrás do modal travava a rolagem');
+ assert.doesNotMatch(details,/blur\(6px\)|blur\(10px\)/);
+});

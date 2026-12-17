@@ -133,7 +133,7 @@
    if(state.current!=='home'||!content.isConnected)return;content.querySelector('.rhythm-panel')?.remove();
    const panel=document.createElement('section');panel.className='rhythm-panel';panel.setAttribute('aria-label','Seu ritmo');
    const t=turn(list,data?.goals,data?.years),dismissed=(()=>{try{return localStorage.getItem('bc-year-turn-'+year)==='1'}catch{return false}})();
-   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2>${t&&!dismissed?turnCard(t):''}<div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${queueCard(list,data?.queue)}${raffleCard(options(list))}</div>`;
+   panel.innerHTML=`<h2 class="rhythm-title">Seu ritmo</h2>${t&&!dismissed?turnCard(t):''}<div class="rhythm-grid">${hoursCard(data,year)}${goalsCard(progress(list,data?.goals,year))}${queueCard(list,data?.queue)}</div>`;
    // Logo abaixo do resumo (ou do destaque), nunca dentro de um bloco recolhido.
    const anchor=content.querySelector(':scope>.studio-metrics')||content.querySelector(':scope>.home-summary')||content.querySelector(':scope>.dashboard-columns');anchor?anchor.after(panel):content.append(panel);
    wire(panel,year);
@@ -175,7 +175,7 @@
     try{const old=summary?.goals,goals=await call('save_goals',{input:{year,finish:t.suggestion,backlog:old&&old.backlog_goal!=null?Number(old.backlog_goal):null}});summary={...(summary||{}),goals};await mount(true)}
     catch(err){status.textContent=typeof failure==='function'?failure(err):'Não foi possível salvar a meta.';b.disabled=false}};}
   const raffleForm=panel.querySelector('.rhythm-raffle-form'),pick=panel.querySelector('.rhythm-pick');
-  raffleForm.onsubmit=e=>{e.preventDefault();const f=new FormData(raffleForm),filters={genre:f.get('genre')||'',platform:f.get('platform')||'',duration:f.get('duration')||''};last=raffle(games,filters,Math.random,last);showPick(pick,last,filters)};
+  if(raffleForm)raffleForm.onsubmit=e=>{e.preventDefault();const f=new FormData(raffleForm),filters={genre:f.get('genre')||'',platform:f.get('platform')||'',duration:f.get('duration')||''};last=raffle(games,filters,Math.random,last);showPick(pick,last,filters)};
  }
  // Perfil de amigo: comparar as duas bibliotecas.
  const compareRow=(g)=>{const a=g.me||{},b=g.friend||{},h=v=>Number(v)?fmt(v):'—',st=v=>esc(String(v||'—').replace(/^[^\p{L}\p{N}]+/u,''));return `<tr><th scope="row">${esc(g.nome)}</th><td>${st(a.status)}<small>${h(a.horas)}${a.data?` · ${esc(shortDate(a.data))}/${esc(String(a.data).slice(2,4))}`:''}</small></td><td>${st(b.status)}<small>${h(b.horas)}${b.data?` · ${esc(shortDate(b.data))}/${esc(String(b.data).slice(2,4))}`:''}</small></td></tr>`};
