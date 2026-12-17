@@ -98,7 +98,7 @@
   const rows=theirs.filter(x=>names.has(key(x.nome))).map(x=>({...names.get(key(x.nome)),friendStatus:x.status,friendHours:x.horas}));
   bundles.set(id,{at:Date.now(),rows});return rows;
  }
- function photos(){return [...document.querySelectorAll('#liveMessages .message-media')].filter(n=>!n.dataset.chatPreview).slice(-6).reverse()}
+ function photos(){return [...document.querySelectorAll('#liveMessages .message-media')].filter(n=>!n.dataset.chatPreview&&n.getAttribute('src')&&!/(^|\/)icon\.png$/.test(n.getAttribute('src'))).slice(-6).reverse()}
  async function paintPanel(){
   const shell=document.querySelector('.chat-studio');if(!shell)return;
   shell.classList.add('chat-v4');shell.classList.toggle('chat-v4-panel-off',!panelOpen());
@@ -115,11 +115,11 @@
    panel.querySelector('[data-chat-v4-profile]').onclick=()=>{state.profileUser=friend.id;navigate('profile')};
    panel.querySelector('[data-chat-v4-recommend]').onclick=recommend;
    panel.querySelector('[data-chat-v4-friends]').onclick=()=>navigate('friends');
-   common(id).then(rows=>{if(panel.dataset.friend!==id||!panel.isConnected)return;const box=panel.querySelector('.chat-v4-common');panel.querySelector('[data-common-count]').textContent=rows.length?String(rows.length):'';box.innerHTML=rows.length?rows.slice(0,6).map((g,i)=>`<button type="button" data-common="${i}" title="${esc(g.nome)}"><img src="icon.png" ${window.BatSensitive?.attrs?.(g)||''} data-cover="${esc(coverUrl(g.capa))}" data-cover-name="${esc(g.nome)}" data-cover-game="1" alt=""><span>${esc(g.nome)}</span></button>`).join(''):'<p class="chat-v4-muted">Nenhum jogo em comum ainda.</p>';hydrateCovers(box);box.querySelectorAll('[data-common]').forEach(b=>b.onclick=()=>window.batcavernaOpenDetails?.(rows[Number(b.dataset.common)]))});
+   common(id).then(rows=>{if(panel.dataset.friend!==id||!panel.isConnected)return;const box=panel.querySelector('.chat-v4-common');panel.querySelector('[data-common-count]').textContent=rows.length?String(rows.length):'';box.innerHTML=rows.length?rows.slice(0,6).map((g,i)=>`<button type="button" data-common="${i}" title="${esc(g.nome)}"><img src="icon.png" ${window.BatSensitive?.attrs?.(g)||''} data-cover="${esc(coverUrl(g.capa))}" data-cover-name="${esc(g.nome)}" data-cover-year="${esc(g.ano||'')}" data-cover-game="1" data-cover-kind="game" data-cover-format="poster" data-steam-appid="${esc(g.steam_appid||'')}" alt=""><span>${esc(g.nome)}</span></button>`).join(''):'<p class="chat-v4-muted">Nenhum jogo em comum ainda.</p>';hydrateCovers(box);box.querySelectorAll('[data-common]').forEach(b=>b.onclick=()=>window.batcavernaOpenDetails?.(rows[Number(b.dataset.common)]))});
   }
   const status=panel.querySelector('.chat-v4-status');status.textContent=p.text||'';status.classList.toggle('online',!!p.online);
   const now=panel.querySelector('.chat-v4-now');now.hidden=!playing;if(playing)now.querySelector('div').textContent=String(p.text).replace(/^jogando\s*/i,'');
-  const list=photos(),box=panel.querySelector('.chat-v4-photos'),sig=list.map(n=>n.dataset.chatMedia).join('|');
+  const list=photos(),box=panel.querySelector('.chat-v4-photos'),sig=list.map(n=>n.getAttribute('src')).join('|');
   if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=list.length?list.map((n,i)=>`<button type="button" data-photo="${i}" aria-label="Abrir foto"><img src="${esc(n.currentSrc||n.src)}" alt=""></button>`).join(''):'<p class="chat-v4-muted">Nenhuma foto por aqui.</p>';box.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{const n=list[Number(b.dataset.photo)];if(n?.isConnected){n.scrollIntoView({block:'center'});n.click()}})}
  }
 
@@ -130,7 +130,7 @@
   installSearch();installComposer();refresh();
   const back=document.querySelector('#chatBack');if(back){back.setAttribute('aria-label','Amigos');back.title='Amigos'}
   observer?.disconnect();const box=document.querySelector('#liveMessages');
-  if(box){observer=new MutationObserver(refresh);observer.observe(box,{childList:true,subtree:true})}
+  if(box){observer=new MutationObserver(refresh);observer.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})}
  }
  const baseChat=renderChat;
  renderChat=async function(...args){const result=await baseChat.apply(this,args);try{enhance()}catch{}return result};

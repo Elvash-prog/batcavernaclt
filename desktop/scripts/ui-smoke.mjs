@@ -60,6 +60,7 @@ try {
   await page.route("https://**", (r) => r.abort());
   await page.route('https://example.test/list-preview-*.jpg',route=>{const warm=route.request().url().includes('-2.');return route.fulfill({status:200,contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="${warm?'#642c62':'#164658'}"/><stop offset="1" stop-color="${warm?'#db8c63':'#253c5e'}"/></linearGradient></defs><rect width="600" height="450" fill="url(#a)"/><circle cx="440" cy="100" r="85" fill="#e7b677" opacity=".6"/><path d="M0 450 170 160 300 350 440 200 600 450Z" fill="#101925"/></svg>`});});
   if(process.env.DUMP_EXTRA_GAMES)await page.addInitScript(()=>{window.__dumpExtraGames=true});
+  if(process.env.DUMP_BIG)await page.addInitScript(()=>{window.__dumpBig=true});
   await page.addInitScript(() => {
     // Loading/error fixtures deliberately make navigation cold. Real refreshes and writes invalidate the cache separately.
     for(const key of ['holdLibraryPreparation','libraryFailure','libraryQueryRows','catalogLibraryRows','largeLibrary','delayLibrary','holdProfilePreparation']){let value;Object.defineProperty(window,key,{configurable:true,get:()=>value,set:next=>{value=next;window.batcavernaScreenCache?.invalidate();}});}
@@ -126,6 +127,7 @@ try {
         status: "🟦 Biblioteca Steam",
       },
     ];
+    if(window.__dumpBig)window.__pushBigRows=()=>rows.push(...Array.from({length:600},(_,i)=>({id:5000+i,nome:'Jogo grande '+i,categoria:'jogos',status:['🎮 Em Progresso','✅ Zerado','📌 Backlog'][i%3],conquistas:i%100,horas:i%80,steam_appid:300000+i,generos:['Ação','RPG'],updated_at:`2026-11-${String(1+i%28).padStart(2,'0')}T10:00:00Z`})));
     if(window.__dumpExtraGames)window.__pushDumpRows=()=>rows.push(...[['Celeste',75.6,12],['Hades II',45,18],['Dave the Diver',88,30],['Balatro',22,6],['Elden Ring',0,96]].map(([nome,conquistas,horas],i)=>({id:100+i,nome,categoria:'jogos',status:'🎮 Em Progresso',conquistas,horas,steam_appid:2000+i,updated_at:`2026-12-${10-i}T10:00:00Z`})));
     let messages = [
         {
@@ -238,7 +240,8 @@ try {
       core: {
         Channel: class { onmessage() {} },
         invoke: async (c, p) => {
-        if(window.navPerformanceTrack)(window.navPerformanceCalls||=[]).push({command:c,category:p?.category});
+        if(window.navPerformanceTrack)(window.navPerformanceCalls||=[]).push({command:c,category:p?.category,op:p?.input?.op||p?.input?.action||'',at:Math.round(performance.now()),stack:window.navPerformanceStack?String(new Error().stack).split('\n').slice(2,7).map(x=>x.replace(/https?:\/\/[^/]+\//,'').trim()).join(' < '):''});
+        if(window.navPerformanceDelayAll&&c!=='client_log')await new Promise(resolve=>setTimeout(resolve,window.navPerformanceDelayAll));
         if(window.navPerformanceDelay&&["library","dashboard","journey_stats","profile","notifications"].includes(c))await new Promise(resolve=>setTimeout(resolve,window.navPerformanceDelay));
         if(window.savedCoverProbe&&["cover_image","catalog","bright_api"].includes(c))window.savedCoverProbe.push({c,p});
         if(c==='desktop_layout'){window.layoutAccounts=window.layoutAccounts||{};const account=p.input?.owner||'test',layout=window.layoutAccounts[account]||{};if(p.input?.patch){for(const [key,value] of Object.entries(p.input.patch)){if(value===null)delete layout[key];else layout[key]=value;}window.layoutAccounts[account]=layout;window.saved.push({c,p});}return {layout:structuredClone(layout)};}
