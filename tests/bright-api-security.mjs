@@ -30,6 +30,7 @@ globalThis.fetch=async (url, options={})=>{
   if(u.pathname.includes('GetOwnedGames')||u.pathname.includes('GetRecentlyPlayedGames')) return json({response:{game_count:1,games:[{appid:42,name:'Safe Game',playtime_forever:mode==='precisetime'?223:120,playtime_2weeks:mode==='precisetime'?1:60}]}});
   if(u.pathname.includes('GetPlayerAchievements')&&mode==='privateach')return json({playerstats:{success:false}});
   if(u.pathname.includes('GetPlayerAchievements')) return json({playerstats:{achievements:[{apiname:'WIN',achieved:1}]}});
+  if(u.pathname.includes('GetGlobalAchievementPercentagesForApp')) return json({achievementpercentages:{achievements:[{name:'WIN',percent:12.345}]}});
   if(u.pathname.includes('GetSchemaForGame')) return json({game:{availableGameStats:{achievements:[{name:'WIN',displayName:'Win',icon:'https://images.test/win.png'}]}}});
   if(u.pathname.includes('appdetails')) return json({[u.searchParams.get('appids')]:{success:true,data:{name:mode==='adult'?'Hentai Game':'Safe Game',header_image:'https://images.test/game.jpg',is_free:false,price_overview:{initial:1000,final:0,discount_percent:100}}}});
   if(u.pathname.includes('storesearch')) return json({items:[{id:42,name:'Safe Game',tiny_image:'https://images.test/tiny.jpg'}]});
@@ -98,6 +99,7 @@ await check('Retro removal uses authenticated UID and excludes forged owner',asy
 await check('Retro removal rejects invalid ID before mutation',async()=>{assert.equal((await handler(req({op:'raSaveCollection',removeGameId:-1}))).status,400);assert.ok(!calls.some(x=>x.u.pathname.includes('clt_retro_mutate')));});
 await check('Retro conflicting actions rejected',async()=>{assert.equal((await handler(req({op:'raSaveCollection',removeGameId:7,gameId:8}))).status,400);});
 
+await check('achievement list carries global rarity',async()=>{const r=await handler(req({op:'conquistas',steamid:'76561198000000000',appid:42}));assert.equal(r.status,200);const body=await r.json();assert.equal(body.lista[0].raridade,12.3);assert.equal(body.lista[0].got,true);});
 await check('Steam progress uses authenticated owner and exact saved App ID',async()=>{const r=await handler(req({op:'steamSync',appids:[42],user_id:'someone-else',steamid:'76561198999999999'}));assert.equal(r.status,200);assert.equal((await r.json()).updated,1);const patch=JSON.parse(calls.find(x=>x.options.method==='PATCH').options.body);assert.equal(patch.conquistas,100);assert.ok(calls.some(x=>x.u.pathname.includes('GetPlayerAchievements')&&x.u.searchParams.get('steamid')==='76561198000000000'));});
 await check('private achievement progress leaves the stored percentage unchanged',async()=>{mode='privateach';const r=await handler(req({op:'steamSync',appids:[42]}));assert.equal(r.status,200);const patch=JSON.parse(calls.find(x=>x.options.method==='PATCH').options.body);assert.equal(patch.conquistas,undefined);});
 await check('Steam progress rejects excessive batches',async()=>{assert.equal((await handler(req({op:'steamSync',appids:[1,2,3,4,5,6]}))).status,400);});

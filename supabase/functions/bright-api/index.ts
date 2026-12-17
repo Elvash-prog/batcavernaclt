@@ -185,7 +185,7 @@ const getJson = async (u: string, h: HeadersInit = {}) => {
  if(provider)return providerRequests.request(provider,u,{headers:h,signal,read:(r:Response)=>readJson(r,8*1024*1024)});
  const r=await fetch(u,{headers:h,signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),redirect:'error'});if(!r.ok)throw new ApiError(502,'Serviço de jogos indisponível.');return readJson(r,8*1024*1024);
 };
-const st = (p: string) => {const schema=p.includes('GetSchemaForGame');return providerRequests.cached((schema?'steam-public:':'steam-account:'+uid+':')+p,schema?86400:p.includes('GetOwnedGames')?120:30,async()=>{const value=await getJson('https://api.steampowered.com'+p+(p.includes('?')?'&':'?')+'key='+STEAM+'&format=json');return schema?{game:{availableGameStats:{achievements:(value.game?.availableGameStats?.achievements||[]).map((a:any)=>({name:a.name,displayName:a.displayName,description:a.description,icon:a.icon,icongray:a.icongray}))}}}:value;},{publicMetadata:schema});};
+const st = (p: string) => {const global=p.includes('GetGlobalAchievementPercentagesForApp'),schema=p.includes('GetSchemaForGame')||global;return providerRequests.cached((schema?'steam-public:':'steam-account:'+uid+':')+p,global?21600:schema?86400:p.includes('GetOwnedGames')?120:30,async()=>{const value=await getJson('https://api.steampowered.com'+p+(p.includes('?')?'&':'?')+'key='+STEAM+'&format=json');if(global)return {achievementpercentages:{achievements:(value.achievementpercentages?.achievements||[]).map((a:any)=>({name:String(a.name||''),percent:Number(a.percent)}))}};return schema?{game:{availableGameStats:{achievements:(value.game?.availableGameStats?.achievements||[]).map((a:any)=>({name:a.name,displayName:a.displayName,description:a.description,icon:a.icon,icongray:a.icongray}))}}}:value;},{publicMetadata:schema});};
 const ra = (endpoint: string, params: Record<string,string|number>) => {
  if (!RA) throw new ApiError(503,'Integração RetroAchievements indisponível.');
  const q=new URLSearchParams({y:RA});for(const [key,value] of Object.entries(params))q.set(key,String(value));
@@ -318,8 +318,9 @@ async function resolver(entrada: string): Promise<string> {
         let player:any=null;
         if(b.steamid){try{const id=await resolver(b.steamid);player=(await st(`/ISteamUserStats/GetPlayerAchievements/v1/?steamid=${id}&appid=${app}&l=brazilian`)).playerstats}catch(error){if(error instanceof ProviderError&&error.status===429)throw error;}}
         const progressKnown=player?.success!==false&&Array.isArray(player?.achievements);
+        let rarity=new Map<string,number>();try{const g=await st(`/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=${app}`);rarity=new Map((g.achievementpercentages?.achievements??[]).filter((x:any)=>Number.isFinite(x.percent)).map((x:any)=>[x.name,Math.round(x.percent*10)/10]));}catch(error){if(error instanceof ProviderError&&error.status===429)throw error;}
         const unlocked=new Map((player?.achievements??[]).map((a:any)=>[a.apiname,a]));
-        const lista=(schema.game?.availableGameStats?.achievements??[]).map((a:any)=>{const p:any=unlocked.get(a.name);return {id:a.name,nome:a.displayName||a.name,desc:a.description||'',got:progressKnown?p?.achieved===1:null,quando:p?.unlocktime?new Date(p.unlocktime*1000).toISOString().slice(0,10):'',icon:a.icon||a.icongray,progressKnown}});
+        const lista=(schema.game?.availableGameStats?.achievements??[]).map((a:any)=>{const p:any=unlocked.get(a.name);return {id:a.name,nome:a.displayName||a.name,desc:a.description||'',got:progressKnown?p?.achieved===1:null,quando:p?.unlocktime?new Date(p.unlocktime*1000).toISOString().slice(0,10):'',icon:a.icon||a.icongray,raridade:rarity.has(a.name)?rarity.get(a.name):null,progressKnown}});
         out={lista,progressKnown,erro:lista.length?'':'Este jogo não disponibiliza conquistas na Steam.'};
         break;
       }

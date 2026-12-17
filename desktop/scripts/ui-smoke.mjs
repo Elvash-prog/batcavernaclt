@@ -77,7 +77,7 @@ try {
           "https://luoqlhgfmixvfqbfcdoc.supabase.co/storage/v1/object/public/avatars/test/banner.webp",
         status_personalizado: "online",
         bio: "Perfil de teste",
-        steam_id: "",
+        steam_id: window.__dumpExtraGames?"76561198000000001":"",
         retroachievements_user: "RetroTester",
         jogos_destaque: ["Jogo zerado"],
         conquistas_destaque: [0],
@@ -126,7 +126,7 @@ try {
         status: "🟦 Biblioteca Steam",
       },
     ];
-    if(window.__dumpExtraGames)window.__pushDumpRows=()=>rows.push(...[['Celeste',75.6,12],['Hades II',45,18],['Dave the Diver',88,30],['Balatro',22,6],['Elden Ring',0,96]].map(([nome,conquistas,horas],i)=>({id:100+i,nome,categoria:'jogos',status:'🎮 Em Progresso',conquistas,horas,updated_at:`2026-12-${10-i}T10:00:00Z`})));
+    if(window.__dumpExtraGames)window.__pushDumpRows=()=>rows.push(...[['Celeste',75.6,12],['Hades II',45,18],['Dave the Diver',88,30],['Balatro',22,6],['Elden Ring',0,96]].map(([nome,conquistas,horas],i)=>({id:100+i,nome,categoria:'jogos',status:'🎮 Em Progresso',conquistas,horas,steam_appid:2000+i,updated_at:`2026-12-${10-i}T10:00:00Z`})));
     let messages = [
         {
           id: "m1",
@@ -436,6 +436,7 @@ try {
           }
           if(c==='bright_api'&&p.input.op==='jogos')return {jogos:[{appid:123,nome:'Jogo Steam com muitas horas',horas:1234.567},{appid:124,nome:'Jogo Steam sem tempo',horas:0}]};
           if(c==='bright_api'&&p.input.op==='capas'&&p.input.nomes?.[0]==='Red Dead Redemption')return {capas:[null]};
+          if(c==='bright_api'&&p.input.op==='conquistas'&&window.__dumpExtraGames&&p.input.appid>=2000){const d=p.input.appid-2000;return {progressKnown:true,lista:[{id:'a',nome:'Primeiro passo',desc:'Termine o tutorial',got:true,quando:`2026-12-${String(16-d).padStart(2,'0')}`,raridade:71.2},{id:'b',nome:'Mestre das sombras',desc:'Derrote o chefe sem levar dano',got:true,quando:`2026-12-0${d+2}`,raridade:3.4},{id:'c',nome:'Colecionador',desc:'Encontre todos os itens escondidos',got:false,raridade:18.5},{id:'d',nome:'Velocista',desc:'Termine em menos de 2 horas',got:false,raridade:1.2},{id:'e',nome:'Explorador',desc:'Visite todas as áreas',got:false,raridade:42}]}}
           if (c === "bright_api" && p.input.op === "conquistas")
             return {
               lista: [

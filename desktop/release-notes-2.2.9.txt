@@ -1,0 +1,4 @@
+Conquistas 4.0
+- Nova tela de Conquistas: a próxima platina em destaque, com anel de progresso, capa e as conquistas que faltam (das mais fáceis para as mais raras, com a porcentagem de jogadores que já desbloquearam).
+- "Desbloqueadas recentemente": linha do tempo com as últimas conquistas dos seus jogos da Steam, com quando foram desbloqueadas e destaque dourado para as raras.
+- Indicadores de platinas, quase lá, em andamento e média, e filtros Em andamento / Platinas / Todos na lista de jogos.
