@@ -1,0 +1,60 @@
+/* Clube do mês 4.0 (conceito G): o jogo (ou a votação) em destaque, a turma ao lado e o histórico em capas. */
+.clubs-screen .clubs-page{max-width:1320px;gap:18px}
+#content#content .clubs-v4-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0;padding:0!important}
+#content#content .clubs-v4-head h2{margin:0;font-size:clamp(28px,2.4vw,36px);letter-spacing:-.01em}
+#content#content .clubs-v4-head p{margin:4px 0 0;font-size:14px;color:color-mix(in srgb,var(--text) 62%,transparent)}
+.clubs-v4-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clubs-v4-head .club-tabs{gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.clubs-v4-head .club-tabs button{border:0;padding:7px 14px;font-size:13px;font-weight:600}
+.clubs-v4-head .club-tabs button.active{background:var(--accent);color:var(--on-accent,#fff)}
+.clubs-v4-head [data-club-new]{min-height:40px;border-radius:12px}
+/* Cabeçalho do clube: discreto, acima do destaque */
+.clubs-page .club-head{padding:0;border:0;background:none;align-items:center}
+.clubs-page .club-head h2{display:none}
+.clubs-page .club-head small{display:none}
+.clubs-page .club-head-actions button{min-height:36px;padding:0 14px;border-radius:10px;font-size:13px}
+/* Destaque do jogo do mês */
+.clubs-page .club-winner{grid-template-columns:200px minmax(0,1fr) minmax(300px,380px);gap:28px;padding:26px;border-radius:24px;border:1px solid #6b2843;background:radial-gradient(circle at 10% 0,#ff5c9a33,transparent 45%),linear-gradient(135deg,#3a1626,color-mix(in srgb,#3a1626 55%,var(--panel)));color:#fff;align-items:stretch}
+.clubs-page .club-winner-art{align-self:start;border-radius:18px;box-shadow:0 18px 40px -14px #000d}
+.clubs-page .club-winner-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.clubs-page .club-winner-body>small{color:#ffc2d9;opacity:1;font-weight:700}
+.clubs-page .club-winner-body h3{margin:0;font-size:clamp(34px,3.4vw,52px);line-height:1.02;letter-spacing:-.02em}
+.clubs-page .club-winner-body>p{margin:0;color:#f1d6e1;opacity:1;font-size:14px}
+.club-chips{display:flex;flex-wrap:wrap;gap:8px}
+.club-chips span{padding:5px 12px;border-radius:999px;border:1px solid #6b2843;background:#00000040;color:#ffc2d9;font-size:12.5px;font-weight:600}
+.clubs-page .club-winner .club-meter{margin:4px 0 0;max-width:420px;background:#ffffff1a}
+.club-winner-actions{margin-top:auto;padding-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+.club-progress-panel{min-width:0;padding:18px;border-radius:18px;background:#00000038;display:flex;flex-direction:column;gap:12px}
+.club-progress-panel h4{margin:0;font-size:16px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.club-progress-panel h4 small{font-size:12.5px;font-weight:500;letter-spacing:0;opacity:.7}
+.clubs-page .club-progress-panel .club-progress{grid-template-columns:1fr;gap:10px}
+.clubs-page .club-progress-panel .club-progress-row{padding:0;background:none;border-left:0;gap:12px}
+.clubs-page .club-progress-panel .club-progress-row>span{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.clubs-page .club-progress-panel .club-progress-row small{font-size:12px;text-align:right}
+.club-stage-bar{grid-column:1/-1;display:block;height:6px;border-radius:99px;background:#ffffff1a;overflow:hidden}
+.club-stage-bar s{display:block;height:100%;border-radius:inherit;background:var(--accent);text-decoration:none}
+.club-progress-row[data-stage="platinum"] .club-stage-bar s,.club-progress-row[data-stage="finished"] .club-stage-bar s{background:var(--v4-gold,#facc15)}
+.club-progress-row[data-stage="platinum"] b,.club-progress-row[data-stage="finished"] b{color:var(--v4-gold,#facc15)}
+/* Votação em destaque */
+.clubs-page .club-vote{grid-template-columns:170px minmax(0,1fr);grid-template-areas:'art head' 'art list';gap:16px 26px;padding:24px;border-radius:24px;border:1px solid var(--v4-violet-line,#3b2f63);background:radial-gradient(circle at 8% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),linear-gradient(135deg,var(--v4-violet-bg,#1a1530),color-mix(in srgb,var(--v4-violet-bg,#1a1530) 55%,var(--panel)))}
+.club-vote-art{grid-area:art;align-self:start;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#00000040;display:grid;place-items:center;font-size:44px;box-shadow:0 16px 36px -14px #000d}
+.club-vote-art img{width:100%;height:100%;object-fit:cover;display:block}
+.clubs-page .club-vote .club-block-head{grid-area:head}
+.clubs-page .club-vote .club-block-head small{color:var(--v4-gold,#facc15);opacity:1;font-weight:700}
+.clubs-page .club-vote .club-block-head h3{font-size:clamp(24px,2.2vw,32px);margin:4px 0 6px}
+.clubs-page .club-vote .club-suggestions{grid-area:list;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.clubs-page .club-vote .club-suggestion{grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,#000 22%,transparent)}
+.clubs-page .club-vote .club-suggestion-art{grid-row:auto;width:52px}
+.clubs-page .club-vote .club-suggestion>button{grid-column:auto;align-self:center;border-radius:10px}
+.clubs-page .club-vote .club-vote-bar span{background:var(--accent)}
+.clubs-page .club-vote .club-suggestion.leading .club-vote-bar span{background:var(--v4-pink,#f472b6)}
+/* Histórico em capas */
+.clubs-page .club-history{padding:20px 22px;border-radius:20px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.club-history h4{margin:0 0 4px;font-size:17px}
+.clubs-page .club-history>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;overflow:visible}
+.clubs-page .club-history-item{width:auto;gap:4px}
+.clubs-page .club-history-item img{border-radius:12px}
+.clubs-page .club-history-item b{font-size:13px}
+@media (max-width:1180px){.clubs-page .club-winner{grid-template-columns:170px minmax(0,1fr)}.club-progress-panel{grid-column:1/-1}}
+@media (max-width:760px){.clubs-page .club-winner,.clubs-page .club-vote{grid-template-columns:1fr;grid-template-areas:'art' 'head' 'list'}.club-vote-art,.clubs-page .club-winner-art{max-width:160px}}
+.clubs-page :is(.club-progress-row small,.club-suggestion-body small,.club-progress-panel h4 small,.club-history-item small){letter-spacing:0}
