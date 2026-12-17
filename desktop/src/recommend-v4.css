@@ -1,0 +1,56 @@
+/* Indicações 4.0 (conceito H): caixa de entrada à esquerda, a indicação aberta à direita. */
+#content#content .recommend-v4-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;padding:0!important}
+#content#content .recommend-v4-head h2{margin:0;font-size:clamp(28px,2.4vw,36px);letter-spacing:-.01em}
+#content#content .recommend-v4-head p{margin:4px 0 0;font-size:14px;color:color-mix(in srgb,var(--text) 62%,transparent)}
+#content#content .recommend-v4-head .recommendation-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#content#content .recommend-v4-head input,#content#content .recommend-v4-head select{min-height:42px;border-radius:14px;background:var(--panel)}
+#content#content .recommend-v4-head input{width:220px}
+#content#content .recommend-v4-head .recommend-category{margin:0}
+#content#content .recommend-v4-head .recommend-category select{min-width:180px}
+#content#content .recommend-v4-head #newRecommendation{min-height:42px;border-radius:14px}
+.recommend-v4-layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.recommend-inbox{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);min-width:0}
+.recommend-inbox .recommend-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.recommend-inbox .recommend-tabs button{flex:1;min-height:0;padding:7px 10px;border-radius:999px;border:0!important;font-size:13px;font-weight:600;background:transparent!important}
+.recommend-inbox .recommend-tabs button.active{background:var(--accent)!important;color:var(--on-accent,#fff)!important}
+.recommend-inbox .recommendation-count{margin:4px 6px 0;font-size:12.5px;color:color-mix(in srgb,var(--text) 55%,transparent)}
+#content#content .recommend-inbox .recommendation-list{display:flex!important;flex-direction:column;gap:4px}
+#content#content .recommend-inbox .recommendation-card{grid-template-columns:44px minmax(0,1fr)!important;gap:12px;padding:10px 12px!important;border-radius:14px!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;cursor:pointer;align-items:center}
+#content#content .recommend-inbox .recommendation-card:hover{background:color-mix(in srgb,var(--text) 5%,transparent)!important}
+#content#content .recommend-inbox .recommendation-card.selected{border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
+#content#content .recommend-inbox .recommendation-card:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#content#content .recommend-inbox .recommendation-card .journey-cover{width:44px;height:58px;border-radius:8px;margin:0}
+.recommend-inbox .recommend-card-meta{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.recommend-inbox .recommend-card-meta small{color:color-mix(in srgb,var(--text) 62%,transparent);font-size:12.5px;letter-spacing:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommend-inbox .recommend-kind{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+#content#content .recommend-inbox .recommendation-card h3{margin:2px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#content#content .recommend-inbox .recommendation-card p{margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Indicação aberta */
+.recommend-detail{min-width:0;border-radius:24px;overflow:hidden;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);position:sticky;top:16px}
+.recommend-detail[hidden]{display:none}
+.recommend-detail-hero{display:flex;gap:26px;align-items:flex-end;padding:26px 28px;background:radial-gradient(circle at 10% 0,#f59e0b33,transparent 50%),linear-gradient(135deg,#2b1f10,color-mix(in srgb,#2b1f10 55%,var(--panel)))}
+.recommend-detail-hero .journey-cover{flex:0 0 150px;width:150px;height:200px;border-radius:16px;margin:0;overflow:hidden;box-shadow:0 16px 36px -14px #000d}
+.recommend-detail-hero .journey-cover img{width:100%;height:100%;object-fit:cover}
+.recommend-detail-hero>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+.recommend-detail-from{font-size:14px;color:#ffe0b0}
+.recommend-detail-hero h3{margin:0;font-size:clamp(30px,3vw,46px);line-height:1.02;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.recommend-chips{display:flex;flex-wrap:wrap;gap:8px}
+.recommend-chips span{padding:5px 12px;border-radius:999px;border:1px solid #5a4020;background:#00000040;color:#ffe0b0;font-size:12.5px;font-weight:600}
+.recommend-detail-body{padding:22px 28px 26px;display:flex;flex-direction:column;gap:20px}
+.recommend-detail-body blockquote{margin:0;font-size:clamp(18px,1.6vw,23px);line-height:1.4;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.recommend-match small{display:block;margin-bottom:10px;font-size:13.5px;color:color-mix(in srgb,var(--text) 60%,transparent)}
+.recommend-match ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.recommend-match li{display:flex;gap:10px;align-items:center;min-width:0}
+.recommend-match .journey-cover{flex:0 0 40px;width:40px;height:53px;border-radius:8px;margin:0;overflow:hidden}
+.recommend-match li span{display:flex;flex-direction:column;min-width:0;font-size:13px}
+.recommend-match li b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommend-match li em{font-style:normal;color:color-mix(in srgb,var(--text) 58%,transparent)}
+.recommend-detail .recommend-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.recommend-detail .recommend-actions button{min-height:42px;border-radius:12px}
+.recommend-detail .recommend-actions .link-button{margin-left:auto;color:color-mix(in srgb,var(--text) 60%,transparent)}
+.recommend-detail .recommend-state{margin:0;color:color-mix(in srgb,var(--text) 62%,transparent)}
+@media (max-width:1100px){.recommend-v4-layout{grid-template-columns:1fr}.recommend-detail{position:static;order:-1}}
+@media (max-width:700px){.recommend-detail-hero{flex-direction:column;align-items:flex-start}.recommend-detail-hero .journey-cover{width:120px;height:160px;flex-basis:auto}}
+#content#content .recommend-v4-head select{font-size:14px;padding:0 36px 0 14px}
+.recommend-detail .recommend-actions button{font-size:14px;padding:0 18px}
+.recommend-detail-hero .journey-cover,.recommend-inbox .journey-cover{display:grid;place-items:center}

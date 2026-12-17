@@ -1,0 +1,4 @@
+Listas, Clube do mês e Indicações 4.0
+- Listas: capas em leque nos cartões, a sua lista com mais títulos em destaque e modelos prontos para começar uma lista nova.
+- Clube do mês: o jogo do mês em destaque com o progresso de cada membro ao lado; durante a votação, a sugestão líder aparece em destaque com as outras ao lado; jogos anteriores em capas.
+- Indicações: caixa de entrada à esquerda e a indicação aberta à direita, com a mensagem em destaque, os títulos da sua biblioteca que combinam com ela e os botões para aceitar, guardar ou dispensar.
