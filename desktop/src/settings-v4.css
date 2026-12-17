@@ -1,0 +1,26 @@
+/* Configurações 4.0 (conceito I): ícones no menu e uma prévia do app na Aparência. */
+.reference-ui .settings-studio .settings-nav .settings-menu-group>button:not([hidden]),.settings-studio .settings-menu-group>button:not([hidden]){display:flex!important;flex-direction:row!important;align-items:center!important;min-height:0;gap:12px;text-align:left;padding:10px!important}
+.settings-ico{flex:0 0 36px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 7%,transparent);color:color-mix(in srgb,var(--text) 70%,transparent);transition:background .15s ease,color .15s ease}
+.settings-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.settings-nav-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.settings-studio .settings-menu-group>button.active .settings-ico{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.settings-studio .settings-menu-group>button:hover .settings-ico{color:var(--accent)}
+.settings-studio .settings-menu-group>button.active::before{display:none}
+/* Prévia ao vivo: usa as mesmas variáveis do tema aplicado */
+.settings-live{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:center;margin:4px 0 22px}
+.settings-live-note{margin:0;font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--text) 65%,transparent);max-width:38ch}
+.settings-live-preview{display:grid;grid-template-columns:46px minmax(0,1fr);height:210px;border-radius:18px;overflow:hidden;background:var(--bg);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 18px 40px -22px #000c}
+.slp-rail{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 0;background:color-mix(in srgb,var(--panel) 80%,var(--bg));border-right:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.slp-rail i{width:26px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 14%,transparent)}
+.slp-rail i:first-child{width:24px;height:24px;border-radius:8px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+.slp-rail i.on{width:28px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--accent) 26%,transparent)}
+.slp-main{display:flex;flex-direction:column;gap:10px;padding:14px;min-width:0}
+.slp-top{display:flex;align-items:center;gap:8px}
+.slp-top b{font-size:15px;color:var(--text)}
+.slp-top em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff)}
+.slp-covers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slp-covers i{aspect-ratio:2/3;border-radius:7px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,var(--panel)),var(--panel))}
+.slp-covers i:nth-child(2n){background:linear-gradient(160deg,color-mix(in srgb,var(--v4-pink,#f472b6) 40%,var(--panel)),var(--panel))}
+.slp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slp-cards i{height:24px;border-radius:7px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}
+@media (max-width:1100px){.settings-live{grid-template-columns:1fr}}
