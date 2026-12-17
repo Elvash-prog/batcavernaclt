@@ -1,0 +1,6 @@
+BatCaverna 2.2.18
+
+- Configurações numa página só: todas as opções (Conta, Aparência, Notificações, Privacidade e backup, Integrações, Aplicativo e Créditos) aparecem juntas, com índice ao lado e busca (Ctrl+K).
+- Cada opção mostra onde vale: "Na conta" (PC e celular) ou "Neste PC".
+- Notificações por categoria agora ficam direto na seção, com interruptores que salvam sozinhos.
+- Mexer numa opção atualiza só aquela seção, sem voltar ao topo da página.
