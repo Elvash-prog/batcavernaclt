@@ -1,4 +1,7 @@
-"""Update seven owner-created private Drive slots. Never creates or shares files."""
+"""Update seven owner-created private Drive slots. Never creates or shares files.
+
+As reservas são achadas pelo nome exato dentro da pasta privada (slot-01 a slot-07);
+recriar os arquivos vazios basta, sem trocar IDs no código."""
 import argparse
 import datetime
 import hashlib
@@ -12,15 +15,9 @@ import urllib.request
 FOLDER = '1JlbfnNOs2i5yROgcYmeMW9dDu13PqWKy'
 OWNER = 'odoutorblou@gmail.com'
 SERVICE = 'batcaverna-github-drive@batcavernaclt.iam.gserviceaccount.com'
-SLOTS = [
-    '1ZMKtAcSd9r4Ii4zbkkpWMX8NO9Wy3UF4',
-    '1usepiT1cUtoKsEdW0pquH4zMuPH5CKX2',
-    '1yyur1F2nKsaf8bMtd6hWK0nCP_lbAPNr',
-    '176J5yrCYtzCQSBhtyvumx6-sboUp0BTS',
-    '1xdTJf9N8UJXY9xe05tM8wJLSSneG9hoT',
-    '1mUby5A-WpfCMbptIb3fviNZY-aEw1qaI',
-    '1M1Dg-_w3UxRMOgwMtXCDkGlxrHkisPuG',
-]
+SLOT_COUNT = 7
+# Preenchida em preflight() a partir da listagem da pasta (um ID por reserva, na ordem 01..07).
+SLOTS = []
 FIELDS = 'id,name,mimeType,parents,trashed,owners(emailAddress),appProperties,headRevisionId,size,md5Checksum'
 
 
@@ -53,6 +50,22 @@ def private_permissions(permissions):
             raise RuntimeError('Destino possui compartilhamento inesperado.')
     if not any(p.get('emailAddress', '').lower() == OWNER and p.get('role') == 'owner' for p in permissions):
         raise RuntimeError('Proprietario do destino nao confirmado.')
+
+
+def discover_slots(files):
+    """Escolhe, entre os arquivos da pasta, exatamente um por reserva (01..07), pelo nome exato."""
+    found = {}
+    for meta in files:
+        name = meta.get('name', '')
+        for number in range(1, SLOT_COUNT + 1):
+            if name in (f'BatCaverna-backup-slot-{number:02d}.txt', f'BatCaverna-backup-slot-{number:02d}.tar.gz.gpg'):
+                if number in found:
+                    raise RuntimeError(f'Reserva {number:02d} duplicada na pasta; deixe apenas um arquivo com esse nome.')
+                found[number] = meta.get('id')
+    missing = [f'{n:02d}' for n in range(1, SLOT_COUNT + 1) if n not in found]
+    if missing:
+        raise RuntimeError('Reservas ausentes na pasta: ' + ', '.join(missing) + '. Crie BatCaverna-backup-slot-NN.txt vazios.')
+    return [found[n] for n in range(1, SLOT_COUNT + 1)]
 
 
 def validate_slot(meta, number):
@@ -114,6 +127,19 @@ class Drive:
         if folder.get('mimeType') != 'application/vnd.google-apps.folder' or folder.get('trashed') is not False:
             raise RuntimeError('Pasta de backups indisponivel.')
         self.permissions(FOLDER)
+        files = []
+        token = None
+        while True:
+            query = {'q': "'" + FOLDER + "' in parents and trashed = false",
+                     'fields': 'nextPageToken,files(id,name)', 'pageSize': '100'}
+            if token:
+                query['pageToken'] = token
+            page = self.json('files?' + urllib.parse.urlencode(query))
+            files.extend(page.get('files', []))
+            token = page.get('nextPageToken')
+            if not token:
+                break
+        SLOTS[:] = discover_slots(files)
         slots = []
         for number, identity in enumerate(SLOTS, 1):
             meta = self.json('files/' + identity + '?' + urllib.parse.urlencode({'fields': FIELDS}))
