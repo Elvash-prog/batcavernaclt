@@ -1,0 +1,70 @@
+/* Configurações 4.0 (conceito N): todas as abas numa página, índice fixo, busca e selos de onde a opção vale. */
+#content.settings-v4-building > * { visibility: hidden !important; }
+.settings-v4-freeze { position: fixed; z-index: 30; overflow: hidden; pointer-events: none; }
+.settings-v4-freeze > div { position: absolute; inset: 0 0 auto 0; overflow: visible !important; height: auto !important; }
+
+body #content#content .settings-v4 { display: flex; flex-direction: column; gap: 20px; max-width: 1320px; margin: 0; padding-bottom: 40px; }
+.settings-v4 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.settings-v4-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.settings-v4-top h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
+.settings-v4-top p { margin: 6px 0 0; color: var(--muted); }
+.settings-v4-legend { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.settings-v4-legend small { color: var(--muted); font-size: 12px; margin-right: 8px; }
+.settings-v4-scope { display: inline-block; vertical-align: middle; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.settings-v4-scope.conta { background: color-mix(in srgb, var(--accent) 18%, transparent); color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
+.settings-v4-scope.pc { background: rgba(250, 204, 21, .14); color: #fcd34d; }
+body.light .settings-v4-scope.pc, html[data-theme="light"] .settings-v4-scope.pc { color: #8a6200; }
+
+.settings-v4-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-v4-index { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px; }
+.settings-v4-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.settings-v4-search input { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; height: 100%; color: var(--text); }
+.settings-v4-search kbd { font: 11px/1 inherit; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.settings-v4-index nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+.settings-v4-index nav a { min-height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 14px; }
+.settings-v4-index nav a span { flex: 1; }
+.settings-v4-index nav a small { color: var(--muted); font-size: 12px; }
+.settings-v4-index nav a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.settings-v4-index nav a[aria-current] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 600; }
+.settings-v4-index nav a.settings-v4-off { opacity: .35; }
+.settings-v4-empty { margin: 0; color: var(--muted); font-size: 13px; }
+
+.settings-v4-column { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.settings-v4-section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 12px; }
+.settings-v4-head { display: flex; align-items: center; gap: 12px; }
+.settings-v4-head h2 { margin: 0; font-size: 21px; letter-spacing: -.01em; }
+.settings-v4-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.settings-v4-ico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.settings-v4-ico svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cada aba antiga vira um cartão da seção. */
+body #content#content .settings-v4 .settings-v4-panel { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 6px 20px !important; border-radius: 18px !important; background: var(--panel) !important; border: 1px solid var(--line) !important; box-shadow: none !important; min-height: 0 !important; }
+body #content#content .settings-v4 .settings-v4-panel .settings-row { min-height: 60px; padding: 12px 0 !important; }
+body #content#content .settings-v4 .settings-v4-panel .settings-row strong { display: inline; }
+body #content#content .settings-v4 .settings-v4-panel h3 { margin-top: 18px; }
+.settings-v4 .settings-v4-hidden { display: none !important; }
+.settings-v4 .settings-v4-hit { box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px !important; }
+
+/* Notificações por categoria direto na seção. */
+.settings-v4-categories { padding: 12px 0 8px; border-top: 1px solid var(--line); }
+.settings-v4-cat-head strong { font-size: 14px; }
+.settings-v4-cat-head small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.settings-v4-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 20px; margin-top: 8px; }
+body #content#content .settings-v4 .settings-v4-cat { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 400; color: var(--text); }
+.settings-v4-cat span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.settings-v4-cat b { font-size: 14px; }
+.settings-v4-cat small { color: var(--muted); font-size: 12px; }
+body #content#content .settings-v4 .settings-v4-cat input { position: absolute; opacity: 0; width: 44px; height: 26px; right: 0; margin: 0; cursor: pointer; }
+.settings-v4-cat i { flex: 0 0 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative; transition: background .15s; }
+.settings-v4-cat i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+.settings-v4-cat input:checked + i { background: var(--accent); }
+.settings-v4-cat input:checked + i::after { transform: translateX(18px); background: #fff; }
+.settings-v4-cat input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.settings-v4-cat-status { margin: 8px 0 0; font-size: 12px; min-height: 16px; }
+
+@media (max-width: 980px) {
+ .settings-v4-body { grid-template-columns: 1fr; }
+ .settings-v4-index { position: static; }
+ .settings-v4-index nav { flex-direction: row; flex-wrap: wrap; }
+ .settings-v4-index nav a { flex: 1 1 160px; }
+}

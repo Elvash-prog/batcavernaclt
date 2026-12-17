@@ -21,4 +21,9 @@ public class SettingsMenuTest {
   for(int tab=0;tab<SettingsMenu.LABELS.length;tab++){root.findViewWithTag("settings-category-"+tab).performClick();ViewGroup panel=(ViewGroup)root.findViewWithTag("settings-panel");assertEquals(View.VISIBLE,panel.getVisibility());assertTrue("seção "+tab+" vazia",panel.getChildCount()>1);root.findViewWithTag("settings-back").performClick();assertEquals(View.VISIBLE,root.findViewWithTag("settings-menu").getVisibility());}
   root.findViewWithTag("settings-category-0").performClick();assertNotNull(findDescription(root,"Sair da conta"));assertNotNull(findDescription(root,"Alterar senha"));
   dialog.dismiss();a.finish();}
+ @Test public void accountCardAndQuickTilesStayOutOfTheWayWhileSearching(){Context c=RuntimeEnvironment.getApplication();int[] selected={-1};SettingsMenu menu=new SettingsMenu(c,tab->selected[0]=tab);
+  assertTrue(menu.findViewWithTag("settings-account-card").performClick());assertEquals(0,selected[0]);
+  assertTrue(menu.findViewWithTag("settings-quick-theme").performClick());assertEquals(8,selected[0]);
+  View quick=menu.findViewWithTag("settings-quick");assertEquals(View.VISIBLE,quick.getVisibility());
+  EditText search=menu.findViewWithTag("settings-menu-search");search.setText("tema");assertEquals(View.GONE,quick.getVisibility());search.setText("");assertEquals(View.VISIBLE,quick.getVisibility());}
 }

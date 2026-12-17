@@ -869,33 +869,37 @@ try {
   await testCoverQuality(page);
   await testLibraryProfilePolish(page);
   await testCardLayout(page);
-  // Settings search only locates categories and preserves the currently open controls.
+  // Configurações 4.0: todas as seções numa página; a busca filtra opções sem perder o que foi digitado.
   await page.locator('#mainNav [data-view="settings"]').click();
-  await page.locator('.settings-search-label input').fill('SENHA');
-  assert.equal(await page.locator('.settings-menu-group button:visible').count(),1);
-  assert.equal(await page.locator('[data-settings-tab="account"]').isVisible(),true);
-  await page.locator('[data-settings-tab="account"]').click();await page.evaluate(()=>window.__settingsSwap);
-  // A troca de seção pelo menu termina numa transição; espera a tela nova.
-  await page.waitForFunction(()=>document.querySelector('.settings-section-heading h2')?.innerText==='Conta');
-  await page.locator('[data-settings-tab="integrations"]').click();await page.evaluate(()=>window.__settingsSwap);
+  await page.locator('.settings-v4 [data-v4-search]').waitFor();
+  assert.equal(await page.locator('.settings-v4-section').count(),7,'sete seções na mesma página');
+  for(const selector of ['#changePassword','#steamConnection input','#goFriends','#checkUpdates','.windows-preferences','.pc-game-settings','.diagnostic-settings','[data-v4-pref]'])assert.ok(await page.locator('#settingsPanel '+selector).count()>0,selector);
   await page.locator('#steamConnection input').fill('76561198000000001');
-  await page.locator('.settings-search-label input').fill('NOTIFICAÇÕES');
-  assert.equal(await page.locator('[data-settings-tab="notifications"]').isVisible(),true);
+  await page.locator('[data-v4-search]').fill('ALTERAR SENHA');
+  assert.equal(await page.locator('.settings-v4-section:visible').count(),1,'busca por senha mostra só Conta');
+  assert.equal(await page.locator('#settings-v4-account').isVisible(),true);
+  await page.locator('[data-v4-search]').fill('nada-com-este-nome');
+  await page.locator('.settings-v4-empty').waitFor();
+  await page.locator('[data-v4-search]').fill('');
   assert.equal(await page.locator('#steamConnection input').inputValue(),'76561198000000001');
-  await page.locator('.settings-search-label input').fill('nada-com-este-nome');
-  await page.locator('.settings-search-empty').waitFor();
-  assert.equal(await page.locator('#steamConnection input').inputValue(),'76561198000000001');
-  await page.locator('.settings-search-label input').fill('');
-  await page.locator('[data-settings-tab="privacy"]').click();await page.evaluate(()=>window.__settingsSwap);
-  await page.waitForFunction(t=>document.querySelector('.settings-section-heading h2')?.innerText===t,'Privacidade');
+  await page.locator('[data-v4-link="privacy"]').click();
   await page.locator('#goFriends').waitFor();
-  await page.locator('[data-settings-tab="app"]').click();await page.evaluate(()=>window.__settingsSwap);
-  assert.equal(await page.locator('.settings-section-links button').count(),4);
+  assert.equal(await page.locator('.settings-v4-scope.pc').count()>0&&await page.locator('.settings-v4-scope.conta').count()>0,true,'selos Na conta e Neste PC');
+  // Mexer numa opção monta de novo só a seção, sem perder a rolagem nem trocar de página.
+  await page.locator('[data-v4-link="appearance"]').click();
+  await page.waitForFunction(()=>new Promise(done=>{const c=document.querySelector('#content'),a=c.scrollTop;setTimeout(()=>done(Math.abs(c.scrollTop-a)<1),250);}));
+  const settingsRoot=await page.locator('.settings-v4').elementHandle();
+  const settingsScroll=await page.locator('#content').evaluate(el=>el.scrollTop);
+  await page.locator('#settings-v4-appearance [data-theme-preset][aria-pressed="true"]').click();
+  await page.waitForFunction(()=>!document.querySelector('.settings-v4-freeze')&&!document.querySelector('#content.settings-v4-building'));
+  assert.equal(await page.locator('.settings-v4-section').count(),7,'as outras seções continuam lá');
+  assert.equal(await settingsRoot.evaluate(el=>el.isConnected),true,'página de configurações continua a mesma');
+  const settingsAfter=await page.locator('#content').evaluate(el=>el.scrollTop);assert.ok(settingsScroll>100&&Math.abs(settingsAfter-settingsScroll)<80,'rolagem preservada (sem voltar ao topo) '+settingsScroll+' -> '+settingsAfter+' '+JSON.stringify(page.viewportSize()));
   const settingsViewport=page.viewportSize();
   await page.locator('.list-mosaic img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
   for(const width of [1920,1280,820]){
     await page.setViewportSize({width,height:1000});
-    assert.equal(await page.locator('.settings-studio').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Configurações devem caber na janela '+width);
+    assert.equal(await page.locator('.settings-v4').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Configurações devem caber na janela '+width);
     await page.screenshot({path:'preview/settings-'+width+'.png',animations:'disabled'});
   }
   await page.setViewportSize(settingsViewport);
@@ -1386,17 +1390,12 @@ try {
   await page.locator('#librarySearch').waitFor();
   await page.evaluate(()=>delete window.statisticsFixture);
   await page.locator('#mainNav [data-view="settings"]').click();
-  await page.locator('[data-settings-tab="notifications"]').click();await page.evaluate(()=>window.__settingsSwap);
-  await page.locator("#openNotificationPreferences").click();
-  await page.locator("#preferenceForm").waitFor();
-  // Clica no interruptor visível, como o usuário; a caixa real fica escondida sob ele.
-  await page.locator('#preferenceForm label:has([name="social"]) > i').click();
-  await page.locator("#preferenceForm button.primary").click();
-  await page.locator("#preferenceForm").waitFor();
-  assert.equal(
-    await page.locator('#preferenceForm [name="social"]').isChecked(),
-    false,
-  );
+  await page.locator('[data-settings-tab="notifications"]').click();
+  // As preferências por categoria ficam direto na seção e salvam sozinhas.
+  await page.locator('#settings-v4-notifications label:has([data-v4-pref="social"]) > i').click();
+  await page.waitForFunction(()=>document.querySelector('.settings-v4-cat-status')?.textContent==='Preferências salvas.');
+  assert.equal(await page.locator('[data-v4-pref="social"]').isChecked(),false);
+  assert.equal(await page.locator('#settingsPanel #openNotificationPreferences').count(),0,'sem a tela separada de preferências');
   assert.equal(await page.locator('#mainNav [data-view="social"]').count(),0,'A Comunidade deve permanecer oculta enquanto estiver desativada.');
   await page.evaluate(async()=>await navigate('social'));
   await page.locator('body.friends-open #railAddFriend').waitFor();
@@ -2061,10 +2060,10 @@ try {
   await page.evaluate(async()=>{await navigate('settings');state.settingsTab='appearance';await renderSettings()});
   await testAppearance(page);
   await page.evaluate(async()=>{state.settingsTab='app';await renderSettings()});
-  await page.locator('[data-credits]').click();
-  await page.getByText('Créditos e serviços',{exact:true}).last().waitFor();
-  assert.equal(await page.locator('#settingsPanel img[alt="TMDB"]').count(),1);
-  assert.match(await page.locator('#settingsPanel').innerText(),/not endorsed or certified by TMDB/);
+  await page.locator('[data-v4-link="credits"]').click();
+  await page.locator('#settings-v4-credits').waitFor();
+  assert.equal(await page.locator('#settings-v4-credits img[alt="TMDB"]').count(),1);
+  assert.match(await page.locator('#settings-v4-credits').innerText(),/not endorsed or certified by TMDB/);
   await page.evaluate(async()=>await navigate('home'));
   assert.equal(await page.locator('[data-clear-activity],.cavern-recent,.hero-activity').count(),0);
   await page.evaluate(async()=>{state.discoverTab='retro';await navigate('discover')});

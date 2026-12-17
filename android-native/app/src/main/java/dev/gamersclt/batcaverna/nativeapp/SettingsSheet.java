@@ -5,7 +5,7 @@ final class SettingsSheet {
  static void show(Context c){new Navigator(c).sheet.show();}
  private static final class Navigator {
   final Context c;final NativeSheet sheet;final SettingsMenu menu;final LinearLayout panel;final Button back;int menuY,selected;
-  Navigator(Context c){this.c=c;sheet=new NativeSheet(c,"Configurações");back=action(c,"‹  Configurações",false);back.setTag("settings-back");back.setContentDescription("Voltar para todas as configurações");back.setOnClickListener(v->back());back.setTextColor(NativeTheme.textColor(c,NativeTheme.accent(c)));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);bp.setMargins(0,0,0,NativeSheet.dp(c,4));sheet.controls.addView(back,bp);panel=new LinearLayout(c);panel.setTag("settings-panel");panel.setOrientation(LinearLayout.VERTICAL);panel.setVisibility(android.view.View.GONE);menu=new SettingsMenu(c,this::open);sheet.body.addView(menu);sheet.body.addView(panel);}
+  Navigator(Context c){this.c=c;sheet=new NativeSheet(c,"Configurações");back=action(c,"‹  Configurações",false);back.setTag("settings-back");back.setContentDescription("Voltar para todas as configurações");back.setOnClickListener(v->back());back.setTextColor(NativeTheme.textColor(c,NativeTheme.accent(c)));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);bp.setMargins(0,0,0,NativeSheet.dp(c,4));sheet.controls.addView(back,bp);panel=new LinearLayout(c);panel.setTag("settings-panel");panel.setOrientation(LinearLayout.VERTICAL);panel.setVisibility(android.view.View.GONE);menu=new SettingsMenu(c,this::open,()->{sheet.dialog.dismiss();if(c instanceof MainActivity)((MainActivity)c).logout();});sheet.body.addView(menu);sheet.body.addView(panel);}
   void open(int tab){selected=tab;ScrollView scroll=(ScrollView)sheet.body.getParent();menuY=scroll.getScrollY();menu.setVisibility(android.view.View.GONE);panel.setVisibility(android.view.View.VISIBLE);sheet.controls.setVisibility(android.view.View.VISIBLE);render(c,panel,tab,sheet);android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)c.getSystemService(Context.INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(menu.getWindowToken(),0);scroll.post(()->scroll.scrollTo(0,0));back.requestFocus();}
   void back(){panel.setVisibility(android.view.View.GONE);menu.setVisibility(android.view.View.VISIBLE);sheet.controls.setVisibility(android.view.View.GONE);ScrollView scroll=(ScrollView)sheet.body.getParent();scroll.post(()->{scroll.scrollTo(0,menuY);android.view.View row=menu.findViewWithTag("settings-category-"+selected);if(row!=null)row.requestFocus();});}
  }
@@ -17,6 +17,7 @@ final class SettingsSheet {
    LinearLayout session=SettingsUi.card(c,panel,"Sessão");
    SettingsUi.row(c,session,"↪","Sair da conta",null,null,true,()->{sheet.dialog.dismiss();((MainActivity)c).logout();});}
   if(tab==1){SettingsUi.header(c,panel,"Aparência","Tema, letras e como as capas aparecem.");
+   panel.addView(themeStrip(c,panel,sheet));
    LinearLayout look=SettingsUi.card(c,panel,"Visual");
    android.view.View themes=SettingsUi.row(c,look,"🎨","Tema",null,NativeTheme.LABELS[NativeTheme.index(c)],false,()->render(c,panel,8,sheet));themes.setTag("settings-themes-link");
    FontPreferences.controls(c,SettingsUi.content(c,look));
@@ -66,4 +67,23 @@ final class SettingsSheet {
    LinearLayout[] row=new LinearLayout[1];row[0]=SettingsUi.row(c,card,"🚫",shown,null,"Desbloquear",false,()->{row[0].setEnabled(false);new AccountRepository(c).unblock(id,(x,e)->{if(e!=null){row[0].setEnabled(true);state.setText(e);return;}row[0].setVisibility(android.view.View.GONE);state.setText(shown+" foi desbloqueado.");});});}
  });}
  private static Button action(Context c,String label,boolean primary){Button b=new Button(c);b.setText(label);AppStyle.button(b,primary);return b;}
+
+ /** Faixa de temas: toque aplica na hora; "Ver todos" abre a galeria com prévia. */
+ private static android.view.View themeStrip(Context c,LinearLayout panel,NativeSheet sheet){
+  LinearLayout box=new LinearLayout(c);box.setTag("settings-theme-strip");box.setOrientation(LinearLayout.VERTICAL);
+  TextView label=NativeSheet.text(c,"TEMA",11,NativeTheme.muted(c));label.setLetterSpacing(.1f);label.setTypeface(null,android.graphics.Typeface.BOLD);box.addView(label);
+  HorizontalScrollView scroll=new HorizontalScrollView(c);scroll.setHorizontalScrollBarEnabled(false);LinearLayout row=new LinearLayout(c);row.setOrientation(LinearLayout.HORIZONTAL);scroll.addView(row);
+  int current=NativeTheme.index(c);
+  for(int i=0;i<NativeTheme.LABELS.length;i++){int theme=i;int[] colors=NativeTheme.colors(i);
+   LinearLayout chip=new LinearLayout(c);chip.setOrientation(LinearLayout.VERTICAL);chip.setGravity(android.view.Gravity.CENTER);int pad=NativeSheet.dp(c,8);chip.setPadding(pad,pad,pad,pad);
+   android.graphics.drawable.GradientDrawable frame=new android.graphics.drawable.GradientDrawable();frame.setCornerRadius(NativeSheet.dp(c,14));frame.setColor(NativeTheme.panelDark(c));frame.setStroke(NativeSheet.dp(c,i==current?2:1),i==current?NativeTheme.accent(c):NativeTheme.border(c));chip.setBackground(frame);
+   android.view.View dot=new android.view.View(c);android.graphics.drawable.GradientDrawable fill=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{colors[0],colors[2]});fill.setShape(android.graphics.drawable.GradientDrawable.OVAL);dot.setBackground(fill);chip.addView(dot,new LinearLayout.LayoutParams(NativeSheet.dp(c,28),NativeSheet.dp(c,28)));
+   TextView name=NativeSheet.text(c,NativeTheme.LABELS[i],11,NativeTheme.text(c));name.setSingleLine(true);name.setPadding(0,NativeSheet.dp(c,4),0,0);chip.addView(name);
+   chip.setFocusable(true);chip.setClickable(true);chip.setTag("settings-theme-"+i);chip.setContentDescription("Tema "+NativeTheme.LABELS[i]+(i==current?", em uso":""));
+   chip.setOnClickListener(v->{if(theme==NativeTheme.index(c))return;NativeTheme.select(c,theme);sheet.dialog.dismiss();if(c instanceof MainActivity)((MainActivity)c).applyTheme();});
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(NativeSheet.dp(c,76),-2);lp.setMargins(0,0,NativeSheet.dp(c,8),0);row.addView(chip,lp);}
+  LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.setMargins(0,NativeSheet.dp(c,8),0,0);box.addView(scroll,sp);
+  Button all=new Button(c);all.setText("Ver todos os "+NativeTheme.LABELS.length+" temas com prévia");all.setAllCaps(false);AppStyle.button(all,false);all.setTag("settings-theme-all");all.setOnClickListener(v->render(c,panel,8,sheet));LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.setMargins(0,NativeSheet.dp(c,8),0,0);box.addView(all,ap);
+  LinearLayout.LayoutParams outer=new LinearLayout.LayoutParams(-1,-2);outer.setMargins(0,NativeSheet.dp(c,4),0,NativeSheet.dp(c,14));box.setLayoutParams(outer);return box;
+ }
 }

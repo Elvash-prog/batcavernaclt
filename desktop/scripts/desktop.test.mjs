@@ -677,3 +677,13 @@ test('desktop 2.2.17: sorteio na biblioteca, selo da capa sem pílula repetida e
  assert.match(details,/body \.editor-overlay \{ backdrop-filter: none !important;/,'desfoque atrás do modal travava a rolagem');
  assert.doesNotMatch(details,/blur\(6px\)|blur\(10px\)/);
 });
+
+test('desktop 2.2.18: configurações numa página só, com índice, busca e selos de onde a opção vale',()=>{
+ const v4=read('src/settings-v4.js'),css=read('src/settings-page.css'),main=read('src/main.tsx');
+ assert.match(main,/import settingsV4 from '\.\/settings-v4\.js\?url'/);
+ assert.match(main,/import '\.\/settings-page\.css';/);
+ for(const tab of ['account','appearance','notifications','privacy','integrations','app','credits'])assert.ok(v4.includes(`['${tab}',`),tab);
+ for(const marker of ['data-v4-search','data-v4-link','settings-v4-scope','Na conta','Neste PC','settings-v4-freeze',"features('save_preferences'"])assert.ok(v4.includes(marker),marker);
+ assert.match(v4,/stale=\(\)=>my!==generation\|\|state\.current!=='settings'/,'chamada nova cancela a anterior sem mexer em outra tela');
+ assert.match(css,/\.settings-v4-index \{ position: sticky;/);
+});

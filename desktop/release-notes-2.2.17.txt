@@ -1,6 +1,0 @@
-BatCaverna 2.2.17
-
-- Detalhes do jogo: rolagem bem mais leve (o desfoque atrás da janela foi trocado por um fundo escuro, cerca de 4x menos trabalho por quadro).
-- Biblioteca: quando a capa já mostra o selo (Zerado, Jogando, etc.), a etiqueta repetida embaixo do título some.
-- Sorteio do backlog saiu do Início e agora fica só na Biblioteca. Ao sortear, a biblioteca mostra apenas o jogo escolhido, com opções para abrir, sortear outro ou mostrar tudo.
-- Filtro de plataforma do sorteio agora lista todas as plataformas, não só as da sua coleção.
