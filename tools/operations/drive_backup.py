@@ -24,6 +24,22 @@ SLOTS = [
 FIELDS = 'id,name,mimeType,parents,trashed,owners(emailAddress),appProperties,headRevisionId,size,md5Checksum'
 
 
+def failure_summary(error):
+    """Status HTTP e motivo padronizado do Google (ex.: notFound), sem mensagens, IDs ou URLs."""
+    import re
+    import urllib.error
+    if not isinstance(error, urllib.error.HTTPError):
+        return 'Falha no Drive (' + type(error).__name__ + '); nenhum detalhe remoto foi exibido.'
+    reason = ''
+    try:
+        payload = json.loads(error.read(4096).decode('utf-8', 'replace'))
+        found = (payload.get('error', {}).get('errors') or [{}])[0].get('reason', '')
+        reason = found if re.fullmatch(r'[A-Za-z]{1,40}', found or '') else ''
+    except Exception:
+        reason = ''
+    return 'Falha no Drive (HTTP ' + str(int(error.code)) + (', ' + reason if reason else '') + '); nenhum outro detalhe remoto foi exibido.'
+
+
 class RejectRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, response, code, message, headers, new_url):
         raise RuntimeError('Redirecionamento do Drive recusado.')
@@ -183,5 +199,4 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as error:
-        sys.exit(str(error) if isinstance(error, (RuntimeError, ValueError)) else
-                 'Falha no Drive (' + type(error).__name__ + '); nenhum detalhe remoto foi exibido.')
+        sys.exit(str(error) if isinstance(error, (RuntimeError, ValueError)) else failure_summary(error))

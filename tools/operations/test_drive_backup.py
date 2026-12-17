@@ -102,5 +102,16 @@ class DriveBackupTests(unittest.TestCase):
             self.assertEqual(drive.marked, [])
 
 
+    def test_failure_summary_shows_only_status_and_reason(self):
+        import json
+        import urllib.error
+        body = json.dumps({'error': {'errors': [{'reason': 'notFound', 'message': 'File not found: SECRET123'}]}}).encode()
+        text = db.failure_summary(urllib.error.HTTPError('https://www.googleapis.com/drive/v3/files/SECRET123', 404, 'x', {}, io.BytesIO(body)))
+        self.assertIn('HTTP 404, notFound', text)
+        self.assertNotIn('SECRET123', text)
+        odd = db.failure_summary(urllib.error.HTTPError('https://x', 403, 'x', {}, io.BytesIO(b'{"error":{"errors":[{"reason":"a b<script>"}]}}')))
+        self.assertIn('HTTP 403)', odd)
+        self.assertNotIn('script', odd)
+
 if __name__ == '__main__':
     unittest.main()

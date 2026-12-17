@@ -86,7 +86,7 @@
     <div class="retro-stats">${stat(data.finished+data.platinum,'zerados')}${stat(data.platinum,'platinados')}${stat(fmtHours(data.hours),'em jogos de história')}${stat(data.started,'começados')}</div>
     <button class="primary retro-save" id="retroSave">Salvar como imagem</button><p class="retro-save-status" role="status"></p></section>
    ${data.social?`<section class="retro-block retro-social"><small>SEU ANO COM OS AMIGOS</small>${data.social.empty?'<p class="retro-social-empty">Reaja ao feed, entre num clube ou desafie um amigo e este capítulo ganha vida no ano que vem.</p>':`
-    ${data.social.partner?`<div class="retro-partner"><img alt="" src="${esc(data.social.partner.avatar||'icon.png')}"><div><span>🤝 Parceiro do ano</span><b>${esc(data.social.partner.nome)}</b><small>Quem mais trocou reações, desafios e dicas com você</small></div></div>`:''}
+    ${data.social.partner?`<div class="retro-partner"><img alt="" src="icon.png" data-private-src="${esc(data.social.partner.avatar||'')}"><div><span>🤝 Parceiro do ano</span><b>${esc(data.social.partner.nome)}</b><small>Quem mais trocou reações, desafios e dicas com você</small></div></div>`:''}
     ${data.social.stats.length?`<div class="retro-social-grid">${data.social.stats.map(([v,l])=>stat(v,l)).join('')}</div>`:''}`}</section>`:''}
    ${data.mostPlayed.length?`<section class="retro-block"><h2>Mais jogados</h2><div class="retro-row">${data.mostPlayed.map((g,i)=>poster(g,i,fmtHours(Number(String(g.horas).replace(',','.'))||0))).join('')}</div></section>`:''}
    ${data.completed.length?`<section class="retro-block"><h2>Zerados em ${year}</h2><div class="retro-row">${data.completed.map((g,i)=>poster(g,data.mostPlayed.length+i,statusOf(g.status)==='platinum'?'Platina':'Zerado')).join('')}</div></section>`:''}
@@ -103,6 +103,7 @@
   // Mesmo carregamento das capas da biblioteca (capa salva, Steam ou busca), para a imagem ser a mesma.
   content.querySelectorAll('[data-retro-cover]').forEach(img=>{const ready=()=>{if(!/icon\.png$/.test(img.src))img.closest('.retro-poster')?.classList.add('ready')};img.addEventListener('load',ready);ready()});
   if(typeof hydrateCovers==='function')hydrateCovers(content);
+  if(typeof hydrateMedia==='function')hydrateMedia(content);
   content.querySelector('.retro-partner img')?.addEventListener('error',e=>{e.currentTarget.src='icon.png'},{once:true});
   // Clique abre os detalhes só para leitura (sem editar status, nota ou horas).
   const open=i=>{const item=items[Number(i)];if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item},true)};
