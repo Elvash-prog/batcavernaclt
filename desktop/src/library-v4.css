@@ -136,3 +136,24 @@ body.refined-ui #content.library-v4 .cavern-lib-tabs button.active {
 }
 /* As horas ficam no chip da capa */
 #content.library-v4 #libraryGroups .reference-card.game-card .card-bottom .playtime-badge { display: none !important; }
+
+/* Status já aparece no selo da capa: sem repetir embaixo do nome. */
+body #content.library-v4 .reference-card.v4-badged .card-status{display:none!important}
+body #content.library-v4 .reference-card.v4-badged .card-bottom{display:none!important}
+
+/* Sorteio do backlog no painel de filtros */
+.library-v4-raffle form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.library-v4-raffle label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.library-v4-raffle select{width:100%;min-height:36px;border-radius:9px;font-size:13px;text-transform:none;letter-spacing:0}
+.library-v4-raffle [data-v4-raffle]{margin-top:4px;min-height:38px}
+.library-v4-raffle-note{margin:0;font-size:12px;color:var(--muted)}
+.library-v4-raffle-note:empty{display:none}
+
+/* Jogo sorteado sozinho na grade */
+body #content.library-v4 .library-v4-unpicked{display:none!important}
+.library-v4-picked{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:14px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 22%,transparent),transparent)}
+.library-v4-picked>span{font-size:15px}
+.library-v4-picked>div{display:flex;gap:8px;flex-wrap:wrap}
+.library-v4-picked button{min-height:36px;padding:0 14px}
+.library-v4-raffle [data-v4-raffle]{align-self:stretch;justify-content:center;background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-size:13px}
+.library-v4-raffle [data-v4-raffle]:disabled{opacity:.5}

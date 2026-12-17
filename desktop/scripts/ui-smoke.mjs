@@ -1120,7 +1120,7 @@ try {
   const previousFormat=await page.locator('body').getAttribute('data-card-format');
   for(const [format,ratio] of [['poster',2/3],['landscape',16/9]]){
     await page.evaluate(format=>document.body.dataset.cardFormat=format,format);
-    const art=await libraryCard.locator('.cover-wrap').boundingBox(),card=await libraryCard.boundingBox(),title=await libraryCard.locator('h3').boundingBox(),status=await libraryCard.locator('.card-status').boundingBox();
+    const art=await libraryCard.locator('.cover-wrap').boundingBox(),card=await libraryCard.boundingBox(),title=await libraryCard.locator('h3').boundingBox(),status=await libraryCard.locator('.body').boundingBox();
     assert.ok(Math.abs(art.width/art.height-ratio)<.03,'Preservar proporção da capa');
     assert.ok(title.y>=art.y+art.height-1&&status.y+status.height<=card.y+card.height+1,'Informações fora da capa e dentro do cartão');
   }
