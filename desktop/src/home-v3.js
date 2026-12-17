@@ -47,7 +47,7 @@
   tools.querySelector('form').onsubmit=e=>{e.preventDefault();const q=e.target.elements.q.value.trim();state.libraryCategory='jogos';state.libraryQuery=q;navigate('library')};
   const bell=tools.querySelector('.home-v4-bell'),count=tools.querySelector('.home-v4-bell i');
   bell.onclick=()=>document.querySelector('#notificationBell')?.click();
-  const n=Number(document.querySelector('#bellCount')?.textContent)||0;if(n>0){count.hidden=false;count.textContent=n>9?'9+':String(n)}
+  const sync=()=>{const source=document.querySelector('#bellCount'),n=source&&!source.hidden?Number(source.textContent)||0:0;count.hidden=n<1;count.textContent=n>9?'9+':String(n)};sync();const source=document.querySelector('#bellCount');if(source){const watch=new MutationObserver(()=>{if(!bell.isConnected){watch.disconnect();return}sync()});watch.observe(source,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  }
 
  function continueGrid(main,games,skip){

@@ -1238,10 +1238,14 @@ try {
   await page.locator('#recommendSearch').fill('');
   await page.screenshot({path:'preview/recommendations-check.png'});
   await page.locator('#newRecommendation').click();
-  await page.locator('.journey-dialog-form [name="item"]').waitFor();
-  await page.locator('.journey-dialog-form [name="category"]').selectOption('Jogo');
+  await page.locator('.journey-dialog-form [data-rec-pick]').first().waitFor();
+  await page.locator('.journey-dialog-form [data-rec-cat="Jogo"]').click();
   await page.locator('.journey-dialog-form [name="titleSearch"]').fill('zerado');
-  assert.ok((await page.locator('.journey-dialog-form [name="item"] option').allTextContents()).every(t=>/zerado/i.test(t)&&/Jogo/.test(t)));
+  const picks=await page.locator('.journey-dialog-form [data-rec-pick]').allTextContents();
+  assert.ok(picks.length&&picks.every(t=>/zerado/i.test(t)&&/Jogo/.test(t)));
+  assert.equal(await page.locator('.journey-dialog-form [data-rec-friend].active').count(),1,'Único amigo deve vir selecionado');
+  await page.locator('.journey-dialog-form [data-rec-phrase]').first().click();
+  assert.match(await page.locator('.journey-dialog-form [name="mensagem"]').inputValue(),/curtir/);
   await page.locator('.journey-dialog-form [name="titleSearch"]').fill('inexistente-123');
   assert.equal(await page.locator('.journey-dialog-form button.primary').isEnabled(),false);
   await page.locator('.journey-dialog-form [name="titleSearch"]').fill('');

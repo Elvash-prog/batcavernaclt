@@ -1,0 +1,17 @@
+BatCaverna CLT 2.2.14
+
+Conversas 4.0
+- A aba de chat abre direto na sua última conversa, sem passar pela lista de amigos.
+- Lista de conversas mostra a prévia da última mensagem e o horário.
+- Novo painel do amigo: status, o que está jogando agora, jogos em comum e fotos trocadas.
+- Busca dentro da conversa, com navegação entre os resultados.
+- Botão "Indicar jogo" no campo de mensagem.
+- Fotos no chat com tamanho contido.
+
+Indicar para um amigo
+- Novo diálogo em 3 passos: grade de capas com busca e categorias, escolha de amigos e mensagem com frases prontas.
+- Agora dá para indicar o mesmo título para vários amigos de uma vez.
+
+Correções
+- O sino de notificações da tela inicial voltou a abrir as notificações.
+- O contador do sino da tela inicial agora acompanha as notificações novas.
