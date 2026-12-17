@@ -1,0 +1,6 @@
+Social 4.0
+- A aba Social ganhou duas colunas: o feed dos amigos à esquerda e a sua turma à direita.
+- "Jogando agora" lista quem está online e o que está jogando; o Clube do mês mostra a votação com barras e um atalho para votar.
+- "Esta semana na turma": jogos zerados, começados, indicações e platinas dos últimos 7 dias.
+- Feed mais enxuto: a atividade mais recente (e quem zerou ou platinou) em destaque, as demais em cartões compactos.
+- Nova barra "O que você está jogando?" para compartilhar um jogo com a turma.

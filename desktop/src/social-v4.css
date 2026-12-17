@@ -1,0 +1,64 @@
+/* Social 4.0 (conceito E): feed à esquerda, turma à direita (jogando agora, clube e a semana). */
+body.refined-ui[data-screen="game-feed"] #content#content{max-width:none!important}
+body.refined-ui[data-screen="game-feed"] #content#content>*{max-width:1320px!important;margin-inline:auto!important}
+#content#content.game-feed-screen{--sv4-gold:var(--v4-gold,#facc15);--sv4-pink:var(--v4-pink,#f472b6);--sv4-green:var(--v4-green,#4ade80);--sv4-violet:#a78bfa}
+#content#content .game-feed-head{margin:4px auto 20px;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;align-items:flex-end}
+#content#content .game-feed-head h2{margin:0;font-size:clamp(28px,2.4vw,36px);letter-spacing:-.01em}
+#content#content .game-feed-head p{margin:4px 0 0;font-size:14px;color:color-mix(in srgb,var(--text) 62%,transparent)}
+#content#content .game-feed-layout{grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:24px}
+/* Barra para publicar */
+#content#content .game-feed-toolbar{padding:0 0 16px;gap:10px;flex-wrap:nowrap}
+.game-feed-compose{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px 8px 10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--text) 9%,transparent);background:var(--panel);color:color-mix(in srgb,var(--text) 58%,transparent);font:inherit;font-size:14px;text-align:left;cursor:text}
+.game-feed-compose:hover,.game-feed-compose:focus-visible{border-color:color-mix(in srgb,var(--accent) 55%,transparent);outline:none}
+.game-feed-compose .game-feed-avatar{width:36px;height:36px;background:color-mix(in srgb,var(--accent) 30%,var(--panel))}
+.game-feed-compose span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#content#content .game-feed-toolbar-actions{flex-wrap:nowrap}
+/* Cartões: o primeiro (e zerou/platinou) em destaque, o resto compacto */
+#content#content .game-feed-card{border-radius:20px;margin-bottom:14px}
+#content#content .game-feed-card.feed-compact{padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'head act' 'title title' 'foot foot';column-gap:12px;align-items:center}
+#content#content .feed-compact>header{grid-area:head}#content#content .feed-compact>.game-feed-title{grid-area:title}#content#content .feed-compact>footer{grid-area:foot}
+#content#content .feed-compact>.game-feed-action{grid-area:act;justify-self:end;margin:0!important;padding:3px 10px;border-radius:999px;font-size:12.5px!important;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text)}
+#content#content .feed-compact .game-feed-title em{display:none}
+#content#content .feed-compact header{gap:10px}
+#content#content .feed-compact .game-feed-avatar{width:32px;height:32px}
+#content#content .feed-compact .game-feed-title{grid-template-columns:48px minmax(0,1fr)!important;min-height:0;border-radius:12px;margin-top:10px}
+#content#content .feed-compact .game-feed-art{max-height:72px!important;aspect-ratio:2/3}
+#content#content .feed-compact .game-feed-art img{object-fit:cover}
+#content#content .feed-compact .game-feed-title>span{padding:10px 14px;gap:4px}
+#content#content .feed-compact .game-feed-title strong{font-size:16px}
+#content#content .feed-compact .game-feed-title small{display:none}
+#content#content .feed-compact footer{margin-top:10px;align-items:center}
+#content#content .feed-compact .feed-reaction{height:28px;padding:0 8px;font-size:13px}
+#content#content .feed-compact footer>button{min-height:32px;padding:0 12px;font-size:13px}
+/* Coluna da turma */
+.social-rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:16px;min-width:0}
+.social-rail .social-overview{display:flex;flex-direction:column;gap:16px;margin:0}
+.social-rail :is(.social-online,.social-week){padding:18px 20px;border-radius:20px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.social-rail h3{margin:0;font-size:17px}
+.social-rail .social-online{display:flex;flex-direction:column;gap:2px}
+.social-rail .social-online .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--sv4-green);font-weight:700}
+.social-rail .social-online-strip{flex-direction:column;gap:2px;overflow:visible;padding:10px 0 0}
+.social-rail .social-online-friend{flex-direction:row;width:auto;align-items:center;gap:12px;text-align:left;padding:6px 8px;margin-inline:-8px;border-radius:12px}
+.social-rail .social-online-friend>b{flex:none;max-width:42%;font-size:14px}
+.social-rail .social-online-friend>small{flex:1;min-width:0;font-size:12.5px;opacity:.65}
+.social-rail .social-online-avatar{width:36px;height:36px;flex:none;box-shadow:0 0 0 2px var(--sv4-green)}
+.social-rail .social-online-avatar i{font-size:14px}
+.social-rail .social-club{display:flex}
+.social-rail .social-club-card{width:100%;height:auto;padding:18px 20px;gap:6px;border-radius:20px}
+.social-rail .social-club-card>b{font-size:18px}
+.social-votes{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.social-votes li>span{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.social-votes li b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.social-votes em{font-style:normal;opacity:.7}
+.social-votes i{display:block;height:7px;margin-top:5px;border-radius:99px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
+.social-votes s{display:block;height:100%;border-radius:inherit;background:var(--accent);text-decoration:none}
+.social-votes .tone-pink s{background:var(--sv4-pink)}.social-votes .tone-violet s{background:var(--sv4-violet)}
+.social-club-cta{margin-top:8px;display:block;text-align:center;padding:9px 12px;border-radius:12px;background:var(--accent);color:var(--on-accent,#fff);font-weight:700;font-size:14px}
+.social-week h3{margin-bottom:12px!important}
+.social-week-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social-week-grid div{display:flex;flex-direction:column;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.social-week-grid b{font-size:24px;line-height:1.1;font-weight:800}
+.social-week-grid span{font-size:12.5px;color:color-mix(in srgb,var(--text) 62%,transparent)}
+.social-week-grid .tone-green b{color:var(--sv4-green)}.social-week-grid .tone-accent b{color:var(--accent)}.social-week-grid .tone-pink b{color:var(--sv4-pink)}.social-week-grid .tone-gold b{color:var(--sv4-gold)}
+@media (max-width:1180px){#content#content .game-feed-layout{grid-template-columns:minmax(0,1fr)}.social-rail{position:static;order:-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.social-rail .social-overview{display:contents}}
+@media (max-width:760px){#content#content .game-feed-toolbar{flex-wrap:wrap}}

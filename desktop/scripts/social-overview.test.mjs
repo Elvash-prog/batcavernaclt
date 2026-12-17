@@ -18,3 +18,9 @@ test('resume o clube aberto ou o jogo do mês',()=>{
  assert.equal(done.title,'Hades');assert.equal(done.label,'CLUBE · TURMA');assert.equal(done.detail,'3 membros jogando juntos');
  assert.equal(initial('lucas'),'L');assert.equal(initial(''),'?');
 });
+test('votos do clube: as 3 mais votadas com a fatia de cada uma',()=>{
+ const {votes}=context.window.BatSocialOverview;
+ const v=votes([{titulo:{nome:'Tunic'},votes:1},{titulo:{nome:'Hades II'},votes:2},{titulo:{nome:'Outer Wilds'},votes:1},{titulo:{nome:'Quarto'},votes:0}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(v)),[{nome:'Hades II',votes:2,pct:50},{nome:'Tunic',votes:1,pct:25},{nome:'Outer Wilds',votes:1,pct:25}]);
+ assert.equal(votes([{titulo:{nome:'A'},votes:0}])[0].pct,0);assert.equal(votes(null).length,0);
+});
