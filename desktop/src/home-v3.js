@@ -114,12 +114,14 @@
   const side=document.createElement('aside');side.className='home-side';side.setAttribute('aria-label','Resumo rápido');
   side.innerHTML='<section class="home-side-card home-side-goal" data-side-goal><span class="eyebrow">META</span><b>Carregando…</b></section>';
   columns.append(side);online(side);void challenge(side,alive);void activity(side,alive);
-  let summary=null;try{summary=await call('play_summary')}catch{summary=null}
+  // A meta do ano carrega depois, sem segurar a troca de aba.
+  void call('play_summary').catch(()=>null).then(summary=>{
   if(!alive()||!side.isConnected)return;
   const year=new Date().getFullYear(),g=goal(window.BatRhythm?window.BatRhythm.progress(games,summary&&summary.goals,year):null),card=side.querySelector('[data-side-goal]');
   const pct=Math.max(0,Math.min(100,Math.round(Number(g.pct)||0)));
   card.innerHTML=`<span class="home-v4-ring" style="--pct:${g.empty?0:pct}"><b>${g.empty?'—':pct+'%'}</b></span><span class="home-v4-goal-copy"><span class="eyebrow">${esc(g.title.toUpperCase())}</span><b>${esc(g.detail)}</b>${g.empty?'<button type="button" class="secondary" data-side-goal-edit>Definir meta</button>':`<small>${esc(g.note)}</small>`}</span>`;
   card.querySelector('[data-side-goal-edit]')?.addEventListener('click',()=>host.querySelector('.rhythm-goals')?.scrollIntoView({behavior:'smooth',block:'center'}));
+  });
  };
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){const input=document.querySelector('.home-v4-search input');if(input){e.preventDefault();input.focus();input.select()}}});
 })();

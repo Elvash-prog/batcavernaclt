@@ -649,3 +649,13 @@ test('desktop 2.2.14: sino do início abre notificações e chat abre direto nas
  assert.match(journey,/window\.batcavernaRecommend=/);
  assert.match(journey,/for\(const target of targets\)await feature\('recommend'/,'indicação para vários amigos');
 });
+
+test('desktop 2.2.15: capas completas na indicação e trocas de aba sem esperas desnecessárias',()=>{
+ const journey=read('src/journey.js'),chat=read('src/chat-v4.js'),fixes=read('src/desktop-fixes.js'),redesign=read('src/redesign.js'),polish=read('src/polish.js'),home=read('src/home-v3.js');
+ assert.match(journey,/function cardCover\(t\)\{[^\n]*data-cover-format="poster" data-steam-appid=/,'capas da indicação usam o mesmo caminho da biblioteca');
+ assert.match(chat,/data-cover-format="poster" data-steam-appid=/);
+ assert.match(fixes,/missionsTask=ownProfile\?call\('community',\{input:\{op:'missions_v2'\}\}\)/,'missões v2 pedidas junto com o perfil');
+ assert.match(redesign,/if\(own&&localStorage\.getItem\('bc-missions-v2'\)!=='1'\)\{try\{const periods=await prepareMissions\(\)/,'cadeia antiga só roda sem missões v2');
+ assert.match(polish,/void xapi\(\{op:'ranking'\}\)/,'ranking não segura a troca de aba');
+ assert.match(home,/void call\('play_summary'\)/,'meta do ano não segura a troca de aba');
+});
