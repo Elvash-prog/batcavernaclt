@@ -107,7 +107,7 @@
   // Clique abre os detalhes só para leitura (sem editar status, nota ou horas).
   const open=i=>{const item=items[Number(i)];if(item&&typeof window.batcavernaOpenDetails==='function')void window.batcavernaOpenDetails({...item},true)};
   content.querySelectorAll('[data-retro-open]').forEach(el=>{el.addEventListener('click',()=>open(el.dataset.retroOpen));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.dataset.retroOpen)}})});
-  const covers=new Map();const collect=()=>items.forEach((item,i)=>{const img=content.querySelector(`[data-retro-cover="${i}"]`);if(img&&img.complete&&img.naturalWidth&&!/icon\.png$/.test(img.src)&&!covers.has(item))covers.set(item,img.src)});
+  const covers=new Map();const collect=()=>items.forEach((item,i)=>{const img=content.querySelector(`[data-retro-cover="${i}"]`);if(!img||covers.has(item))return;const shown=img.complete&&img.naturalWidth&&!/icon\.png$/.test(img.src)?img.src:'';const src=shown||img.dataset.cover||'';if(src)covers.set(item,src)});
   content.querySelector('#retroSave').onclick=async event=>{const button=event.currentTarget,status=content.querySelector('.retro-save-status');button.disabled=true;status.textContent='Gerando imagem…';
    try{collect();const png=await card(data,covers);const saved=await invoke('save_retrospective_image',{input:{year,base64:png.split(',')[1]}});status.textContent='Imagem salva em Downloads: '+(saved?.name||'');}catch(e){status.textContent=typeof failure==='function'?failure(e):String(e?.message||e)}finally{button.disabled=false}};
  }
@@ -123,6 +123,9 @@
   const glow=x.createRadialGradient(W*.85,140,10,W*.85,140,700);glow.addColorStop(0,accent+'66');glow.addColorStop(1,accent+'00');x.fillStyle=glow;x.fillRect(0,0,W,H);
   await document.fonts?.ready;const family=getComputedStyle(document.body).fontFamily,font=(w,s)=>`${w} ${s}px ${family}`;
   const muted=()=>{x.globalAlpha=.68},solid=()=>{x.globalAlpha=1};
+  const remote=src=>/^https?:/i.test(src||''),fetchCover=url=>typeof loadPublicCover==='function'?loadPublicCover(url,10,true):api.coverImage(url);
+  const wanted=[...data.mostPlayed.slice(0,5),...data.completed.slice(0,16)];
+  await Promise.all(wanted.map(async item=>{const src=covers.get(item);if(!remote(src))return;try{const local=await fetchCover(src);if(local&&!remote(local))covers.set(item,local);else covers.delete(item)}catch{covers.delete(item)}}));
   const poster=async(item,px,py,cw,ch,r)=>{x.save();roundRect(x,px,py,cw,ch,r);x.clip();x.fillStyle=accent+'33';x.fillRect(px,py,cw,ch);const src=covers.get(item);
    if(src&&!/^https?:/i.test(src)){try{const im=await load(src);const k=Math.max(cw/im.width,ch/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,px+(cw-w)/2,py+(ch-h)/2,w,h)}catch{}}x.restore()};
   x.fillStyle=accent;x.font=font(700,28);x.fillText('RETROSPECTIVA BATCAVERNA',80,130);
@@ -131,21 +134,25 @@
   stats.forEach(([v,l],i)=>{const cx=80+(i%2)*470,cy=480+Math.floor(i/2)*150;x.fillStyle=text;solid();x.font=font(800,76);x.fillText(String(v),cx,cy);muted();x.font=font(500,30);x.fillText(l,cx,cy+44);solid()});
   let y=820;
   if(data.mostPlayed.length){x.fillStyle=text;x.font=font(700,38);x.fillText('Mais jogados',80,y);const list=data.mostPlayed.slice(0,5),cw=170,ch=255,gap=17;
-   for(let i=0;i<list.length;i++){const px=80+i*(cw+gap);await poster(list[i],px,y+30,cw,ch,16);x.fillStyle=text;x.font=font(650,22);x.fillText(clip(x,list[i].nome,cw),px,y+30+ch+34);muted();x.font=font(500,20);x.fillText(fmtHours(Number(String(list[i].horas).replace(',','.'))||0),px,y+30+ch+62);solid()}
-   y+=30+255+150}
+   for(let i=0;i<list.length;i++){const px=80+i*(cw+gap);await poster(list[i],px,y+30,cw,ch,16);x.fillStyle=text;x.font=font(650,22);const lines=wrap2(x,list[i].nome,cw);lines.forEach((l,k)=>x.fillText(l,px,y+30+ch+32+k*26));muted();x.font=font(500,20);x.fillText(fmtHours(Number(String(list[i].horas).replace(',','.'))||0),px,y+30+ch+32+lines.length*26+4);solid()}
+   y+=30+255+130}
   if(data.completed.length){const total=data.completed.length,shown=data.completed.slice(0,total>16?15:16);x.fillStyle=text;x.font=font(700,38);const title=`Zerados em ${data.year}`,tw=x.measureText(title).width;x.fillText(title,80,y);muted();x.font=font(500,26);x.fillText(`${total} jogos`,80+tw+20,y);solid();
    const cols=8,gap=12,cw=(W-160-gap*(cols-1))/cols,ch=cw*1.5;
    for(let i=0;i<shown.length;i++){const px=80+(i%cols)*(cw+gap),py=y+30+Math.floor(i/cols)*(ch+gap);await poster(shown[i],px,py,cw,ch,10)}
    if(total>shown.length){const i=shown.length,px=80+(i%cols)*(cw+gap),py=y+30+Math.floor(i/cols)*(ch+gap);x.save();roundRect(x,px,py,cw,ch,10);x.fillStyle=accent+'40';x.fill();x.fillStyle=text;x.font=font(800,30);x.textAlign='center';x.fillText('+'+(total-shown.length),px+cw/2,py+ch/2+10);x.restore()}
-   y+=30+Math.ceil(Math.min(16,total)/cols)*(ch+gap)+70}
+   y+=30+Math.ceil(Math.min(16,total)/cols)*(ch+gap)+40}
   const facts=[data.genre&&['Gênero favorito',data.genre.name],data.busiestMonth&&['Mês mais ativo',data.busiestMonth.name],data.longest&&['Jornada mais longa',data.longest.nome]].filter(Boolean);
-  const fy=Math.max(y,H-230);facts.forEach(([l,v],i)=>{const cx=80+i*310;muted();x.fillStyle=text;x.font=font(500,24);x.fillText(l,cx,fy);solid();x.font=font(700,32);x.fillText(clip(x,v,290),cx,fy+42)});
-  const friends=data.social?.line||'';
-  if(friends&&fy+110<H-80){x.fillStyle=accent;x.font=font(700,22);x.fillText('COM OS AMIGOS',80,fy+110);x.fillStyle=text;x.font=font(700,30);x.fillText(clip(x,friends,W-160),80,fy+150)}
-  muted();x.fillStyle=text;x.font=font(600,22);x.fillText('BatCaverna CLT',80,H-60);solid();
+  const friends=data.social?.line||'',footer=H-56;
+  // De baixo para cima: marca, amigos (se couber) e fatos; nada passa por cima de nada.
+  let fy=friends?footer-190:footer-110;if(fy<y+30)fy=y+30;const showFriends=friends&&fy+150<=footer-40;
+  x.save();x.globalAlpha=.14;x.fillStyle=text;x.fillRect(80,fy-48,W-160,2);x.restore();
+  facts.forEach(([l,v],i)=>{const cx=80+i*310;muted();x.fillStyle=text;x.font=font(500,24);x.fillText(l,cx,fy);solid();x.font=font(700,32);x.fillText(clip(x,v,290),cx,fy+42)});
+  if(showFriends){x.fillStyle=accent;x.font=font(700,22);x.fillText('COM OS AMIGOS',80,fy+106);x.fillStyle=text;x.font=font(700,30);x.fillText(clip(x,friends,W-160),80,fy+146)}
+  muted();x.fillStyle=text;x.font=font(600,22);x.fillText('BatCaverna CLT',80,footer);x.textAlign='right';x.fillText(String(data.year),W-80,footer);x.textAlign='left';solid();
   return canvas.toDataURL('image/png');
  }
  const load=src=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=src});
+ const wrap2=(x,t,w)=>{const words=String(t||'').split(/\s+/);let a='';let i=0;for(;i<words.length;i++){const next=a?a+' '+words[i]:words[i];if(x.measureText(next).width>w&&a)break;a=next}if(i>=words.length)return [clip(x,a,w)];return [clip(x,a,w),clip(x,words.slice(i).join(' '),w)]};
  const clip=(x,t,w)=>{t=String(t||'');if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
  function roundRect(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 

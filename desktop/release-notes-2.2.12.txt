@@ -1,3 +1,0 @@
-Configurações 4.0
-- Menu das configurações com ícones para cada área (Conta, Aparência, Notificações, Privacidade, Integrações, Aplicativo e Créditos).
-- Aparência ganhou uma prévia do app que acompanha na hora o tema, as cores e as capas escolhidas.
