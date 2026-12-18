@@ -262,7 +262,7 @@ test('desktop 0.17.77 mantém capas públicas no disco e repara somente falhas',
 test('login informa andamento e nunca falha silenciosamente', () => {
   const html = read('src/AppShell.tsx');
   const script = read('src/app.js');
-  assert.match(html, /data-idle-label="Entrar na BatCaverna"/);
+  assert.match(html, /data-idle-label="Entrar"/);
   assert.match(script, /Entrando…/);
   assert.match(script, /failureMessage\(failure\)/);
   assert.match(script, /new FormData\(form\)/);
