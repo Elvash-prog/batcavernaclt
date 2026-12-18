@@ -1,0 +1,6 @@
+BatCaverna 2.3.6
+
+- Excluir conta: agora dá para apagar sua conta e todos os dados em Configurações › Excluir conta.
+- Aviso de atualização: quando sair uma versão nova, o app avisa com uma notificação, mesmo fechado.
+- Preparação para a Play Store: pacote próprio para a loja publicado junto com o APK.
+- Política de privacidade atualizada com o passo a passo para excluir a conta.

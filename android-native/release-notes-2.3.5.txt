@@ -1,5 +1,0 @@
-BatCaverna 2.3.5
-
-- Comunidade, grupos, amigos, detalhes, estatísticas, retrospectiva, início e outras telas agora seguem as cores do tema escolhido (antes ficavam no roxo antigo).
-- Conquistas do perfil e destaques com ícones de traço no lugar de emoji.
-- Novo desafio entre amigos: tipo e prazo escolhidos em abas.

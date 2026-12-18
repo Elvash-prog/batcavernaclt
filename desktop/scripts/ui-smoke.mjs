@@ -2481,8 +2481,8 @@ try {
   await page.evaluate(async()=>{state.libraryCategory='jogos';await navigate('library')});
   await page.locator('#addItem').click();
   await page.locator('.catalog-optional summary').click();
-  await page.locator('[name="nota"]').selectOption('⭐⭐⭐⭐ Muito bom');
-  assert.equal(await page.locator('[name="nota"]').inputValue(),'⭐⭐⭐⭐ Muito bom');
+  await page.locator('[name="nota"][value="⭐⭐⭐⭐ Muito bom"]').check({force:true});
+  assert.equal(await page.locator('[name="nota"]:checked').inputValue(),'⭐⭐⭐⭐ Muito bom');
   await page.locator('[data-item-tab="cover"]').click();
   await page.getByRole('button',{name:'SteamGridDB',exact:true}).click();
   await page.locator('.cover-picker').waitFor();

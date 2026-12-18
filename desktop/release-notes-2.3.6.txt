@@ -1,0 +1,6 @@
+BatCaverna 2.3.6
+
+- Excluir conta: agora dá para apagar sua conta e todos os dados em Configurações › Conta › Excluir conta.
+- Editar título: nota e prioridade viraram botões, como o status — um clique e pronto.
+- Capturas novas do app no README e na página do projeto.
+- Política de privacidade atualizada com o passo a passo para excluir a conta.
