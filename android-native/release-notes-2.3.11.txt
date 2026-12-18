@@ -1,0 +1,4 @@
+BatCaverna 2.3.11
+
+- Biblioteca funciona sem internet: o app guarda a última cópia da sua coleção no celular, abre na hora e, sem conexão, mostra essa cópia com a data em que foi salva.
+- A cópia é apagada ao sair da conta.
