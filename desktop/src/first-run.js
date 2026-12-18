@@ -20,7 +20,7 @@
  async function covers(node){
   // Acompanha as capas da tela inicial de verdade (carregadas / total), por no máximo 8 s.
   const start=Date.now();
-  while(Date.now()-start<8000){
+  while(!stopped&&Date.now()-start<8000){
    const images=[...document.querySelectorAll('#content img')].filter(img=>img.getAttribute('src')&&!/icon\.png$/.test(img.getAttribute('src')));
    const ready=images.filter(img=>img.complete).length;
    step(node,'covers','run',images.length?`${ready} de ${images.length}`:'procurando…');
@@ -29,21 +29,24 @@
   }
   step(node,'covers','done','pronto');
  }
- let running=false;
+ // Se a pessoa já começou a usar o app (clicou, digitou ou trocou de tela), a tela sai na hora.
+ let running=false,stopped=false;const stop=()=>{stopped=true;};
  const base=navigate;
  navigate=async function(view,...rest){
   const shell=document.querySelector('#appShell');
+  if(running)stop();
   if(running||view!=='home'||done()||!shell||!shell.hidden)return base.call(this,view,...rest);
-  running=true;const node=overlay();
+  running=true;stopped=false;const node=overlay();
   step(node,'account','done','pronto');step(node,'library','run','carregando…');
   let result;
   try{result=await base.call(this,view,...rest);}
   catch(error){running=false;node.remove();throw error;}
   // A navegação termina na hora; a tela só acompanha as capas por cima e some sozinha (sem bloquear cliques).
   step(node,'library','done','pronto');
+  for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type,stop,{capture:true,once:true,passive:true});
   void (async()=>{
-   try{await covers(node);step(node,'theme','run','aplicando…');await wait(250);step(node,'theme','done','pronto');try{localStorage.setItem(KEY,'1')}catch{}}
-   finally{running=false;await wait(350);node.classList.add('first-run-out');setTimeout(()=>node.remove(),450);}
+   try{await covers(node);step(node,'theme','run','aplicando…');if(!stopped)await wait(250);step(node,'theme','done','pronto');try{localStorage.setItem(KEY,'1')}catch{}}
+   finally{running=false;for(const type of ['pointerdown','keydown','wheel'])window.removeEventListener(type,stop,{capture:true});await wait(stopped?0:350);node.classList.add('first-run-out');setTimeout(()=>node.remove(),450);}
   })();
   return result;
  };
