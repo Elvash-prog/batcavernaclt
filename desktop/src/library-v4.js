@@ -65,24 +65,18 @@
  }
 
  // Sorteio do backlog: fica só na Biblioteca; o jogo sorteado aparece sozinho na grade.
- const PLATFORMS=['PC','PlayStation 5','PlayStation 4','PlayStation 3','PlayStation 2','PlayStation','PS Vita','PSP','Xbox Series','Xbox One','Xbox 360','Xbox','Switch','Wii U','Wii','GameCube','Nintendo 64','Nintendo 3DS','Nintendo DS','Game Boy Advance','Game Boy','Super Nintendo','NES','Mega Drive','Master System','Dreamcast','Steam Deck','Mac','Linux','Mobile'];
- const cleanPlatform=v=>String(v||'').replace(/^[^\p{L}\p{N}]+/u,'').trim();
- /** Todas as plataformas conhecidas mais as que aparecem na coleção, com quantos jogos do backlog cada uma tem. */
- function platformOptions(rows){
-  const R=window.BatRhythm,backlog=R?R.candidates(rows,{}):[],count=new Map();
-  for(const g of backlog){const p=cleanPlatform(g.plataforma);if(p)count.set(p,(count.get(p)||0)+1)}
-  const extra=[...count.keys()].filter(p=>!PLATFORMS.includes(p)).sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  return [...PLATFORMS,...extra].map(label=>({label,count:count.get(label)||0}));
- }
  let picked={id:'',name:''},lastPick=null;
  function raffleSection(rows){
   const R=window.BatRhythm;if(!R)return '';
-  const opts=R.options(rows),genres=[...new Set([...opts.genres,...tally(rows,genresOf,200).map(g=>g.label)])];
-  const option=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
+  const opts=R.options(rows);
+  // Filtros em chips (como no resto do app): só gêneros e plataformas que existem no backlog.
+  const chips=(name,label,items,extra=[])=>{const one=([v,l],i)=>`<label><input type="radio" name="${name}" value="${esc(v)}" ${i===0&&v===''?'checked':''}><span>${esc(l)}</span></label>`;
+   return `<fieldset class="status-chips library-v4-raffle-chips"><legend>${label}</legend>${items.map(one).join('')}${extra.length?`<details><summary>Mais ${extra.length}</summary><div>${extra.map(one).join('')}</div></details>`:''}</fieldset>`};
+  const any=['','Qualquer'],genreList=opts.genres,plat=opts.platforms.map(p=>[p,plainLabel(p)]);
   return `<section class="library-v4-raffle" data-v4-raffle-box><b>Sorteio do backlog</b><small>${opts.total} ${opts.total===1?'jogo':'jogos'} na fila</small>
-   <form data-v4-raffle-form><label><span>Gênero</span><select name="genre"><option value="">Qualquer</option>${genres.map(g=>option(g,g)).join('')}</select></label>
-   <label><span>Plataforma</span><select name="platform"><option value="">Qualquer</option>${platformOptions(rows).map(p=>option(p.label,p.count?`${p.label} (${p.count})`:p.label)).join('')}</select></label>
-   <label><span>Duração</span><select name="duration"><option value="">Qualquer</option><option value="curto">Curto (até 15 h)</option><option value="medio">Médio (15–40 h)</option><option value="longo">Longo (40 h+)</option></select></label>
+   <form data-v4-raffle-form>${chips('duration','Duração',[any,['curto','Curto (até 15 h)'],['medio','Médio (15–40 h)'],['longo','Longo (40 h+)']])}
+   ${plat.length>1?chips('platform','Plataforma',[any,...plat.slice(0,8)],plat.slice(8)):''}
+   ${genreList.length?chips('genre','Gênero',[any,...genreList.slice(0,8).map(g=>[g,g])],genreList.slice(8).map(g=>[g,g])):''}
    <button type="submit" class="primary" data-v4-raffle ${opts.total?'':'disabled'}>Sortear</button><p class="library-v4-raffle-note" role="status"></p></form></section>`;
  }
  function resetFilters(){for(const id of ['#libraryPlatform','#libraryGenre']){const n=document.querySelector(id);if(n&&n.value){n.value='';n.dispatchEvent(new Event('change',{bubbles:true}))}}}

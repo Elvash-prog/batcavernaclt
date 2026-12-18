@@ -1,5 +1,0 @@
-BatCaverna 2.3.8
-
-- Configurações do grupo: cada amigo aparece com um botão "Convidar", sem lista de seleção.
-- Perfil: botões "Editar perfil", "Conversar" e "Configurações" sem símbolos; aba "Retrô" sem emoji.
-- Comunidade: filtros "Todos", "Amigos" e "Minhas publicações" mais limpos.

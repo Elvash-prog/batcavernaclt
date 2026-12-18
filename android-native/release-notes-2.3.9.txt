@@ -1,3 +1,0 @@
-BatCaverna 2.3.9
-
-- Fundo de caverna mais limpo: saíram os cristais pequenos que apareciam no meio da tela e pareciam sujeira na imagem.

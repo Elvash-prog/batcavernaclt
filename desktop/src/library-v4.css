@@ -157,3 +157,11 @@ body #content.library-v4 .library-v4-unpicked{display:none!important}
 .library-v4-picked button{min-height:36px;padding:0 14px}
 .library-v4-raffle [data-v4-raffle]{align-self:stretch;justify-content:center;background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-size:13px}
 .library-v4-raffle [data-v4-raffle]:disabled{opacity:.5}
+/* Sorteio do backlog: filtros em chips compactos (cabem na coluna lateral). */
+.library-v4-raffle-chips{gap:6px}
+.library-v4-raffle-chips legend{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.library-v4-raffle .library-v4-raffle-chips label{display:inline-flex;flex-direction:row;gap:0;text-transform:none;letter-spacing:0;font-size:12px;color:var(--text)}
+.library-v4-raffle-chips span{min-height:28px;padding:0 10px;font-size:12px}
+.library-v4-raffle-chips details{flex-basis:100%}
+.library-v4-raffle-chips summary{cursor:pointer;font-size:12px;color:var(--muted);padding:2px 0}
+.library-v4-raffle-chips details>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

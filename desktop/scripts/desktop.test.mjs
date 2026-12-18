@@ -671,8 +671,9 @@ test('desktop 2.2.16: avatar do parceiro da retrospectiva usa URL assinada (buck
 test('desktop 2.2.17: sorteio na biblioteca, selo da capa sem pílula repetida e detalhes sem desfoque de fundo',()=>{
  const lib=read('src/library-v4.js'),libCss=read('src/library-v4.css'),rhythm=read('src/rhythm.js'),details=read('src/details-v4.css');
  assert.doesNotMatch(rhythm,/\$\{raffleCard\(options\(list\)\)\}/,'sorteio saiu do início');
- for(const marker of ['data-v4-raffle-form','data-pick-again','data-pick-clear','library-v4-unpicked','function platformOptions('])assert.ok(lib.includes(marker),marker);
- assert.ok((lib.match(/'[^']+'/g)||[]).length>30,'lista com todas as plataformas');
+ for(const marker of ['data-v4-raffle-form','data-pick-again','data-pick-clear','library-v4-unpicked','library-v4-raffle-chips'])assert.ok(lib.includes(marker),marker);
+ assert.doesNotMatch(lib,/<select name="(genre|platform|duration)"/,'filtros do sorteio em chips (2.3.9)');
+ assert.match(lib,/opts\.platforms\.map/,'só plataformas que existem no backlog');
  assert.match(lib,/classList\.toggle\('v4-badged',!!b\)/);
  assert.match(libCss,/\.v4-badged \.card-status/);
  assert.match(details,/body \.editor-overlay \{ backdrop-filter: none !important;/,'desfoque atrás do modal travava a rolagem');

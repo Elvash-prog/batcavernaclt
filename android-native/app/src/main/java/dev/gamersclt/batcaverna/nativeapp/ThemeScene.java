@@ -8,7 +8,9 @@ import java.util.Random;
 /**
  * Paisagem do tema ("temas vivos"): céu em dois tons, brilho na cor de destaque e uma silhueta
  * própria de cada tema (caverna, ondas, cristais…), igual à do PC. Os desenhos são montados uma vez
- * por tamanho de tela e ficam discretos, para não atrapalhar a leitura.
+ * por tamanho de tela e ficam discretos, para não atrapalhar a leitura. Enfeites soltos (estrelas,
+ * pétalas, joias, nuvens) ficam só na faixa do alto, em pouca quantidade, para não parecerem sujeira
+ * entre os cartões.
  */
 final class ThemeScene extends Drawable {
  static final String PREF="theme_scene";
@@ -25,7 +27,7 @@ final class ThemeScene extends Drawable {
  ThemeScene(String key,int[] colors,boolean light,float density){
   motif=motif(key);accent=colors[0];accentDark=colors[1];top=colors[2];bottom=colors[3];this.light=light;this.density=density;
   far.setColor(silhouette(.10f,light?0x55:0x99));near.setColor(silhouette(.04f,light?0x80:0xdd));
-  dots.setColor((light?accentDark:NativeTheme.blend(accent,Color.WHITE,.55f))&0xffffff|(light?0x55000000:0x99000000));
+  dots.setColor((light?accentDark:NativeTheme.blend(accent,Color.WHITE,.55f))&0xffffff|(light?0x33000000:0x66000000));
   lines.setStyle(Paint.Style.STROKE);lines.setStrokeCap(Paint.Cap.ROUND);
  }
  String motif(){return motif;}
@@ -45,16 +47,16 @@ final class ThemeScene extends Drawable {
   switch(motif){
    case "waves":for(int band=0;band<3;band++)wave(band==2?nearPath:farPath,w,h*(.80f+band*.06f),u*(2.4f-band*.5f),w/(2.2f+band),band*1.3f,h);break;
    case "crystals":ridge(farPath,w,h,.86f,u*4,r,8);for(int i=0;i<7;i++){float x=w*(.04f+i*.15f+r.nextFloat()*.05f),s=u*(5+r.nextFloat()*9);crystal(nearPath,x,h,s,s*(2.2f+r.nextFloat()*1.6f));}break;
-   case "gems":ridge(nearPath,w,h,.9f,u*3,r,6);for(int i=0;i<9;i++)diamond(dotPath,w*r.nextFloat(),h*(.08f+r.nextFloat()*.55f),u*(.8f+r.nextFloat()*1.8f));break;
+   case "gems":ridge(nearPath,w,h,.9f,u*3,r,6);for(int i=0;i<5;i++)diamond(dotPath,w*(.1f+i*.2f+(r.nextFloat()-.5f)*.08f),h*(.05f+r.nextFloat()*.16f),u*(1.4f+r.nextFloat()*1.2f));break;
    case "dunes":dune(farPath,w,h,.78f,u*6,w*.7f,0);dune(nearPath,w,h,.86f,u*5,w*.55f,w*.3f);break;
-   case "aurora":for(int band=0;band<3;band++)wave(linePath,w,h*(.12f+band*.07f),u*3,w/(1.6f+band*.4f),band,-1);ridge(farPath,w,h,.84f,u*7,r,7);ridge(nearPath,w,h,.92f,u*3,r,11);stars(dotPath,w,h*.45f,u,r,30);break;
-   case "stars":stars(dotPath,w,h*.7f,u,r,70);ridge(nearPath,w,h,.9f,u*4,r,9);break;
+   case "aurora":for(int band=0;band<3;band++)wave(linePath,w,h*(.12f+band*.07f),u*3,w/(1.6f+band*.4f),band,-1);ridge(farPath,w,h,.84f,u*7,r,7);ridge(nearPath,w,h,.92f,u*3,r,11);stars(dotPath,w,h*.24f,u,r,12);break;
+   case "stars":stars(dotPath,w,h*.28f,u,r,22);ridge(nearPath,w,h,.9f,u*4,r,9);break;
    case "peaks":ridge(farPath,w,h,.72f,u*16,r,5);ridge(nearPath,w,h,.84f,u*10,r,8);break;
    case "grid":grid(linePath,w,h);ridge(farPath,w,h,.66f,u*6,r,10);break;
    case "pines":ridge(farPath,w,h,.80f,u*5,r,6);for(int i=0;i<16;i++){float x=w*(i/15f)+(r.nextFloat()-.5f)*u*4,s=u*(3+r.nextFloat()*4);pine(nearPath,x,h*(.9f+r.nextFloat()*.03f),s);}nearPath.addRect(0,h*.93f,w,h,Path.Direction.CW);break;
-   case "volcano":volcano(farPath,w,h,u);ridge(nearPath,w,h,.9f,u*3,r,10);stars(dotPath,w,h*.5f,u,r,18);break;
-   case "clouds":for(int i=0;i<5;i++)cloud(dotPath,w*r.nextFloat(),h*(.08f+r.nextFloat()*.35f),u*(4+r.nextFloat()*5));dune(nearPath,w,h,.88f,u*4,w*.8f,w*.2f);break;
-   case "petals":for(int i=0;i<26;i++){float x=w*r.nextFloat(),y=h*r.nextFloat()*.85f,s=u*(.8f+r.nextFloat()*1.2f);dotPath.addOval(new RectF(x-s,y-s*.55f,x+s,y+s*.55f),Path.Direction.CW);}dune(nearPath,w,h,.9f,u*3,w*.6f,0);break;
+   case "volcano":volcano(farPath,w,h,u);ridge(nearPath,w,h,.9f,u*3,r,10);break;
+   case "clouds":for(int i=0;i<3;i++)cloud(dotPath,w*(.15f+i*.35f+(r.nextFloat()-.5f)*.1f),h*(.06f+r.nextFloat()*.12f),u*(4+r.nextFloat()*4));dune(nearPath,w,h,.88f,u*4,w*.8f,w*.2f);break;
+   case "petals":for(int i=0;i<8;i++){float x=w*r.nextFloat(),y=h*(.04f+r.nextFloat()*.2f),s=u*(1.2f+r.nextFloat()*1.2f);dotPath.addOval(new RectF(x-s,y-s*.55f,x+s,y+s*.55f),Path.Direction.CW);}dune(nearPath,w,h,.9f,u*3,w*.6f,0);break;
    default:cave(w,h,u,r);
   }
  }
@@ -69,7 +71,7 @@ final class ThemeScene extends Drawable {
  private static void dune(Path p,int w,int h,float base,float amp,float length,float shift){p.moveTo(0,h);p.lineTo(0,h*base);for(float x=0;x<w;x+=length/2){p.quadTo(x+length/4-shift%length,h*base-amp*2,x+length/2,h*base);}p.lineTo(w,h);p.close();}
  private static void crystal(Path p,float x,float bottom,float width,float height){p.moveTo(x-width/2,bottom);p.lineTo(x-width/2,bottom-height*.7f);p.lineTo(x,bottom-height);p.lineTo(x+width/2,bottom-height*.7f);p.lineTo(x+width/2,bottom);p.close();}
  private static void diamond(Path p,float x,float y,float s){p.moveTo(x,y-s*1.4f);p.lineTo(x+s,y);p.lineTo(x,y+s*1.4f);p.lineTo(x-s,y);p.close();}
- private static void stars(Path p,int w,float h,float u,Random r,int count){for(int i=0;i<count;i++){float s=u*(.12f+r.nextFloat()*.28f);p.addCircle(w*r.nextFloat(),h*r.nextFloat(),s,Path.Direction.CW);}}
+ private static void stars(Path p,int w,float h,float u,Random r,int count){for(int i=0;i<count;i++){float s=u*(.25f+r.nextFloat()*.3f);p.addCircle(w*r.nextFloat(),h*(.04f+r.nextFloat()*.96f),s,Path.Direction.CW);}}
  private static void pine(Path p,float x,float bottom,float s){for(int tier=0;tier<3;tier++){float y=bottom-tier*s*.9f,half=s*(1-tier*.22f);p.moveTo(x-half,y);p.lineTo(x,y-s*1.3f);p.lineTo(x+half,y);p.close();}}
  private static void volcano(Path p,int w,int h,float u){float cx=w*.62f,peak=h*.6f;p.moveTo(0,h);p.lineTo(0,h*.86f);p.lineTo(cx-u*6,peak);p.lineTo(cx+u*6,peak);p.lineTo(w,h*.84f);p.lineTo(w,h);p.close();}
  private static void cloud(Path p,float x,float y,float s){p.addCircle(x,y,s,Path.Direction.CW);p.addCircle(x+s*1.1f,y+s*.25f,s*.8f,Path.Direction.CW);p.addCircle(x-s*1.1f,y+s*.3f,s*.7f,Path.Direction.CW);p.addRect(x-s*1.8f,y+s*.3f,x+s*1.9f,y+s*.95f,Path.Direction.CW);}

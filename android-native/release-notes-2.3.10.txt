@@ -1,0 +1,4 @@
+BatCaverna 2.3.10
+
+- Fundos dos temas mais limpos: estrelas, pétalas, joias e nuvens ficam só no alto da tela, em menor quantidade, e não aparecem mais entre os cartões.
+- Tema vulcão sem os pontinhos soltos no céu.
