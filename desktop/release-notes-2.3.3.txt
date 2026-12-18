@@ -1,3 +1,0 @@
-BatCaverna 2.3.3
-
-- Horas jogadas arredondadas nos detalhes do jogo (ex.: 6,9 h em vez de 6.8833333).

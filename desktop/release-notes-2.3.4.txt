@@ -1,0 +1,3 @@
+BatCaverna 2.3.4
+
+- Listas: quando a capa salva de um jogo saiu do ar, o app busca outra pelo nome em vez de deixar o quadro vazio.
