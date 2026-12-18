@@ -43,7 +43,7 @@ https://batcavernaclt.gamersclt.workers.dev/privacidade
 ## Imagens
 - Ícone 512×512: `desktop/src-tauri/icons/icon.png`
 - Imagem de destaque 1024×500: `divulgacao/feature-graphic-1024x500.png`
-- Capturas do celular (de 2 a 8, retrato): faltam. Tire de uma conta sem dados pessoais de amigos. Sugestão: Início, Biblioteca, Detalhes de um jogo, Indicações, Perfil e Temas.
+- Capturas do celular (de 2 a 8, retrato): prontas em `divulgacao/android/` (login, início, biblioteca, conquistas, perfil, feed, widgets e amigos), feitas com dados de demonstração.
 
 ## O que conferir antes de enviar
 - Segurança dos dados: o app guarda e-mail, nome de perfil, foto, biblioteca, mensagens entre amigos e, se a pessoa conectar, os dados da Steam e do RetroAchievements. Nada é vendido nem usado para anúncio.

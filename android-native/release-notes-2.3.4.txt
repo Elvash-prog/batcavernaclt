@@ -1,0 +1,3 @@
+BatCaverna 2.3.4
+
+- Listas e coleções: jogos com capa antiga da Steam (ou sem capa) agora ganham outra arte automaticamente, como já acontece na biblioteca, em vez do morcego no lugar.
