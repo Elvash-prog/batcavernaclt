@@ -259,7 +259,8 @@ body.refined-ui #content.home-v4 .continuity-card .playtime-badge small,
 body.refined-ui #content.home-v4 .continuity-card .playtime-badge svg { display: none !important; }
 body.refined-ui #content.home-v4 .continuity-card .playtime-badge strong { font-size: 12px !important; }
 body.refined-ui #content.home-v4 .continuity-card .continuity-feedback:empty { display: none; }
-body.refined-ui #content.home-v4 .continuity-actions { display: flex !important; flex-wrap: wrap; gap: 6px !important; margin-top: 6px !important; }
+body.refined-ui #content.home-v4 .continuity-actions { display: flex !important; flex-wrap: nowrap; gap: 6px !important; margin-top: 6px !important; }
+body.refined-ui #content.home-v4 .continuity-actions button { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.refined-ui #content.home-v4 .continuity-actions button { min-height: 28px !important; padding: 0 12px !important; border-radius: 14px !important; font-size: 12px !important; }
 
 /* Recomendados: uma fileira só, rolando para o lado; a largura segue Aparência. */
