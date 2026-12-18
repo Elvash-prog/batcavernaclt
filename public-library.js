@@ -13,7 +13,7 @@ export const pageSecurity = {
   'X-Frame-Options': 'DENY',
   'X-Robots-Tag': 'noindex, nofollow',
   'Cache-Control': 'no-store',
-  'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src https: 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  'Content-Security-Policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src https: 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
 };
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -65,13 +65,13 @@ export function renderPage(data) {
       + GROUPS.filter(g => byGroup.get(g).length).map(g => `<h3>${g} <small>${byGroup.get(g).length}</small></h3><ul class="pl-grid">${byGroup.get(g).map(card).join('')}</ul>`).join('')
       + '</section>';
   }).join('') : '<p class="pl-empty">Esta coleção ainda está vazia.</p>';
-  return page(`Coleção de ${name}`, `<header class="pl-hero"><p class="pl-kicker">COLEÇÃO NA BATCAVERNA</p><h1>${esc(name)}</h1><p>${items.length === 1 ? '1 título' : `${items.length.toLocaleString('pt-BR')} títulos`}</p>${nav}</header>${body}`);
+  return page(`Coleção de ${name}`, `<header class="pl-hero"><p class="pl-kicker">Coleção na BatCaverna</p><h1>${esc(name)}</h1><p>${items.length === 1 ? '1 título' : `${items.length.toLocaleString('pt-BR')} títulos`}</p>${nav}</header>${body}`);
 }
 export function notFoundPage() {
-  return page('Coleção não encontrada', '<header class="pl-hero"><p class="pl-kicker">COLEÇÃO NA BATCAVERNA</p><h1>Link indisponível</h1><p>Este link não existe ou foi desligado por quem o compartilhou.</p></header>');
+  return page('Coleção não encontrada', '<header class="pl-hero"><p class="pl-kicker">Coleção na BatCaverna</p><h1>Link indisponível</h1><p>Este link não existe ou foi desligado por quem o compartilhou.</p></header>');
 }
 function page(title, content) {
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${esc(title)} — BatCaverna CLT</title><link rel="stylesheet" href="/marketing/site.css"><link rel="stylesheet" href="/marketing/colecao.css"></head><body><header class="header"><div class="container header-inner"><a class="brand" href="/">BatCaverna <b>CLT</b></a><a href="/">Conheça o app</a></div></header><main class="pl">${content}</main></body></html>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${esc(title)} — BatCaverna CLT</title><link rel="stylesheet" href="/marketing/site.css"><link rel="stylesheet" href="/marketing/colecao.css"></head><body><header class="header"><div class="container header-inner"><a class="brand" href="/"><img src="/marketing/icon.png" width="32" height="32" alt=""><span>BatCaverna dos CLTs</span></a><a href="/">Conheça o app</a></div></header><main class="pl">${content}</main></body></html>`;
 }
 
 /** Busca a coleção pelo código; null quando o link não existe ou foi desligado. */
