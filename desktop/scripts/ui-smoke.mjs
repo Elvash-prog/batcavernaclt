@@ -1341,7 +1341,7 @@ try {
       tipo,
     );
     assert.equal(
-      await page.locator('.editor-overlay [name="status"]').inputValue(),
+      await page.locator('.editor-overlay [name="status"]:checked').inputValue(),
       "⏳ Para Assistir",
     );
     await page.locator(".editor-overlay button.primary").click();
@@ -1858,7 +1858,7 @@ try {
   await page.locator('.form-error').filter({hasText:'campos foram mantidos'}).waitFor();
   assert.equal(await page.locator('.save-feedback[data-phase="error"] .save-feedback-track').isHidden(),true);
   assert.equal(await page.locator('[name="nome"]').inputValue(),'Duna (2021)');
-  assert.equal(await page.locator('[name="status"]').inputValue(),'🎮 Em Progresso');
+  assert.equal(await page.locator('[name="status"]:checked').inputValue(),'🎮 Em Progresso');
   await page.evaluate(()=>{window.failCatalogSave=false;window.delayItemSave=false;window.catalogLibraryRows=null;});
   await page.locator("#catalogQuery").fill("Teste");
   await page.locator("#catalogSearch").click();
