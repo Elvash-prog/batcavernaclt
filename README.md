@@ -87,6 +87,7 @@ O aplicativo mantém os créditos dos fornecedores nas interfaces. As marcas e o
 
 Quer conhecer a estrutura ou contribuir com o projeto?
 
+- [Manual de manutenção (comece por aqui)](docs/MANUTENCAO.md)
 - [Estrutura, execução e implantação](docs/DEVELOPMENT.md)
 - [Aplicativo Windows](desktop/README.md)
 - [Aplicativo Android](android-native/README.md)
