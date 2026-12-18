@@ -10,11 +10,12 @@ final class SettingsMenu extends LinearLayout {
  static final String[] LABELS={"Conta","Aparência","Notificações","Privacidade","Diagnóstico","Atualizações","Créditos e serviços","Integrações","Temas"};
  private static final String[] DESCRIPTIONS={"Acesso, e-mail e sessão.","Tema, fontes, capas e imagens do perfil.","Alertas no aparelho, conversas e avisos.","Bloqueios e backup da coleção.","Exportar ou limpar informações técnicas.","Consultar versões e atualizar o aplicativo.","Fornecedores e atribuições do aplicativo.","Steam, RetroAchievements e serviços da coleção.","Escolha entre 21 temas com prévia."};
  private static final String[] ICONS={"👤","🖌","🔔","🔒","🩺","⬇️","ℹ️","🔗","🎨"};
- private static final String[] KEYWORDS={"senha email entrar sair perfil segurança","fonte fontes letras tipografia fundo foto capa tamanho cache filtro pornografia hentai explícito sexual","avisos mensagens som convites alertas conversas sincronizar chat","bloqueados amigos segurança dados","logs erro falhas suporte","versão instalar baixar atualizar","api licenças privacidade créditos fornecedor","steam retro retroachievements igdb tmdb anilist conectar","tema temas cores paleta claro escuro aparência visual"};
+ private static final String[] KEYWORDS={"senha email entrar sair perfil segurança","fonte fontes letras tipografia fundo foto capa tamanho cache filtro pornografia hentai explícito sexual cards layout colunas paisagem","avisos mensagens som convites alertas conversas sincronizar chat","bloqueados amigos segurança dados","logs erro falhas suporte","versão instalar baixar atualizar","api licenças privacidade créditos fornecedor","steam retro retroachievements igdb tmdb anilist conectar","tema temas cores paleta claro escuro aparência visual"};
  private final List<View> entries=new ArrayList<>(),groups=new ArrayList<>();private final TextView empty;
  SettingsMenu(Context c,Choice choice){this(c,choice,null);}
  SettingsMenu(Context c,Choice choice,Runnable logout){super(c);setTag("settings-menu");setOrientation(VERTICAL);setFocusableInTouchMode(true);
   addView(account(c,choice));
+  addView(support(c));
 
   EditText search=NativeSheet.input(c,"🔍  Buscar nas configurações",100);search.setTag("settings-menu-search");search.setContentDescription("Buscar nas configurações");search.setSingleLine(true);addView(search);
   LinearLayout quick=quick(c,choice);addView(quick);
@@ -27,7 +28,7 @@ final class SettingsMenu extends LinearLayout {
   Button exit=null;if(logout!=null){exit=new Button(c);exit.setText("Sair da conta");exit.setAllCaps(false);exit.setTag("settings-logout");AppStyle.button(exit,false);exit.setTextColor(NativeTheme.textColor(c,0xffffa8b5));exit.setOnClickListener(v->logout.run());LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,52));ep.setMargins(0,NativeSheet.dp(c,16),0,NativeSheet.dp(c,8));addView(exit,ep);}
   Button exitButton=exit;
   empty=NativeSheet.text(c,"Nenhuma categoria encontrada. Tente outro termo.",14,0xffbfc8d5);empty.setVisibility(GONE);empty.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);addView(empty);
-  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int count,int after){}public void afterTextChanged(android.text.Editable e){}public void onTextChanged(CharSequence s,int a,int before,int count){String[] words=fold(s.toString()).split("\\s+");int visible=0;for(View row:entries){int tab=Integer.parseInt(row.getTag().toString().substring("settings-category-".length()));String haystack=fold(LABELS[tab]+" "+DESCRIPTIONS[tab]+" "+KEYWORDS[tab]);boolean show=true;for(String word:words)if(!haystack.contains(word)){show=false;break;}row.setVisibility(show?VISIBLE:GONE);if(show)visible++;}for(View group:groups){boolean show=false;LinearLayout card=(LinearLayout)((LinearLayout)group).getChildAt(1);for(int i=0;i<card.getChildCount();i++)if(card.getChildAt(i).getVisibility()==VISIBLE)show=true;group.setVisibility(show?VISIBLE:GONE);}empty.setVisibility(visible==0?VISIBLE:GONE);boolean searching=!s.toString().trim().isEmpty();quick.setVisibility(searching?GONE:VISIBLE);if(exitButton!=null)exitButton.setVisibility(searching?GONE:VISIBLE);}});requestFocus();
+  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int count,int after){}public void afterTextChanged(android.text.Editable e){}public void onTextChanged(CharSequence s,int a,int before,int count){String[] words=fold(s.toString()).split("\\s+");int visible=0;for(View row:entries){int tab=Integer.parseInt(row.getTag().toString().substring("settings-category-".length()));String haystack=fold(LABELS[tab]+" "+DESCRIPTIONS[tab]+" "+KEYWORDS[tab]);boolean show=true;for(String word:words)if(!haystack.contains(word)){show=false;break;}row.setVisibility(show?VISIBLE:GONE);if(show)visible++;}for(View group:groups){boolean show=false;LinearLayout card=(LinearLayout)((LinearLayout)group).getChildAt(1);for(int i=0;i<card.getChildCount();i++)if(card.getChildAt(i).getVisibility()==VISIBLE)show=true;group.setVisibility(show?VISIBLE:GONE);}empty.setVisibility(visible==0?VISIBLE:GONE);boolean searching=!s.toString().trim().isEmpty();quick.setVisibility(searching?GONE:VISIBLE);View kofi=findViewWithTag("settings-kofi");if(kofi!=null)kofi.setVisibility(searching?GONE:VISIBLE);if(exitButton!=null)exitButton.setVisibility(searching?GONE:VISIBLE);}});requestFocus();
  }
 
  /** Cartão da conta no topo: quem está conectado e atalho para Conta. */
@@ -43,13 +44,27 @@ final class SettingsMenu extends LinearLayout {
   card.setFocusable(true);card.setClickable(true);card.setContentDescription("Sua conta. "+(email.isEmpty()?"":email+". ")+"Abrir conta e segurança");card.setOnClickListener(v->choice.open(0));
   LayoutParams lp=new LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,12));card.setLayoutParams(lp);return card;
  }
- /** Atalhos rápidos 2×2: tema, capas compactas, conversas e versão. */
+ static final String KOFI="https://ko-fi.com/elvash";
+ /** Apoio pelo Ko-fi: a BatCaverna não tem anúncios nem assinatura. */
+ private static LinearLayout support(Context c){
+  LinearLayout card=new LinearLayout(c);card.setTag("settings-kofi");card.setOrientation(HORIZONTAL);card.setGravity(android.view.Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,14);card.setPadding(pad,pad,pad,pad);
+  int kofi=0xffff5e5b;android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),kofi,NativeTheme.light(c)?.08f:.16f),NativeTheme.panelDark(c)});bg.setCornerRadius(NativeSheet.dp(c,20));bg.setStroke(NativeSheet.dp(c,1),NativeTheme.blend(NativeTheme.panelDark(c),kofi,.35f));card.setBackground(bg);
+  TextView cup=NativeSheet.text(c,"☕",22,NativeTheme.text(c));cup.setGravity(android.view.Gravity.CENTER);cup.setBackground(AppStyle.shape(cup,NativeTheme.blend(NativeTheme.panelDark(c),kofi,.25f),14));card.addView(cup,new LayoutParams(NativeSheet.dp(c,46),NativeSheet.dp(c,46)));
+  LinearLayout text=new LinearLayout(c);text.setOrientation(VERTICAL);LayoutParams tp=new LayoutParams(0,-2,1);tp.setMargins(NativeSheet.dp(c,12),0,NativeSheet.dp(c,8),0);card.addView(text,tp);
+  TextView title=NativeSheet.text(c,"Apoie a BatCaverna",15,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);text.addView(title);
+  TextView detail=NativeSheet.text(c,"Sem anúncios e sem assinatura. Se curte o app, um café pelo Ko-fi ajuda a manter tudo no ar.",12,NativeTheme.muted(c));detail.setPadding(0,NativeSheet.dp(c,3),0,0);text.addView(detail);
+  TextView open=NativeSheet.text(c,"Ko-fi ›",13,NativeTheme.light(c)?0xffc0263d:kofi);open.setTypeface(null,Typeface.BOLD);card.addView(open);
+  card.setFocusable(true);card.setClickable(true);card.setContentDescription("Apoie a BatCaverna pelo Ko-fi. Abre o navegador.");
+  card.setOnClickListener(v->{try{c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(KOFI)).addFlags(c instanceof android.app.Activity?0:android.content.Intent.FLAG_ACTIVITY_NEW_TASK));}catch(android.content.ActivityNotFoundException e){Toast.makeText(c,"Nenhum navegador encontrado. Acesse ko-fi.com/elvash",Toast.LENGTH_LONG).show();}});
+  LayoutParams lp=new LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,12));card.setLayoutParams(lp);return card;
+ }
+ /** Atalhos rápidos 2×2: tema, layout dos cards, conversas e versão. */
  private static LinearLayout quick(Context c,Choice choice){
   LinearLayout box=new LinearLayout(c);box.setTag("settings-quick");box.setOrientation(VERTICAL);
   boolean narrow=c.getResources().getConfiguration().fontScale>1.3f||c.getResources().getConfiguration().screenWidthDp<340;
   View[] tiles={
    tile(c,"Tema",NativeTheme.LABELS[NativeTheme.index(c)],"settings-quick-theme",()->choice.open(8)),
-   switchTile(c,"Biblioteca","Capas compactas","compact",false),
+   tile(c,"Biblioteca","Layout dos cards","settings-quick-cards",()->CardLayout.show(c)),
    switchTile(c,"Conversas","Sincronizar sozinho","chat_sync",true),
    tile(c,"Aplicativo","Versão "+BuildConfig.VERSION_NAME,"settings-quick-version",()->choice.open(5))};
   LinearLayout line=null;int per=narrow?1:2;

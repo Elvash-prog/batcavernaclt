@@ -65,8 +65,13 @@ final class NativeTheme {
  private static double luminance(int color){return .2126*channel(Color.red(color))+.7152*channel(Color.green(color))+.0722*channel(Color.blue(color));}
  private static double channel(int value){double v=value/255.;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}
  static GradientDrawable imageShade(Context c){int base=light(c)?panel(c):0xff10141c;return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{base&0xffffff,(base&0xffffff)|0xee000000});}
- /** Fundo do app: degradê do tema com dois brilhos suaves (destaque no topo, tom escuro embaixo). */
+ /** Fundo do app: a paisagem do tema (temas vivos) ou, se desligada, o degradê com dois brilhos suaves. */
  static android.graphics.drawable.Drawable background(Context c){
+  if(ThemeScene.enabled(c))return new ThemeScene(c);
+  return flatBackground(c);
+ }
+ /** Fundo sem paisagem, para quem desligou "Paisagem do tema". */
+ static android.graphics.drawable.Drawable flatBackground(Context c){
   GradientDrawable base=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{backgroundStart(c),backgroundEnd(c)});
   float density=c.getResources().getDisplayMetrics().density;int alpha=light(c)?0x22:0x40;
   GradientDrawable top=new GradientDrawable();top.setGradientType(GradientDrawable.RADIAL_GRADIENT);top.setGradientCenter(.9f,0f);top.setGradientRadius(420*density);top.setColors(new int[]{(accent(c)&0xffffff)|(alpha<<24),accent(c)&0xffffff});
