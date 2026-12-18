@@ -1,5 +1,0 @@
-BatCaverna 2.2.8
-- Detalhes do jogo reorganizados: selo de status na capa, atalhos (Status, Avaliar, Lista, Indicar) e abas Resumo, Conquistas, Ficha e Notas.
-- A ficha do jogo fica sempre à vista na aba Ficha; Excluir da biblioteca foi para o fim, longe do toque acidental.
-- Configurações com cartão da conta, atalhos rápidos (tema, capas compactas, conversas e versão) e Sair da conta no fim.
-- Aparência: escolha o tema direto numa faixa de cores, com atalho para a galeria completa.
