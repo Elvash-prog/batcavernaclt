@@ -24,3 +24,10 @@
 .slp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .slp-cards i{height:24px;border-radius:7px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 9%,transparent)}
 @media (max-width:1100px){.settings-live{grid-template-columns:1fr}}
+/* Link público da coleção */
+.settings-v4-public>div{min-width:0}
+.settings-v4-public-url{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.settings-v4-public-url[hidden]{display:none}
+.settings-v4-public-url input{flex:1 1 260px;min-width:0;height:34px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.settings-v4-public [data-public-status]:empty{display:none}
+.settings-v4-public [data-public-status]{display:block;margin-top:6px}

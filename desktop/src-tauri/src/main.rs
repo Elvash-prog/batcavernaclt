@@ -851,6 +851,21 @@ async fn save_goals(input: Value, state: tauri::State<'_, AppState>) -> Result<V
     rpc(&state.client,"clt_save_goals",json!({"p_year":year,"p_finish":num("finish",1000).unwrap_or(0),"p_backlog":num("backlog",100000)}),&session.access_token).await
 }
 
+/// Link público da biblioteca: "get" lê, "enable" liga (mantém o código), "rotate" troca o código, "disable" desliga.
+#[tauri::command]
+async fn public_library_link(action: String, state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    let session=current(&state).await?;
+    let token=match action.as_str() {
+        "get" => rpc(&state.client,"clt_public_library_link",json!({}),&session.access_token).await?,
+        "enable" => rpc(&state.client,"clt_set_public_library",json!({"p_enabled":true,"p_rotate":false}),&session.access_token).await?,
+        "rotate" => rpc(&state.client,"clt_set_public_library",json!({"p_enabled":true,"p_rotate":true}),&session.access_token).await?,
+        "disable" => rpc(&state.client,"clt_set_public_library",json!({"p_enabled":false}),&session.access_token).await?,
+        _ => return Err("Ação inválida.".into()),
+    };
+    let token=token.as_str().filter(|t|t.len()==32&&t.chars().all(|c|c.is_ascii_hexdigit())).map(str::to_string);
+    Ok(json!({"token":token}))
+}
+
 #[tauri::command]
 async fn save_queue(items: Vec<i64>, state: tauri::State<'_, AppState>) -> Result<Value, String> {
     if items.len()>20 || items.iter().any(|id| *id<=0) { return Err("Fila inválida.".into()); }
@@ -887,7 +902,7 @@ fn main() {
             }
         })
         .manage(AppState { client, session: Mutex::new(None), auth_gate: tokio::sync::Mutex::new(()) })
-        .invoke_handler(tauri::generate_handler![delete_account, retrospective::save_retrospective_image, retrospective::retrospective_social, backup::export_library, backup::save_export, backup::import_items, challenges::challenges, challenges::create_challenge, challenges::respond_challenge, challenges::cancel_challenge, challenges::friend_retrospective, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, play_summary, save_goals, save_queue, compare_library, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
+        .invoke_handler(tauri::generate_handler![delete_account, public_library_link, retrospective::save_retrospective_image, retrospective::retrospective_social, backup::export_library, backup::save_export, backup::import_items, challenges::challenges, challenges::create_challenge, challenges::respond_challenge, challenges::cancel_challenge, challenges::friend_retrospective, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, play_summary, save_goals, save_queue, compare_library, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
         .setup(|app| {
             desktop_runtime::initialize(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("BatCaverna CLT").visible(!desktop_runtime::start_minimized(app.handle())).focused(!desktop_runtime::start_minimized(app.handle())).inner_size(1360.,860.).min_inner_size(980.,640.).devtools(cfg!(debug_assertions)).initialization_script(include_str!("../../src/webview-policy.js")).on_navigation(local_url).build()?;

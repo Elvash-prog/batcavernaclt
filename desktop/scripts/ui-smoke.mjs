@@ -245,6 +245,7 @@ try {
         if(window.navPerformanceDelay&&["library","dashboard","journey_stats","profile","notifications"].includes(c))await new Promise(resolve=>setTimeout(resolve,window.navPerformanceDelay));
         if(window.savedCoverProbe&&["cover_image","catalog","bright_api"].includes(c))window.savedCoverProbe.push({c,p});
         if(c==='desktop_layout'){window.layoutAccounts=window.layoutAccounts||{};const account=p.input?.owner||'test',layout=window.layoutAccounts[account]||{};if(p.input?.patch){for(const [key,value] of Object.entries(p.input.patch)){if(value===null)delete layout[key];else layout[key]=value;}window.layoutAccounts[account]=layout;window.saved.push({c,p});}return {layout:structuredClone(layout)};}
+        if(c==='public_library_link'){window.publicLinkCalls=(window.publicLinkCalls||[]);window.publicLinkCalls.push(p.action);if(p.action==='enable'&&!window.publicLinkToken)window.publicLinkToken='0a'.repeat(16);if(p.action==='rotate')window.publicLinkToken='f1'.repeat(16);if(p.action==='disable')window.publicLinkToken=null;return {token:window.publicLinkToken||null};}
         if(c==='pc_game_preferences'){window.nativePcPreferences=window.nativePcPreferences||{};if(p.input.preferences){if(window.failNativePcPreferences)throw Error('disk full');window.nativePcPreferences[p.input.owner]=structuredClone(p.input.preferences);window.saved.push({c,p});}return window.nativePcPreferences[p.input.owner]||null;}
         if (c === "progress_sync") {
           if(p.input.op==='record')window.saved.push({c,p});
@@ -888,6 +889,17 @@ try {
   await page.locator('[data-v4-link="privacy"]').click();
   await page.locator('#goFriends').waitFor();
   assert.equal(await page.locator('#settings-v4-privacy').isVisible(),true);assert.equal(await page.locator('#settings-v4-account').isVisible(),false,'trocar de aba esconde a anterior');
+  // Link público: desligado por padrão; ligar mostra o link, trocar e desligar pedem confirmação.
+  const publicToggle=page.locator('#settings-v4-privacy [data-public-toggle]');
+  await page.waitForFunction(()=>!document.querySelector('#settings-v4-privacy [data-public-toggle]')?.disabled);
+  assert.equal(await publicToggle.getAttribute('aria-checked'),'false');assert.equal(await page.locator('#settings-v4-privacy [data-public-url]').isVisible(),false);
+  await publicToggle.click();await page.waitForFunction(()=>document.querySelector('#settings-v4-privacy [data-public-toggle]')?.getAttribute('aria-checked')==='true');
+  assert.equal(await page.locator('#settings-v4-privacy [data-public-url]').inputValue(),'https://batcavernaclt.gamersclt.workers.dev/c/'+'0a'.repeat(16));
+  await page.locator('#settings-v4-privacy [data-public-rotate]').click();await page.locator('.app-confirm-dialog [data-confirm]').click();
+  await page.waitForFunction(()=>document.querySelector('#settings-v4-privacy [data-public-url]')?.value.endsWith('f1'.repeat(16)));
+  await publicToggle.click();await page.locator('.app-confirm-dialog [data-confirm]').click();
+  await page.waitForFunction(()=>document.querySelector('#settings-v4-privacy [data-public-toggle]')?.getAttribute('aria-checked')==='false');
+  assert.deepEqual(await page.evaluate(()=>window.publicLinkCalls.filter(a=>a!=='get')),['enable','rotate','disable']);
   await page.locator('[data-v4-link="support"]').click();
   assert.match(await page.locator('#settings-v4-support').innerText(),/Ko-fi/);
   assert.equal(await page.locator('.settings-v4-scope.pc').count()>0&&await page.locator('.settings-v4-scope.conta').count()>0,true,'selos Na conta e Neste PC');

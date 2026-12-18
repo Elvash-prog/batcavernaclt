@@ -1,5 +1,0 @@
-BatCaverna 2.3.10
-
-- Início: em "Tudo em andamento", os botões "Detalhes", "Status" e "Episódios" ficam lado a lado.
-- Biblioteca: o sorteio do backlog usa botões para duração, plataforma e gênero, mostrando só o que existe no seu backlog.
-- Editor de filmes, séries e animes: "Onde assistir" virou botões, com os serviços encontrados no catálogo aparecendo primeiro.
