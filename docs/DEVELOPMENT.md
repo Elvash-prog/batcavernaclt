@@ -2,6 +2,8 @@
 
 # Desenvolvimento e operação
 
+> Para um guia em linguagem simples, com passo a passo de manutenção e publicação, veja o [Manual de manutenção](MANUTENCAO.md).
+
 | Caminho | Responsabilidade |
 | --- | --- |
 | `desktop/` | Aplicativo Windows com Tauri e interface própria |
