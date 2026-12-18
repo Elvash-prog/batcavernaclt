@@ -13,7 +13,7 @@ final class LineIcon extends Drawable {
   switch(kind){
    case USER:c.drawCircle(12,8,4,f);p.moveTo(4,21);p.cubicTo(4,16,8,14,12,14);p.cubicTo(16,14,20,16,20,21);c.drawPath(p,f);break;
    case BRUSH:p.moveTo(20,4);p.lineTo(11,13);c.drawPath(p,f);p.reset();p.moveTo(11,13);p.cubicTo(8,12,5,14,6,18);p.cubicTo(5,20,3,20,3,20);p.cubicTo(8,21,12,19,11,13);c.drawPath(p,f);break;
-   case BELL:p.moveTo(6,17);p.lineTo(6,11);p.cubicTo(6,7,8.5,5,12,5);p.cubicTo(15.5,5,18,7,18,11);p.lineTo(18,17);p.close();c.drawPath(p,f);c.drawLine(4,17,20,17,f);c.drawLine(10,20,14,20,f);break;
+   case BELL:p.moveTo(6,17);p.lineTo(6,11);p.cubicTo(6,7,8.5f,5,12,5);p.cubicTo(15.5f,5,18,7,18,11);p.lineTo(18,17);p.close();c.drawPath(p,f);c.drawLine(4,17,20,17,f);c.drawLine(10,20,14,20,f);break;
    case LOCK:c.drawRoundRect(5,11,19,21,2,2,f);p.moveTo(8,11);p.lineTo(8,8);p.cubicTo(8,4,16,4,16,8);p.lineTo(16,11);c.drawPath(p,f);break;
    case PULSE:p.moveTo(3,12);p.lineTo(7,12);p.lineTo(9,7);p.lineTo(13,17);p.lineTo(15,12);p.lineTo(21,12);c.drawPath(p,f);break;
    case DOWNLOAD:c.drawLine(12,4,12,15,f);p.moveTo(7,10);p.lineTo(12,15);p.lineTo(17,10);c.drawPath(p,f);c.drawLine(5,20,19,20,f);break;
