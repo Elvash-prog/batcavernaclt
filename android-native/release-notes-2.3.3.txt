@@ -1,0 +1,4 @@
+BatCaverna 2.3.3
+
+- Steam no perfil do amigo: horas arredondadas (53 h, 6,9 h, "Nunca jogado") e mostradas dentro do card de cada jogo.
+- Status dos títulos na biblioteca do amigo também aparece dentro do card.
