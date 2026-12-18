@@ -1,4 +1,0 @@
-BatCaverna 2.3.8
-
-- Versão alinhada com o PC (ajustes visuais no programa do computador).
-- Mantém todas as melhorias da 2.3.7: adicionar jogos com chips de status, ficha do catálogo e ações lado a lado em Continuar de onde parei.
