@@ -1,6 +1,0 @@
-BatCaverna 2.3.7
-
-- Detalhes do título: o status virou botões, como no editor — um clique troca.
-- Gêneros, nota e plataforma aparecem sem os emojis antigos; data de lançamento por extenso.
-- Ícones novos (em traço) nos grupos da biblioteca, no resumo do perfil e nas missões.
-- Botões mais limpos: "Editar informações", "Guardar em lista", "Indicar" e "Atualizar gêneros".
