@@ -1,0 +1,28 @@
+:root{color-scheme:dark;--bg:#14111d;--panel:#1d1829;--line:#ffffff1a;--text:#f3effb;--muted:#a99fbe;--accent:#8b5cf6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.35 "Segoe UI",Inter,system-ui,sans-serif;overflow:hidden;user-select:none}
+.w{height:100%;display:grid;grid-template-rows:auto 1fr auto;border:1px solid var(--line);background:linear-gradient(160deg,#211a33,#14111d 60%)}
+.w-top{display:flex;align-items:center;gap:4px;padding:8px 8px 4px 14px;cursor:grab}
+.w-brand{flex:1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.w-icon{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.w-icon:hover{background:#ffffff14;color:var(--text)}
+.w-icon:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.w-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.w-now{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:4px 14px}
+.w-cover{width:44px;height:58px;border-radius:7px;overflow:hidden;background:#ffffff12}
+.w-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.w-now-copy{display:grid;min-width:0}
+.w-now-copy small{font-size:10px;letter-spacing:.1em;color:var(--accent);font-weight:700}
+.w-now.live .w-now-copy small{color:#34d399}
+.w-now-copy b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-now-copy span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-goal{display:flex;align-items:center;gap:12px;margin:6px 10px 10px;padding:8px 10px;border-radius:10px;background:#ffffff0a}
+.w-goal[hidden]{display:none}
+.w-goal>div{display:grid;min-width:0}
+.w-goal small{font-size:10px;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.w-goal b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-ring{--pct:0;width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--pct)*1%),#ffffff1f 0)}
+.w-ring b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:10px}
+.w-now.message{grid-template-columns:minmax(0,1fr)}
+.w-now.message .w-cover{display:none}
+.w-now.message .w-now-copy b{white-space:normal;font-size:14px}
