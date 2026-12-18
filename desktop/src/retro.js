@@ -123,7 +123,7 @@
    const profile=userId?await api.profile(userId):state.profile,user=profile?.retroachievements_user||profile?.retroachievements_ulid;
    if(!user)return;
    const tabs=$('.profile-tabs');if(!tabs||tabs.querySelector('[data-profile-section="retro"]'))return;
-   const tab=document.createElement('button');tab.dataset.profileSection='retro';tab.innerHTML='🏆 Retro';tabs.append(tab);
+   const tab=document.createElement('button');tab.dataset.profileSection='retro';tab.textContent='Retrô';tabs.append(tab);
    const panel=document.createElement('section');panel.dataset.profilePage='retro';panel.className='profile-retro-page';panel.hidden=true;panel.innerHTML='<div class="loading"><span class="spinner"></span>Sincronizando RetroAchievements…</div>';tabs.after(panel);
    let loaded=false;tab.onclick=async()=>{$$('[data-profile-page]').forEach(node=>node.hidden=node!==panel);$$('[data-profile-section]').forEach(node=>node.classList.toggle('active',node===tab));if(loaded)return;try{await renderRetroContent(panel,user,{readOnly:true});loaded=true}catch(error){panel.innerHTML=`<div class="empty"><strong>Não foi possível abrir o RetroAchievements deste amigo.</strong><p>${esc(failure(error))}</p></div>`}};
   }catch(error){if(state.current==='profile')toast(`Não foi possível carregar a integração RetroAchievements do perfil: ${failure(error)}`)}

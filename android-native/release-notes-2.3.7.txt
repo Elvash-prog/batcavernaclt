@@ -1,7 +1,0 @@
-BatCaverna 2.3.7
-
-- Adicionar jogos: busca e botão na mesma linha, e o status dos selecionados virou chips.
-- Dados do catálogo em uma ficha organizada (ano, gêneros, tempo para zerar).
-- Continuar de onde parei: ações lado a lado no card, sem botões empilhados.
-- Feed dos amigos: "Atualizar" ao lado de "Compartilhar jogo".
-- Status, notas e plataformas sem os emojis antigos nas listas e nos detalhes.
