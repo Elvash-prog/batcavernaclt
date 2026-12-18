@@ -38,7 +38,7 @@
   try{
   const rows=Array.isArray(window.batcavernaProfileRows)?window.batcavernaProfileRows:[],now=nowPlaying(rows);
   const info=card.querySelector('.profile-info small');
-  if(now&&info&&!card.querySelector('.friend-now-pill')){const pill=document.createElement('span');pill.className='friend-now-pill';pill.textContent='🎮 '+now.nome;info.after(pill)}
+  if(now&&info&&!card.querySelector('.friend-now-pill')){const pill=document.createElement('span');pill.className='friend-now-pill';pill.innerHTML=uiLineIcon('gamepad')+' '+esc(now.nome);info.after(pill)}
   document.querySelector('#profileOverview .friend-current-game')?.remove();
   const spot=spotlight(rows);if(spot){card.after(spot);if(typeof hydrateCovers==='function')hydrateCovers(spot)}
   }catch(err){window.batcavernaFriendProfileError=String(err&&err.stack||err);console.error('Perfil do amigo',err)}

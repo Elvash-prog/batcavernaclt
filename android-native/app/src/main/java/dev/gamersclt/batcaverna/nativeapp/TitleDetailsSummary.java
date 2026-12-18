@@ -39,7 +39,7 @@ final class TitleDetailsSummary {
   int pad=NativeSheet.dp(c,12);card.setPadding(pad,NativeSheet.dp(c,4),pad,NativeSheet.dp(c,4));card.setMinimumHeight(NativeSheet.dp(c,48));
   int color=NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.08f);
   card.setBackground(edit==null?AppStyle.shape(card,color,12):AppStyle.interactive(card,color,12));
-  String value=item.isNull("status")?"":item.optString("status").trim();if(value.isEmpty())value="Sem status";
+  String value=item.isNull("status")?"":item.optString("status").trim();if(value.isEmpty())value="Sem status";else value=NativeSheet.plain(value);
   TextView text=NativeSheet.text(c,value,14,0xfff3f4f8);text.setTypeface(null,Typeface.BOLD);card.addView(text,new LinearLayout.LayoutParams(0,-2,1));
   if(edit!=null){TextView action=NativeSheet.text(c,"Alterar ↗",12,NativeTheme.accent(c));action.setPadding(NativeSheet.dp(c,8),0,0,0);card.addView(action);card.setFocusable(true);card.setContentDescription("Editar status: "+value);card.setOnClickListener(v->edit.open("status"));}
   else card.setContentDescription("Status: "+value);
