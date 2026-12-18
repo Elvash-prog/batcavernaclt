@@ -869,11 +869,14 @@ try {
   await testCoverQuality(page);
   await testLibraryProfilePolish(page);
   await testCardLayout(page);
-  // Configurações 4.0: todas as seções numa página; a busca filtra opções sem perder o que foi digitado.
+  // Configurações 4.0 por abas: só a aba escolhida aparece; a busca procura em todas sem perder o que foi digitado.
   await page.locator('#mainNav [data-view="settings"]').click();
   await page.locator('.settings-v4 [data-v4-search]').waitFor();
-  assert.equal(await page.locator('.settings-v4-section').count(),7,'sete seções na mesma página');
+  assert.equal(await page.locator('.settings-v4-section').count(),8,'oito abas montadas');
+  assert.equal(await page.locator('.settings-v4-section:visible').count(),1,'só uma aba aparece por vez');
+  assert.equal(await page.locator('#sidebarSupport').count(),1,'cartão de apoio no menu');
   for(const selector of ['#changePassword','#steamConnection input','#goFriends','#checkUpdates','.windows-preferences','.pc-game-settings','.diagnostic-settings','[data-v4-pref]'])assert.ok(await page.locator('#settingsPanel '+selector).count()>0,selector);
+  await page.locator('[data-v4-link="integrations"]').click();
   await page.locator('#steamConnection input').fill('76561198000000001');
   await page.locator('[data-v4-search]').fill('ALTERAR SENHA');
   assert.equal(await page.locator('.settings-v4-section:visible').count(),1,'busca por senha mostra só Conta');
@@ -884,15 +887,20 @@ try {
   assert.equal(await page.locator('#steamConnection input').inputValue(),'76561198000000001');
   await page.locator('[data-v4-link="privacy"]').click();
   await page.locator('#goFriends').waitFor();
+  assert.equal(await page.locator('#settings-v4-privacy').isVisible(),true);assert.equal(await page.locator('#settings-v4-account').isVisible(),false,'trocar de aba esconde a anterior');
+  await page.locator('[data-v4-link="support"]').click();
+  assert.match(await page.locator('#settings-v4-support').innerText(),/Ko-fi/);
   assert.equal(await page.locator('.settings-v4-scope.pc').count()>0&&await page.locator('.settings-v4-scope.conta').count()>0,true,'selos Na conta e Neste PC');
   // Mexer numa opção monta de novo só a seção, sem perder a rolagem nem trocar de página.
   await page.locator('[data-v4-link="appearance"]').click();
+  await page.locator('#content').evaluate(el=>{el.scrollTop=400;});
   await page.waitForFunction(()=>new Promise(done=>{const c=document.querySelector('#content'),a=c.scrollTop;setTimeout(()=>done(Math.abs(c.scrollTop-a)<1),250);}));
   const settingsRoot=await page.locator('.settings-v4').elementHandle();
   const settingsScroll=await page.locator('#content').evaluate(el=>el.scrollTop);
   await page.locator('#settings-v4-appearance [data-theme-preset][aria-pressed="true"]').click();
   await page.waitForFunction(()=>!document.querySelector('.settings-v4-freeze')&&!document.querySelector('#content.settings-v4-building'));
-  assert.equal(await page.locator('.settings-v4-section').count(),7,'as outras seções continuam lá');
+  assert.equal(await page.locator('.settings-v4-section').count(),8,'as outras abas continuam lá');
+  assert.equal(await page.locator('#settings-v4-appearance').isVisible(),true,'continua na aba Aparência');
   assert.equal(await settingsRoot.evaluate(el=>el.isConnected),true,'página de configurações continua a mesma');
   const settingsAfter=await page.locator('#content').evaluate(el=>el.scrollTop);assert.ok(settingsScroll>100&&Math.abs(settingsAfter-settingsScroll)<80,'rolagem preservada (sem voltar ao topo) '+settingsScroll+' -> '+settingsAfter+' '+JSON.stringify(page.viewportSize()));
   const settingsViewport=page.viewportSize();

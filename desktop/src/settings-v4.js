@@ -1,5 +1,5 @@
-// Configurações 4.0: todas as abas numa página só, com índice, busca e selos "Na conta" / "Neste PC".
-// As abas continuam sendo montadas pelos módulos de sempre; aqui elas só são reunidas e organizadas.
+// Configurações 4.0: abas com índice lateral, busca em todas as abas e selos "Na conta" / "Neste PC".
+// Todas as abas são montadas pelos módulos de sempre e ficam prontas; só a escolhida aparece.
 (()=>{
  if(typeof renderSettings!=='function'||typeof document==='undefined')return;
  const TABS=[
@@ -9,8 +9,10 @@
   ['privacy','Privacidade e backup','Dados da conta, bloqueios e cópia da coleção'],
   ['integrations','Integrações','Contas de jogos e serviços que alimentam a coleção'],
   ['app','Aplicativo','Atualizações, Windows, jogos abertos e diagnóstico'],
+  ['support','Apoie a BatCaverna','Sem anúncios e sem assinatura: um café ajuda a manter tudo no ar'],
   ['credits','Créditos e serviços','Fornecedores, atribuições e aviso de privacidade']
  ];
+ const KOFI='https://ko-fi.com/elvash';
  const ICONS={
   account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   appearance:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.7C21 5.9 17 3 12 3z"/>',
@@ -18,6 +20,7 @@
   privacy:'<path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6z"/>',
   integrations:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   app:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  support:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/>',
   credits:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
  };
  // Onde cada opção vale: na conta (PC e celular) ou só neste computador.
@@ -28,9 +31,15 @@
  const pause=()=>new Promise(r=>setTimeout(r,0));
  const features=(action,data={})=>call('community',{input:{op:'features',action,data}});
  const base=renderSettings;
- let generation=0,interaction=null,busy=null;
+ let generation=0,interaction=null,busy=null,pending=null;
 
+ function supportPanel(){
+  const panel=document.createElement('div');panel.className='settings-v4-panel settings-v4-support';panel.dataset.v4Tab='support';
+  panel.innerHTML=`<div class="settings-v4-support-card"><p>A BatCaverna é gratuita e sem anúncios. Banco de dados, armazenamento e os serviços de catálogo custam todo mês. Se o app faz parte do seu dia, um café no Ko-fi ajuda a manter tudo no ar.</p><ul><li><b>Sem anúncios</b><small>nunca</small></li><li><b>Tudo liberado</b><small>para todos</small></li><li><b>Doação</b><small>opcional</small></li></ul><div class="settings-row"><div><strong>Apoiar no Ko-fi</strong><small>Abre no navegador. Nada muda no app se você não doar.</small></div><button type="button" class="primary settings-v4-kofi" data-kofi>Apoiar no Ko-fi</button></div></div>`;
+  return panel;
+ }
  async function renderTab(tab){
+  if(tab==='support')return supportPanel();
   state.settingsTab=tab==='credits'?'account':tab;
   await base();
   if(state.current!=='settings')return null;
@@ -69,16 +78,17 @@
  }
  function layout(sections){
   const root=document.createElement('div');root.className='settings-v4';
-  root.innerHTML=`<header class="settings-v4-top"><div><h1>Configurações</h1><p>Todas as opções do BatCaverna para PC numa página só.</p></div><div class="settings-v4-legend"><span class="settings-v4-scope conta">Na conta</span><small>vale no PC e no celular</small><span class="settings-v4-scope pc">Neste PC</span><small>só neste computador</small></div></header><div class="settings-v4-body"><aside class="settings-v4-index" aria-label="Índice das configurações"><label class="settings-v4-search"><span class="sr-only">Buscar opção</span><input type="search" placeholder="Buscar opção…" maxlength="100" data-v4-search><kbd>Ctrl K</kbd></label><nav>${TABS.map(([k,l])=>`<a href="#settings-v4-${k}" data-v4-link="${k}" data-settings-tab="${k}"><span>${esc(l)}</span></a>`).join('')}</nav><p class="settings-v4-empty" hidden role="status">Nenhuma opção encontrada.</p></aside><div class="settings-v4-column" id="settingsPanel"></div></div>`;
+  root.innerHTML=`<header class="settings-v4-top"><div><h1>Configurações</h1><p>Escolha uma aba ao lado. A busca procura em todas.</p></div><div class="settings-v4-legend"><span class="settings-v4-scope conta">Na conta</span><small>vale no PC e no celular</small><span class="settings-v4-scope pc">Neste PC</span><small>só neste computador</small></div></header><div class="settings-v4-body"><aside class="settings-v4-index" aria-label="Índice das configurações"><label class="settings-v4-search"><span class="sr-only">Buscar opção</span><input type="search" placeholder="Buscar opção…" maxlength="100" data-v4-search><kbd>Ctrl K</kbd></label><nav>${TABS.map(([k,l])=>`<a href="#settings-v4-${k}" data-v4-link="${k}" data-settings-tab="${k}"><span>${esc(l)}</span></a>`).join('')}</nav><p class="settings-v4-empty" hidden role="status">Nenhuma opção encontrada.</p></aside><div class="settings-v4-column" id="settingsPanel"></div></div>`;
   const column=root.querySelector('.settings-v4-column');sections.forEach(s=>column.append(s));
   wire(root);return root;
  }
  function wire(root){
   const column=root.querySelector('.settings-v4-column'),search=root.querySelector('[data-v4-search]'),empty=root.querySelector('.settings-v4-empty');
-  for(const link of root.querySelectorAll('[data-v4-link]'))link.addEventListener('click',e=>{e.preventDefault();const target=root.querySelector('#settings-v4-'+link.dataset.v4Link);target?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('no-animations')?'auto':'smooth'});});
+  for(const link of root.querySelectorAll('[data-v4-link]'))link.addEventListener('click',e=>{e.preventDefault();if(search.value){search.value='';filter();}show(root,link.dataset.v4Link);document.querySelector('#content')?.scrollTo({top:0});});
+  root.addEventListener('click',e=>{if(e.target.closest('[data-kofi]'))openKofi();});
   // Quem trata um clique ainda pode olhar state.settingsTab: ele passa a ser a seção onde o clique aconteceu.
-  for(const type of ['pointerdown','click','change','input','submit','keydown'])column.addEventListener(type,e=>{const s=e.target.closest?.('.settings-v4-section');if(!s)return;const tab=s.dataset.v4Tab;if(tab!=='credits')state.settingsTab=tab;interaction={tab,at:Date.now()};},true);
-  search.addEventListener('input',()=>{
+  for(const type of ['pointerdown','click','change','input','submit','keydown'])column.addEventListener(type,e=>{const s=e.target.closest?.('.settings-v4-section');if(!s)return;const tab=s.dataset.v4Tab;if(tab==='support')return;if(tab!=='credits')state.settingsTab=tab;interaction={tab,at:Date.now()};},true);
+  const filter=()=>{
    const words=fold(search.value).split(/\s+/).filter(Boolean);let total=0;
    for(const s of column.querySelectorAll('.settings-v4-section')){
     const items=[...s.querySelectorAll('.settings-row, .settings-v4-cat')];let visible=0;
@@ -89,10 +99,29 @@
     root.querySelector(`[data-v4-link="${s.dataset.v4Tab}"]`)?.classList.toggle('settings-v4-off',!sectionMatch);
    }
    empty.hidden=total>0;
-  });
-  const content=document.querySelector('#content');
-  if(content&&'IntersectionObserver' in window){const spy=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const tab=entry.target.dataset.v4Tab;for(const a of root.querySelectorAll('[data-v4-link]'))a.toggleAttribute('aria-current',a.dataset.v4Link===tab);}},{root:content,rootMargin:'-10% 0px -75% 0px'});root.querySelectorAll('.settings-v4-section').forEach(s=>spy.observe(s));}
+   if(!words.length)show(root,root.dataset.active);else root.classList.add('settings-v4-searching');
+  };
+  search.addEventListener('input',filter);
  }
+ // Mostra só a aba escolhida; as outras continuam montadas (a busca procura em todas).
+ function show(root,tab){
+  if(!TABS.some(t=>t[0]===tab))tab='account';
+  root.dataset.active=tab;root.classList.remove('settings-v4-searching');
+  for(const s of root.querySelectorAll('.settings-v4-section'))s.hidden=s.dataset.v4Tab!==tab;
+  for(const a of root.querySelectorAll('[data-v4-link]')){a.toggleAttribute('aria-current',a.dataset.v4Link===tab);a.classList.remove('settings-v4-off');}
+  for(const item of root.querySelectorAll('.settings-v4-hidden,.settings-v4-hit'))item.classList.remove('settings-v4-hidden','settings-v4-hit');
+  if(tab!=='credits'&&tab!=='support')state.settingsTab=tab;
+ }
+ function openKofi(){try{if(typeof api!=='undefined'&&api.open)Promise.resolve(api.open(KOFI)).catch(()=>window.open(KOFI,'_blank','noopener'));else window.open(KOFI,'_blank','noopener');}catch{window.open(KOFI,'_blank','noopener');}}
+ window.batcavernaOpenKofi=openKofi;
+ // Cartão discreto de apoio no rodapé do menu (fora de .sidebar-foot, que outros módulos redesenham).
+ (()=>{
+  const foot=document.querySelector('#appShell .sidebar-foot');if(!foot||document.querySelector('#sidebarSupport'))return;
+  const card=document.createElement('button');card.type='button';card.id='sidebarSupport';card.className='sidebar-support';
+  card.setAttribute('aria-label','Apoiar a BatCaverna no Ko-fi (abre no navegador)');
+  card.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M10.5 15.5s-2.5-1.4-2.5-3a1.3 1.3 0 0 1 2.5-.6 1.3 1.3 0 0 1 2.5.6c0 1.6-2.5 3-2.5 3z" fill="currentColor" stroke="none"/></svg><span><b>Apoiar o projeto</b><small>Sem anúncios. Um café no Ko-fi ajuda.</small></span>';
+  card.addEventListener('click',openKofi);foot.before(card);
+ })();
  document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='k'||state.current!=='settings')return;const input=document.querySelector('#content [data-v4-search]');if(!input)return;e.preventDefault();input.focus();input.select();});
 
  function freeze(root,content){
@@ -125,7 +154,9 @@
     const panel=await renderTab(recent);
     if(stale()){frozen.cover.remove();if(my===generation)content.classList.remove('settings-v4-building');return;}
     if(ghost)ghost.replaceWith(panel?section(recent,panel):live);
-    thaw(frozen,current,content);state.settingsTab=recent==='credits'?start:recent;
+    thaw(frozen,current,content);
+    if(!current.classList.contains('settings-v4-searching'))show(current,current.dataset.active||recent);
+    state.settingsTab=recent==='credits'||recent==='support'?start:recent;
    }catch(error){frozen.cover.remove();content.classList.remove('settings-v4-building');throw error;}
    return;
   }
@@ -134,9 +165,8 @@
    const sections=[];
    for(const [tab] of TABS){const panel=await renderTab(tab);if(stale())return;if(panel)sections.push(section(tab,panel));}
    const root=layout(sections);content.replaceChildren(root);
-   state.settingsTab=start||'account';
-   const focus=TABS.some(t=>t[0]===start)&&start!=='account'?root.querySelector('#settings-v4-'+start):null;
-   content.scrollTop=0;if(focus)focus.scrollIntoView({block:'start'});
+   show(root,pending||start||'account');pending=null;
+   content.scrollTop=0;
   }finally{if(my===generation)content.classList.remove('settings-v4-building');}
  }
  // Trocar de tela espera a montagem das configurações em curso (até 3 s): ela escreve em #content
@@ -148,5 +178,6 @@
    return baseNavigate.apply(this,args);
   };
  }
- window.batcavernaSettingsV4={tabs:TABS.map(t=>t[0])};
+ // Outros módulos podem abrir uma aba específica (ex.: o cartão de apoio do menu).
+ window.batcavernaSettingsV4={tabs:TABS.map(t=>t[0]),open:async tab=>{pending=tab;state.settingsTab=tab==='support'||tab==='credits'?'account':tab;await navigate('settings');}};
 })();

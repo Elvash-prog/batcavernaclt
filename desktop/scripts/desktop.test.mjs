@@ -209,7 +209,8 @@ test('instalador NSIS usa identidade BatCaverna e atalhos por usuário em portug
   assert.equal(nsis.languages[0],'PortugueseBR');
   assert.equal(nsis.displayLanguageSelector,false);
   assert.equal(nsis.startMenuFolder,'BatCaverna CLT');
-  assert.equal(nsis.headerImage,undefined);assert.equal(nsis.sidebarImage,undefined);
+  // Faixa lateral 164x314 e cabeçalho 150x57 com a marca (BMP 24 bits, como o NSIS exige).
+  for(const [key,w,h] of [['sidebarImage',164,314],['headerImage',150,57]]){const bmp=fs.readFileSync(new URL('../src-tauri/'+nsis[key],import.meta.url));assert.equal(bmp.subarray(0,2).toString(),'BM',key);assert.equal(bmp.readInt32LE(18),w,key);assert.equal(Math.abs(bmp.readInt32LE(22)),h,key);assert.equal(bmp.readUInt16LE(28),24,key);}
   const ico=fs.readFileSync(new URL('../src-tauri/'+nsis.installerIcon,import.meta.url));assert.equal(ico.readUInt16LE(2),1);
 
 });
@@ -686,4 +687,11 @@ test('desktop 2.2.18: configurações numa página só, com índice, busca e sel
  for(const marker of ['data-v4-search','data-v4-link','settings-v4-scope','Na conta','Neste PC','settings-v4-freeze',"features('save_preferences'"])assert.ok(v4.includes(marker),marker);
  assert.match(v4,/stale=\(\)=>my!==generation\|\|state\.current!=='settings'/,'chamada nova cancela a anterior sem mexer em outra tela');
  assert.match(css,/\.settings-v4-index \{ position: sticky;/);
+});
+test('desktop 2.3.0: configurações por abas e apoio pelo Ko-fi só na página oficial',()=>{
+ const v4=read('src/settings-v4.js'),rust=read('src-tauri/src/main.rs');
+ assert.ok(v4.includes("['support',"),'aba Apoie');
+ assert.match(v4,/s\.hidden=s\.dataset\.v4Tab!==tab/,'só a aba escolhida aparece');
+ assert.ok(v4.includes("KOFI='https://ko-fi.com/elvash'"));
+ assert.match(rust,/host == "ko-fi\.com" \{ return matches!\(url\.path\(\), "\/elvash" \| "\/elvash\/"\)/);
 });
