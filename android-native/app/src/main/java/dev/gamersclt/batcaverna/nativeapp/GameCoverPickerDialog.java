@@ -9,7 +9,7 @@ final class GameCoverPickerDialog {
  static void show(Context c,JSONObject item,Choice choice){
   NativeSheet sheet=new NativeSheet(c,"Capas do SteamGridDB");
   TextView state=NativeSheet.status(c,"",13,0xffbcaed0);sheet.body.addView(state);
-  Spinner format=NativeSheet.options(c,new String[]{"Vertical","Horizontal"});sheet.body.addView(format);
+  Segmented format=new Segmented(c,new String[]{"Vertical","Horizontal"},0,"cover-picker-format");sheet.body.addView(format);
   Button search=new Button(c);search.setText("Buscar capas");AppStyle.button(search,true);sheet.body.addView(search);
   final int[] generation={0};GridLayout grid=new GridLayout(c);grid.setColumnCount(2);sheet.body.addView(grid,new LinearLayout.LayoutParams(-1,-2));
   sheet.body.addView(SensitiveCover.filter(c,()->{if(!sheet.dialog.isShowing())return;generation[0]++;search.setEnabled(true);search.performClick();}),sheet.body.indexOfChild(grid));

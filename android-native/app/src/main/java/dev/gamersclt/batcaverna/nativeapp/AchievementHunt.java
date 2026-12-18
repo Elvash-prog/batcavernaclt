@@ -42,9 +42,9 @@ final class AchievementHunt {
   head.addView(NativeSheet.text(c,g.done.size()+" completos · "+g.near.size()+" quase lá · "+g.progress.size()+" em andamento",13,0xffc9d0dc));
   if(g.untouched>0)head.addView(NativeSheet.text(c,g.untouched+(g.untouched==1?" jogo ainda sem nenhuma conquista.":" jogos ainda sem nenhuma conquista."),12,0xff9ca9b8));
   sheet.body.addView(head);
-  section(c,sheet.body,"🔥 Quase lá",g.near,0);
-  section(c,sheet.body,"🎯 Em andamento",g.progress,0);
-  section(c,sheet.body,"🏆 Completos",g.done,30);
+  section(c,sheet.body,"Quase lá",g.near,0);
+  section(c,sheet.body,"Em andamento",g.progress,0);
+  section(c,sheet.body,"Completos",g.done,30);
   if(g.tracked==0)sheet.body.addView(NativeSheet.text(c,"Vincule sua Steam e sincronize a biblioteca no PC para ver o progresso das conquistas aqui.",14,0xffbfc8d5));
   sheet.show();
  }
@@ -60,7 +60,7 @@ final class AchievementHunt {
   row.addView(ConceptUi.cover(c,g,8,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.3f)),new LinearLayout.LayoutParams(NativeSheet.dp(c,40),NativeSheet.dp(c,52)));
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(NativeSheet.dp(c,12),0,0,0);
   if(eyebrow!=null){TextView e=eyebrow(c,eyebrow);e.setPadding(0,0,0,NativeSheet.dp(c,4));info.addView(e);}
-  info.addView(ConceptUi.titleLine(c,g.optString("nome"),done?"🏆 100%":label(p),done?ConceptUi.GOLD:NativeTheme.muted(c)));
+  info.addView(ConceptUi.titleLine(c,g.optString("nome"),done?"100%":label(p),done?ConceptUi.GOLD:NativeTheme.muted(c)));
   info.addView(ConceptUi.bar(c,p,done?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,4,8));
   row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
   row.setContentDescription(g.optString("nome")+", "+label(p)+" das conquistas");

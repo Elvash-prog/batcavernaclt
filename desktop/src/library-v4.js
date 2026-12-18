@@ -36,7 +36,7 @@
   kinds.innerHTML=KINDS.map(([key,label])=>`<button type="button" data-v4-kind="${key}" aria-pressed="${key===active}" class="${key===active?'active':''}">${label}</button>`).join('');
   kinds.querySelectorAll('[data-v4-kind]').forEach(b=>b.onclick=()=>{if(b.classList.contains('active'))return;document.querySelector(KINDS.find(k=>k[0]===b.dataset.v4Kind)[2])?.click()});
   hero.append(kinds);
-  const add=content.querySelector('#addItem');if(add){add.textContent='＋ Adicionar';hero.append(add)}
+  const add=content.querySelector('#addItem');if(add){add.textContent='+ Adicionar';hero.append(add)}
  }
 
  function filters(content,rows){

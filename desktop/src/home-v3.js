@@ -43,7 +43,7 @@
   const title=welcome.querySelector('.hero-greeting');const name=state.profile&&(state.profile.nome||state.profile.slug);if(title&&name)title.textContent=`${salute()}, ${name}`;
   const tools=document.createElement('div');tools.className='home-v4-tools';
   tools.innerHTML=`<form class="home-v4-search" role="search"><label>${svg(SEARCH)}<input type="search" name="q" placeholder="Buscar na sua biblioteca…" aria-label="Buscar na sua biblioteca"><kbd>Ctrl K</kbd></label></form><button type="button" class="home-v4-bell" aria-label="Notificações">${svg(BELL)}<i hidden></i></button>`;
-  const add=welcome.querySelector('.studio-add');if(add){add.textContent='＋ Adicionar';tools.append(add)}welcome.append(tools);
+  const add=welcome.querySelector('.studio-add');if(add){add.textContent='+ Adicionar';tools.append(add)}welcome.append(tools);
   tools.querySelector('form').onsubmit=e=>{e.preventDefault();const q=e.target.elements.q.value.trim();state.libraryCategory='jogos';state.libraryQuery=q;navigate('library')};
   const bell=tools.querySelector('.home-v4-bell'),count=tools.querySelector('.home-v4-bell i');
   bell.onclick=()=>document.querySelector('#notificationBell')?.click();

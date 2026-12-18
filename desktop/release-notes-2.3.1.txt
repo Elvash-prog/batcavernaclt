@@ -1,4 +1,0 @@
-BatCaverna 2.3.1
-
-- O atalho da área de trabalho e do menu Iniciar agora é recriado ao atualizar, então o ícone novo do morcego aparece no lugar do antigo.
-- Textos revisados: menos enfeite e emoji em títulos, botões e menus, e frases mais diretas no início, na biblioteca e no login.

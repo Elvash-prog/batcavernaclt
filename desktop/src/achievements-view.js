@@ -57,7 +57,7 @@
  navigate=async function(view){
   if(view!=='achievements'){generation++;$('#content').classList.remove('achievements-screen');return baseNavigate(view)}
   const ticket=++generation,owner=state.userId;state.current=view;state.navigationSequence=(state.navigationSequence||0)+1;
-  document.body.dataset.screen=view;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));setPage('Conquistas','CAÇA ÀS CONQUISTAS');
+  document.body.dataset.screen=view;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));setPage('Conquistas','STEAM E RETRÔ');
   const host=$('#content');host.className='content achievements-screen';host.removeAttribute('aria-busy');host.innerHTML='<p class="ach-state">Carregando suas conquistas…</p>';
   let games;try{games=await api.library('jogos')}catch(e){if(ticket===generation)host.innerHTML=`<p class="ach-state">${esc(e?.message||'Conquistas indisponíveis no momento.')}</p>`;return}
   const alive=()=>ticket===generation&&state.current===view&&state.userId===owner;

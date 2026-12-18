@@ -31,5 +31,12 @@ public class SocialRefreshTest {
   root.findViewWithTag("editor-cover-link-toggle").performClick();assertEquals(View.VISIBLE,link.getVisibility());
   ShadowDialog.getLatestDialog().dismiss();a.finish();
  }
+ @Test public void segmentedReplacesDropdownsAndNotifiesOnlyOnChange(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();int[] calls={0,-1};
+  Segmented s=new Segmented(a,new String[]{"Todas","Minhas","Dos amigos"},0,"lists-scope");s.setListener(i->{calls[0]++;calls[1]=i;});
+  assertTrue(s.item(0).isSelected());s.item(2).performClick();assertEquals(2,s.getSelectedItemPosition());assertEquals(1,calls[0]);assertEquals(2,calls[1]);
+  s.item(2).performClick();assertEquals(1,calls[0]);s.setSelection(1);assertEquals(1,calls[0]);assertTrue(s.item(1).isSelected());assertNotNull(s.findViewWithTag("lists-scope-1"));
+  a.finish();
+ }
  @Test public void statusLabelsUseADotInsteadOfEmoji(){for(String label:ProfileStatus.LABELS)assertTrue(label,label.startsWith("● "));}
 }

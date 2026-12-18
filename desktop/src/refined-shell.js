@@ -33,11 +33,11 @@
  button.addEventListener('click',()=>set(!isOpen(),true));
  // A tela de Amigos saiu: o painel lateral concentra amigos, "Adicionar amigo" e grupos.
  const tools=document.createElement('div');tools.className='rail-tools';
- tools.innerHTML='<button type="button" id="railAddFriend" class="secondary">＋ Adicionar amigo</button>';
+ tools.innerHTML='<button type="button" id="railAddFriend" class="secondary">+ Adicionar amigo</button>';
  rail.querySelector('.rail-search')?.after(tools);
  tools.querySelector('#railAddFriend').addEventListener('click',()=>window.batcavernaOpenFriendSearch?.());
  const groups=document.createElement('section');groups.className='rail-groups';
- groups.innerHTML='<header><h4>Grupos</h4><button type="button" data-rail-create-group aria-label="Criar grupo" title="Criar grupo">＋</button></header><div class="rail-group-list"><p>Carregando…</p></div>';
+ groups.innerHTML='<header><h4>Grupos</h4><button type="button" data-rail-create-group aria-label="Criar grupo" title="Criar grupo">+</button></header><div class="rail-group-list"><p>Carregando…</p></div>';
  rail.append(groups);
  groups.querySelector('[data-rail-create-group]').addEventListener('click',()=>Promise.resolve(window.batcavernaGroups?.create()).then(()=>loadGroups(true)).catch(e=>typeof toast==='function'&&toast(typeof failure==='function'?failure(e):String(e))));
  let groupsAt=0;
