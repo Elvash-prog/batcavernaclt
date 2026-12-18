@@ -61,10 +61,10 @@ final class FriendClubs {
   String month=monthLabel(k.optString("month"));
   if(k.optBoolean("open")){
    List<JSONObject> rows=ranked(k.optJSONArray("suggestions"));int total=0;boolean suggested=false;for(JSONObject s:rows){total+=s.optInt("votes",0);if(s.optBoolean("mine"))suggested=true;}
-   TextView head=text("🗳 Votação de "+month,17);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,dp(14),0,dp(2));
+   TextView head=text("Votação de "+month,17);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,dp(14),0,dp(2));
    text(rows.isEmpty()?"Ninguém sugeriu ainda.":rows.size()+(rows.size()==1?" sugestão":" sugestões")+" · "+total+(total==1?" voto":" votos"),12);
    String left=deadlineText(k.optString("deadline"),java.util.Calendar.getInstance());if(!left.isEmpty()){TextView d=text("⏳ "+left+" · fecha "+shortDate(k.optString("deadline")),12);d.setTextColor(0xfff2c46d);d.setTypeface(null,Typeface.BOLD);}
-   if(rows.isEmpty()){TextView e=text("🗳 Seja o primeiro a sugerir um jogo para "+month.toLowerCase(new Locale("pt","BR"))+".",13);e.setGravity(Gravity.CENTER);e.setPadding(dp(12),dp(18),dp(12),dp(18));e.setBackground(AppStyle.shape(e,NativeTheme.panel(c),12));}
+   if(rows.isEmpty()){TextView e=text("Seja o primeiro a sugerir um jogo para "+month.toLowerCase(new Locale("pt","BR"))+".",13);e.setGravity(Gravity.CENTER);e.setPadding(dp(12),dp(18),dp(12),dp(18));e.setBackground(AppStyle.shape(e,NativeTheme.panel(c),12));}
    for(int i=0;i<rows.size();i++)sheet.body.addView(suggestion(k,rows.get(i),total,rankLabel(rows,i)));
    button(suggested?"Trocar minha sugestão":"＋ Sugerir jogo",true,()->suggest(k));
    if(mine&&!rows.isEmpty())button("Encerrar votação",false,()->confirm("Encerrar a votação?","A sugestão mais votada vira o jogo do mês e todos recebem um aviso.",()->request("close_vote",data("club_id",id),r->load())));
@@ -73,7 +73,7 @@ final class FriendClubs {
    LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.HORIZONTAL);hero.setPadding(0,dp(14),0,dp(8));hero.setGravity(Gravity.CENTER_VERTICAL);
    hero.addView(cover(w),new LinearLayout.LayoutParams(dp(96),dp(128)));
    LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(14),0,0,0);
-   info.addView(NativeSheet.text(c,"🎮 JOGO DE "+month.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c)));TextView n=NativeSheet.text(c,w.optString("nome","Jogo do mês"),20,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setPadding(0,dp(4),0,dp(4));info.addView(n);
+   info.addView(NativeSheet.text(c,"JOGO DE "+month.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c)));TextView n=NativeSheet.text(c,w.optString("nome","Jogo do mês"),20,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setPadding(0,dp(4),0,dp(4));info.addView(n);
    int[] sum=summary(k.optJSONArray("progress"));info.addView(NativeSheet.text(c,sum[1]+" de "+sum[0]+" têm o jogo · "+sum[2]+" jogando · "+sum[3]+(sum[3]==1?" terminou":" terminaram"),12,NativeTheme.muted(c)));
    if(sum[0]>0){ProgressBar meter=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);meter.setMax(sum[0]);meter.setProgress(sum[3]);meter.setSecondaryProgress(sum[2]+sum[3]);meter.setContentDescription(sum[3]+" de "+sum[0]+" terminaram");LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,dp(8));mp.setMargins(0,dp(8),0,0);info.addView(meter,mp);}
    hero.addView(info,new LinearLayout.LayoutParams(0,-2,1));sheet.body.addView(hero);

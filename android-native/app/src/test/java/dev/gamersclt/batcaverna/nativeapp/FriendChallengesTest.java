@@ -25,7 +25,7 @@ public class FriendChallengesTest {
   FriendChallenges.Display sent=FriendChallenges.describe(new JSONObject(base.toString()).put("role","creator"),NOW);
   assertEquals("Aguardando Ana aceitar",sent.status);assertEquals("cancel",sent.actions.get(0));
   FriendChallenges.Display won=FriendChallenges.describe(new JSONObject(base.toString()).put("status","finished").put("result","won").put("me",3).put("friend",1),NOW);
-  assertEquals("Você venceu! 🏆",won.status);assertEquals(100,won.mePct);assertEquals(33,won.themPct);
+  assertEquals("Você venceu",won.status);assertEquals(100,won.mePct);assertEquals(33,won.themPct);
  }
  @Test public void hoursScoreUsesDecimalComma()throws Exception{
   FriendChallenges.Display d=FriendChallenges.describe(new JSONObject().put("kind","hours").put("target",10).put("status","active").put("role","creator").put("me",2.5).put("friend",12).put("ends_at","2026-12-20T12:00:00Z"),NOW);

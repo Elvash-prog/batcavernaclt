@@ -39,7 +39,7 @@ final class FriendChallenges {
   switch(status){
    case "pending":v.status="opponent".equals(role)?v.friend+" desafiou você":"Aguardando "+v.friend+" aceitar";if("opponent".equals(role)){v.actions.add("accept");v.actions.add("decline");}else v.actions.add("cancel");break;
    case "active":v.status=timeLeft(ch.optString("ends_at"),now);v.actions.add("giveup");break;
-   case "finished":v.status="won".equals(result)?"Você venceu! 🏆":"lost".equals(result)?v.friend+" venceu":"Empate";break;
+   case "finished":v.status="won".equals(result)?"Você venceu":"lost".equals(result)?v.friend+" venceu":"Empate";break;
    case "declined":v.status="Recusado";break;
    case "cancelled":v.status="Cancelado";break;
    default:v.status="";

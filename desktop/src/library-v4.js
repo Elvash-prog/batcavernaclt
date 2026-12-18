@@ -79,7 +79,7 @@
   const R=window.BatRhythm;if(!R)return '';
   const opts=R.options(rows),genres=[...new Set([...opts.genres,...tally(rows,genresOf,200).map(g=>g.label)])];
   const option=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
-  return `<section class="library-v4-raffle" data-v4-raffle-box><b>🎲 Sorteio do backlog</b><small>${opts.total} ${opts.total===1?'jogo':'jogos'} na fila</small>
+  return `<section class="library-v4-raffle" data-v4-raffle-box><b>Sorteio do backlog</b><small>${opts.total} ${opts.total===1?'jogo':'jogos'} na fila</small>
    <form data-v4-raffle-form><label><span>Gênero</span><select name="genre"><option value="">Qualquer</option>${genres.map(g=>option(g,g)).join('')}</select></label>
    <label><span>Plataforma</span><select name="platform"><option value="">Qualquer</option>${platformOptions(rows).map(p=>option(p.label,p.count?`${p.label} (${p.count})`:p.label)).join('')}</select></label>
    <label><span>Duração</span><select name="duration"><option value="">Qualquer</option><option value="curto">Curto (até 15 h)</option><option value="medio">Médio (15–40 h)</option><option value="longo">Longo (40 h+)</option></select></label>
@@ -109,7 +109,7 @@
   content.querySelectorAll('#libraryGroups .collection-status-heading').forEach(h=>{const group=h.parentElement;h.classList.toggle('library-v4-unpicked',!!group&&!group.querySelector(`[data-detail="${CSS.escape(picked.id)}"]`))});
   const game=(state.libraryRows||[]).find(r=>String(r.id)===picked.id);
   const banner=document.createElement('div');banner.className='library-v4-picked';banner.setAttribute('role','status');
-  banner.innerHTML=`<span>🎲 Sorteado para você: <b>${esc(picked.name)}</b></span><div><button type="button" class="primary" data-pick-open>Ver detalhes</button><button type="button" class="secondary" data-pick-again>Sortear outro</button><button type="button" class="secondary" data-pick-clear>Mostrar tudo</button></div>`;
+  banner.innerHTML=`<span>Sorteado para você: <b>${esc(picked.name)}</b></span><div><button type="button" class="primary" data-pick-open>Ver detalhes</button><button type="button" class="secondary" data-pick-again>Sortear outro</button><button type="button" class="secondary" data-pick-clear>Mostrar tudo</button></div>`;
   banner.querySelector('[data-pick-open]').onclick=()=>{if(game&&window.batcavernaOpenDetails)window.batcavernaOpenDetails(game);else content.querySelector(`#libraryGroups [data-detail="${CSS.escape(picked.id)}"]`)?.click()};
   banner.querySelector('[data-pick-again]').onclick=()=>content.querySelector('[data-v4-raffle-form]')?.requestSubmit();
   banner.querySelector('[data-pick-clear]').onclick=()=>clearPick();

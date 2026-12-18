@@ -24,8 +24,8 @@ public final class RhythmWidget extends AppWidgetProvider {
   double h=s.optDouble("week_hours",0);if(Double.isNaN(h))h=0;l.hours=h>0?PlayRhythm.fmt(h)+" nesta semana":"";
   int done=s.optInt("finished",0),goal=s.isNull("goal")?0:s.optInt("goal",0);
   l.big=String.valueOf(done);
-  if(goal>0){l.goal=done+" de "+goal+" zerados"+(done>=goal?" · meta batida! 🎉":"");l.percent=(int)Math.min(100,Math.round(done*100.0/goal));
-   l.unit="de "+goal+" zerados";l.badge=done>=goal?"Meta batida! 🎉":(goal-done)+(goal-done==1?" falta para a meta":" faltam para a meta");}
+  if(goal>0){l.goal=done+" de "+goal+" zerados"+(done>=goal?" · meta batida":"");l.percent=(int)Math.min(100,Math.round(done*100.0/goal));
+   l.unit="de "+goal+" zerados";l.badge=done>=goal?"Meta batida":(goal-done)+(goal-done==1?" falta para a meta":" faltam para a meta");}
   else{l.goal=done+(done==1?" jogo zerado":" jogos zerados")+" no ano";l.unit=done==1?"jogo zerado no ano":"jogos zerados no ano";l.badge="";}
   JSONArray q=s.optJSONArray("queue");StringBuilder names=new StringBuilder();for(int i=0;q!=null&&i<q.length()&&i<3;i++){String n=q.optString(i,"");if(n.isEmpty())continue;if(names.length()>0)names.append(" · ");names.append(n);}
   l.queue=names.length()>0?"A seguir: "+names:"Monte sua fila no app para ver o próximo jogo aqui.";

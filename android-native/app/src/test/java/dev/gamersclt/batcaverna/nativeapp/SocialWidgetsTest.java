@@ -26,7 +26,7 @@ public class SocialWidgetsTest {
   java.util.Calendar today=java.util.Calendar.getInstance();today.clear();today.set(2026,11,5);
   JSONObject open=new JSONObject("{\"club\":{\"nome\":\"CoDeN\",\"month\":\"2026-12\",\"deadline\":\"2026-12-08\",\"open\":true,\"suggestions\":[{\"votes\":1,\"titulo\":{\"nome\":\"Hades\"}},{\"votes\":2,\"titulo\":{\"nome\":\"Hollow Knight\"}}]}}");
   SocialWidgets.Line l=SocialWidgets.club(open,today);
-  assertEquals("CLUBE · CODEN",l.label);assertEquals("🗳 Votação de Dezembro",l.title);assertEquals("👑 Hollow Knight · 2 votos",l.detail);assertEquals("⏳ Faltam 3 dias",l.extra);
+  assertEquals("CLUBE · CODEN",l.label);assertEquals("Votação de Dezembro",l.title);assertEquals("👑 Hollow Knight · 2 votos",l.detail);assertEquals("⏳ Faltam 3 dias",l.extra);
   JSONObject done=new JSONObject("{\"club\":{\"nome\":\"CoDeN\",\"month\":\"2026-12\",\"open\":false,\"winner\":{\"nome\":\"Resident Evil 4\"},\"progress\":[{\"has\":true,\"status\":\"Zerado\"},{\"has\":true,\"status\":\"Jogando\"}]}}");
   l=SocialWidgets.club(done,today);
   assertEquals("Resident Evil 4",l.title);assertEquals("1 de 2 terminou · 1 jogando",l.extra);assertEquals(50,l.percent);

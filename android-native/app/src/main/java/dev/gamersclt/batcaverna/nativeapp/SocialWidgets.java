@@ -59,7 +59,7 @@ final class SocialWidgets {
   if(k==null){l.label="CLUBE DO MÊS";l.title="Nenhum clube ainda";l.detail="Crie um clube e chame os amigos para escolher o jogo do mês.";return l;}
   String month=FriendClubs.monthLabel(k.optString("month"));l.label=("CLUBE · "+k.optString("nome","Clube")).toUpperCase(new Locale("pt","BR"));
   if(k.optBoolean("open")){
-   List<JSONObject> rows=FriendClubs.ranked(k.optJSONArray("suggestions"));l.title="🗳 Votação de "+month;
+   List<JSONObject> rows=FriendClubs.ranked(k.optJSONArray("suggestions"));l.title="Votação de "+month;
    if(rows.isEmpty())l.detail="Ninguém sugeriu ainda. Seja o primeiro!";
    else{JSONObject top=rows.get(0);JSONObject t=top.optJSONObject("titulo");int v=top.optInt("votes",0);String rank=FriendClubs.rankLabel(rows,0);
     l.detail=("👑".equals(rank)?"👑 ":"Na frente: ")+(t==null?"Jogo":t.optString("nome","Jogo"))+" · "+v+(v==1?" voto":" votos");}
@@ -67,7 +67,7 @@ final class SocialWidgets {
   }else{
    JSONObject w=k.optJSONObject("winner");l.title=w==null?"Jogo de "+month:w.optString("nome","Jogo do mês");
    int[] sum=FriendClubs.summary(k.optJSONArray("progress"));
-   l.detail="🎮 Jogo de "+month;l.extra=sum[0]==0?"":sum[3]+" de "+sum[0]+(sum[3]==1?" terminou":" terminaram")+(sum[2]>0?" · "+sum[2]+" jogando":"");
+   l.detail="Jogo de "+month;l.extra=sum[0]==0?"":sum[3]+" de "+sum[0]+(sum[3]==1?" terminou":" terminaram")+(sum[2]>0?" · "+sum[2]+" jogando":"");
    if(sum[0]>0)l.percent=(int)Math.round(sum[3]*100.0/sum[0]);
   }
   return l;

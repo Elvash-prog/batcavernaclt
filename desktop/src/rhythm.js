@@ -96,7 +96,7 @@
   const sel=(name,label,values)=>`<label><span>${label}</span><select name="${name}"><option value="">Qualquer</option>${values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`;
   return `<article class="rhythm-card rhythm-raffle"><header><small>SORTEIO DO BACKLOG</small><span>${opts.total} na fila</span></header>
    <form class="rhythm-raffle-form">${sel('genre','Gênero',opts.genres.slice(0,40))}${sel('platform','Plataforma',opts.platforms)}<label><span>Duração</span><select name="duration"><option value="">Qualquer</option><option value="curto">Curto (até 15 h)</option><option value="medio">Médio (15–40 h)</option><option value="longo">Longo (40 h+)</option></select></label>
-   <button type="submit" class="primary" ${opts.total?'':'disabled'}>🎲 Sortear</button></form><div class="rhythm-pick" aria-live="polite"></div></article>`;
+   <button type="submit" class="primary" ${opts.total?'':'disabled'}>Sortear</button></form><div class="rhythm-pick" aria-live="polite"></div></article>`;
  }
  function queueThumb(g,cls){let cover='';try{cover=typeof coverUrl==='function'?coverUrl(g.capa):g.capa}catch{}return `<span class="${cls}" aria-hidden="true">${cover?`<img alt="" src="icon.png" data-cover="${esc(cover)}" data-cover-name="${esc(g.nome)}" data-cover-game="1" data-cover-format="poster" data-steam-appid="${esc(g.steam_appid||'')}">`:'<i>◇</i>'}</span>`}
  function queueMeta(g){return [platformOf(g),estimate(g)?`~${fmt(estimate(g))}`:''].filter(Boolean).join(' · ')}

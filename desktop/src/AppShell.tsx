@@ -6,7 +6,7 @@ const nav=[
 ] as const;
 
 function Login(){return <section id="loginScreen" className="login-screen login5">
- <div className="login5-hero"><span className="login5-badge">BATCAVERNA DOS CLTs</span><h1>Sua coleção inteira,<br/>numa caverna só.</h1><p>Jogos, filmes, séries e animes, com conquistas da Steam e do RetroAchievements e os amigos ao lado.</p><small className="login5-note">A caverna muda com o seu tema.</small></div>
+ <div className="login5-hero"><span className="login5-badge">BATCAVERNA DOS CLTs</span><h1>Sua coleção de jogos,<br/>filmes, séries e animes.</h1><p>Com conquistas da Steam e do RetroAchievements e o que seus amigos estão jogando.</p><small className="login5-note">A caverna muda com o seu tema.</small></div>
  <div className="auth-panel">
   <div className="brand-mark login5-brand"><img src="icon.png" alt=""/><span>BatCaverna</span></div>
   <form id="loginForm" className="login-panel"><div><h2>Bem-vindo de volta</h2><p className="panel-note">Entre para ver sua biblioteca, conquistas e amigos.</p></div><label>E-mail ou usuário<input name="identifier" autoComplete="username" required/></label><label>Senha<input name="password" type="password" autoComplete="current-password" required/></label><div className="auth-row"><label className="remember"><input name="remember" type="checkbox"/> Manter conectado</label><button type="button" className="link-button" data-auth="recover">Esqueci a senha</button></div><button className="primary" type="submit" data-idle-label="Entrar">Entrar</button><p id="loginError" className="error" role="alert"/><div className="auth-switch">Primeira vez aqui? <button type="button" className="link-button" data-auth="register">Criar meu perfil</button></div></form>

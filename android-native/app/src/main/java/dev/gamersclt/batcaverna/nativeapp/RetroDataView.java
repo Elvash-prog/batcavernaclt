@@ -14,7 +14,7 @@ final class RetroDataView extends ScrollView {
  RetroDataView(Context c){
   super(c);repo=new AccountRepository(c);setFillViewport(true);setVerticalScrollBarEnabled(false);
   body=column();body.setPadding(dp(16),dp(16),dp(16),dp(24));addView(body);
-  TextView heading=text("Sua jornada retrô",25);heading.setTypeface(null,android.graphics.Typeface.BOLD);body.addView(heading);
+  TextView heading=text("Retrô",25);heading.setTypeface(null,android.graphics.Typeface.BOLD);body.addView(heading);
   body.addView(text("Sua coleção, seus clássicos e suas conquistas.",13));
   heroSlot=column();body.addView(heroSlot);summarySlot=column();body.addView(summarySlot);
   status=text("Sincronizando RetroAchievements…",13);status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);body.addView(status);

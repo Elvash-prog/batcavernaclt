@@ -55,7 +55,7 @@ final class HomeContinue {
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(14*dp,0,0,0);
   int year=p==null?Retrospective.year(System.currentTimeMillis()):p.year;info.addView(AchievementHunt.eyebrow(c,"META "+year));
   TextView title=NativeSheet.text(c,has?p.done+" de "+p.finishGoal+" jogos zerados":"Defina sua meta do ano",15,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);title.setPadding(0,3*dp,0,2*dp);info.addView(title);
-  info.addView(ConceptUi.muted(c,has?(p.done>=p.finishGoal?"Meta batida! 🎉":"Faltam "+(p.finishGoal-p.done)+" para bater a meta"):"Escolha quantos jogos quer zerar em \"Seu ritmo\".",12));
+  info.addView(ConceptUi.muted(c,has?(p.done>=p.finishGoal?"Meta batida":"Faltam "+(p.finishGoal-p.done)+" para bater a meta"):"Escolha quantos jogos quer zerar em \"Seu ritmo\".",12));
   card.addView(info,new LinearLayout.LayoutParams(0,-2,1));card.setContentDescription(title.getText()+"");
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,14*dp);card.setLayoutParams(lp);return card;
  }
