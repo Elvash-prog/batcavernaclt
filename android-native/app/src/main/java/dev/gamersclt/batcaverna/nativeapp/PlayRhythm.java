@@ -106,9 +106,9 @@ final class PlayRhythm {
  }
  private static View turnCard(Context c,LinearLayout root,Turn t,JSONObject goals){
   LinearLayout box=card(c);int gold=0xfff4c44c;GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),gold,.22f),NativeTheme.blend(NativeTheme.panelDark(c),NativeTheme.accent(c),.25f)});bg.setCornerRadius(NativeSheet.dp(c,20));bg.setStroke(NativeSheet.dp(c,1),(gold&0xffffff)|0x77000000);box.setBackground(bg);
-  TextView eb=NativeSheet.text(c,"FELIZ "+t.year+"! 🎆",11,gold);eb.setTypeface(null,Typeface.BOLD);eb.setLetterSpacing(.18f);box.addView(eb);
+  TextView eb=NativeSheet.text(c,"FELIZ "+t.year,11,gold);eb.setTypeface(null,Typeface.BOLD);eb.setLetterSpacing(.18f);box.addView(eb);
   TextView head=NativeSheet.text(c,"Em "+t.prev+" você zerou "+t.done+(t.done==1?" jogo":" jogos")+(t.hours>0?" e jogou "+t.hours+" h no PC":"")+".",18,0xfff3f4f8);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,NativeSheet.dp(c,4),0,NativeSheet.dp(c,2));box.addView(head);
-  if(t.prevGoal>0)box.addView(NativeSheet.text(c,t.hit?"Meta de "+t.prevGoal+" batida! 🎉":"A meta era "+t.prevGoal+".",13,0xffd5dbe5));
+  if(t.prevGoal>0)box.addView(NativeSheet.text(c,t.hit?"Meta de "+t.prevGoal+" batida":"A meta era "+t.prevGoal+".",13,0xffd5dbe5));
   box.addView(NativeSheet.text(c,"Que tal zerar "+t.suggestion+" em "+t.year+"?",14,0xfff3f4f8));
   Button accept=new Button(c);accept.setText("Definir meta de "+t.suggestion);accept.setAllCaps(false);AppStyle.button(accept,true);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,-2);ap.setMargins(0,NativeSheet.dp(c,10),0,0);box.addView(accept,ap);
   Button later=new Button(c);later.setText("Agora não");later.setAllCaps(false);AppStyle.button(later,false);box.addView(later,new LinearLayout.LayoutParams(-1,-2));
@@ -120,9 +120,9 @@ final class PlayRhythm {
  private static View meter(Context c,int percent){ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(100);bar.setProgress(percent);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(NativeTheme.accent(c)));bar.setLayoutParams(new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,10)));return bar;}
  private static View goals(Context c,LinearLayout root,JSONArray games,JSONObject goals,int year){
   Progress p=progress(games,goals,year);LinearLayout box=card(c);box.addView(eyebrow(c,"METAS DE "+year));
-  if(p.finishGoal>0){box.addView(NativeSheet.text(c,"Zerar em "+year+": "+p.done+" de "+p.finishGoal,14,0xfff3f4f8));box.addView(meter(c,p.finishPct));box.addView(NativeSheet.text(c,p.done>=p.finishGoal?"Meta batida! 🎉":"Faltam "+(p.finishGoal-p.done),12,0xff9ca9b8));}
+  if(p.finishGoal>0){box.addView(NativeSheet.text(c,"Zerar em "+year+": "+p.done+" de "+p.finishGoal,14,0xfff3f4f8));box.addView(meter(c,p.finishPct));box.addView(NativeSheet.text(c,p.done>=p.finishGoal?"Meta batida":"Faltam "+(p.finishGoal-p.done),12,0xff9ca9b8));}
   else box.addView(NativeSheet.text(c,p.done+" zerados em "+year+" · defina quantos quer zerar no ano.",14,0xfff3f4f8));
-  if(p.backlogGoal!=null){box.addView(NativeSheet.text(c,"Backlog até "+p.backlogGoal+": "+p.backlog+" na fila",14,0xfff3f4f8));box.addView(meter(c,p.backlog<=p.backlogGoal?100:Math.max(4,Math.round(p.backlogGoal*100f/Math.max(1,p.backlog)))));box.addView(NativeSheet.text(c,p.backlogLeft>0?"Faltam "+p.backlogLeft+" para a meta":"Meta batida! 🎉",12,0xff9ca9b8));}
+  if(p.backlogGoal!=null){box.addView(NativeSheet.text(c,"Backlog até "+p.backlogGoal+": "+p.backlog+" na fila",14,0xfff3f4f8));box.addView(meter(c,p.backlog<=p.backlogGoal?100:Math.max(4,Math.round(p.backlogGoal*100f/Math.max(1,p.backlog)))));box.addView(NativeSheet.text(c,p.backlogLeft>0?"Faltam "+p.backlogLeft+" para a meta":"Meta batida",12,0xff9ca9b8));}
   else box.addView(NativeSheet.text(c,p.backlog+" jogos no backlog · defina até quantos quer chegar.",14,0xfff3f4f8));
   Button edit=new Button(c);edit.setText(p.finishGoal>0||p.backlogGoal!=null?"Editar metas":"Definir metas");AppStyle.button(edit,false);box.addView(edit);
   edit.setOnClickListener(v->{LinearLayout form=new LinearLayout(c);form.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,18);form.setPadding(pad,NativeSheet.dp(c,8),pad,0);
@@ -140,7 +140,7 @@ final class PlayRhythm {
  private static View queue(Context c,LinearLayout root,JSONArray games,List<JSONObject> items){
   LinearLayout box=card(c);LinearLayout head=new LinearLayout(c);head.setGravity(android.view.Gravity.CENTER_VERTICAL);head.addView(eyebrow(c,"PRÓXIMOS DA FILA"),new LinearLayout.LayoutParams(0,-2,1));double total=0;for(JSONObject g:items)total+=estimate(g);
   if(!items.isEmpty())head.addView(NativeSheet.text(c,items.size()+(items.size()==1?" jogo":" jogos")+(total>0?" · ~"+fmt(total):""),12,0xff9ca9b8));box.addView(head);
-  if(items.isEmpty()){TextView empty=NativeSheet.text(c,"☰  Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.",13,0xff9ca9b8);empty.setPadding(0,NativeSheet.dp(c,8),0,NativeSheet.dp(c,4));box.addView(empty);}
+  if(items.isEmpty()){TextView empty=NativeSheet.text(c,"Monte a ordem do que jogar a seguir: adicione jogos do backlog aqui ou pelo sorteio.",13,0xff9ca9b8);empty.setPadding(0,NativeSheet.dp(c,8),0,NativeSheet.dp(c,4));box.addView(empty);}
   final List<String> ids=ids(items);
   if(!items.isEmpty()){final JSONObject g=items.get(0);final String id=g.optString("id");LinearLayout hero=new LinearLayout(c);hero.setGravity(android.view.Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,10);hero.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{(NativeTheme.accent(c)&0xffffff)|0x33000000,(NativeTheme.accent(c)&0xffffff)|0x0d000000});bg.setCornerRadius(NativeSheet.dp(c,14));bg.setStroke(NativeSheet.dp(c,1),(NativeTheme.accent(c)&0xffffff)|0x55000000);hero.setBackground(bg);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.setMargins(0,NativeSheet.dp(c,10),0,NativeSheet.dp(c,6));
    hero.addView(thumb(c,g,NativeSheet.dp(c,72)));LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(NativeSheet.dp(c,12),0,0,0);hero.addView(info,new LinearLayout.LayoutParams(0,-2,1));
@@ -188,7 +188,7 @@ final class PlayRhythm {
   List<String> genreList=options(games,true),platformList=options(games,false);if(genreList.size()>40)genreList=genreList.subList(0,40);
   final String[] genreValues=withAny(genreList),platformValues=withAny(platformList),durationValues={"Qualquer duração","Curto (até 15 h)","Médio (15–40 h)","Longo (40 h+)"};final String[] durationKeys={"","curto","medio","longo"};
   Spinner genre=NativeSheet.options(c,label("Gênero",genreValues)),platform=NativeSheet.options(c,label("Plataforma",platformValues)),duration=NativeSheet.options(c,durationValues);box.addView(genre);box.addView(platform);box.addView(duration);
-  Button draw=new Button(c);draw.setText("🎲 Sortear");AppStyle.button(draw,true);draw.setEnabled(total>0);box.addView(draw);
+  Button draw=new Button(c);draw.setText("Sortear");AppStyle.button(draw,true);draw.setEnabled(total>0);box.addView(draw);
   LinearLayout result=new LinearLayout(c);result.setOrientation(LinearLayout.HORIZONTAL);result.setPadding(0,NativeSheet.dp(c,10),0,0);box.addView(result);
   final JSONObject[] last={null};
   View.OnClickListener roll=v->{int gi=genre.getSelectedItemPosition(),pi=platform.getSelectedItemPosition(),di=duration.getSelectedItemPosition();

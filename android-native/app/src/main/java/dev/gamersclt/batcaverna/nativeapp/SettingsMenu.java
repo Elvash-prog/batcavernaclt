@@ -17,7 +17,7 @@ final class SettingsMenu extends LinearLayout {
   addView(account(c,choice));
   addView(support(c));
 
-  EditText search=NativeSheet.input(c,"🔍  Buscar nas configurações",100);search.setTag("settings-menu-search");search.setContentDescription("Buscar nas configurações");search.setSingleLine(true);addView(search);
+  EditText search=NativeSheet.input(c,"Buscar nas configurações",100);search.setTag("settings-menu-search");search.setContentDescription("Buscar nas configurações");search.setSingleLine(true);addView(search);
   LinearLayout quick=quick(c,choice);addView(quick);
   String[] names={"Pessoal","Contas de jogos","Aplicativo e suporte"};int[][] tabs={{0,1,8,2,3},{7},{4,5,6}};
   for(int group=0;group<names.length;group++){LinearLayout box=new LinearLayout(c);box.setOrientation(VERTICAL);groups.add(box);addView(box);
@@ -49,7 +49,7 @@ final class SettingsMenu extends LinearLayout {
  private static LinearLayout support(Context c){
   LinearLayout card=new LinearLayout(c);card.setTag("settings-kofi");card.setOrientation(HORIZONTAL);card.setGravity(android.view.Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,14);card.setPadding(pad,pad,pad,pad);
   int kofi=0xffff5e5b;android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),kofi,NativeTheme.light(c)?.08f:.16f),NativeTheme.panelDark(c)});bg.setCornerRadius(NativeSheet.dp(c,20));bg.setStroke(NativeSheet.dp(c,1),NativeTheme.blend(NativeTheme.panelDark(c),kofi,.35f));card.setBackground(bg);
-  TextView cup=NativeSheet.text(c,"☕",22,NativeTheme.text(c));cup.setGravity(android.view.Gravity.CENTER);cup.setBackground(AppStyle.shape(cup,NativeTheme.blend(NativeTheme.panelDark(c),kofi,.25f),14));card.addView(cup,new LayoutParams(NativeSheet.dp(c,46),NativeSheet.dp(c,46)));
+  TextView cup=new TextView(c);int cupPad=NativeSheet.dp(c,11);cup.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{AppStyle.shape(cup,NativeTheme.blend(NativeTheme.panelDark(c),kofi,.25f),14),new android.graphics.drawable.InsetDrawable(new LineIcon(LineIcon.CUP,NativeTheme.light(c)?0xffc0263d:kofi),cupPad)}));cup.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(cup,new LayoutParams(NativeSheet.dp(c,46),NativeSheet.dp(c,46)));
   LinearLayout text=new LinearLayout(c);text.setOrientation(VERTICAL);LayoutParams tp=new LayoutParams(0,-2,1);tp.setMargins(NativeSheet.dp(c,12),0,NativeSheet.dp(c,8),0);card.addView(text,tp);
   TextView title=NativeSheet.text(c,"Apoie a BatCaverna",15,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);text.addView(title);
   TextView detail=NativeSheet.text(c,"Sem anúncios e sem assinatura. Se curte o app, um café pelo Ko-fi ajuda a manter tudo no ar.",12,NativeTheme.muted(c));detail.setPadding(0,NativeSheet.dp(c,3),0,0);text.addView(detail);

@@ -1,7 +1,0 @@
-BatCaverna 2.3.0
-- Temas vivos: cada tema ganhou uma paisagem própria no fundo (dá para desligar em Configurações › Aparência).
-- Login novo, com a paisagem do tema no topo e o formulário num painel com Entrar / Criar perfil.
-- Na primeira abertura, a tela "Preparando sua caverna" mostra o que está carregando. Dá para pular.
-- Layout dos cards: modelos Vitrine, Coleção e Arquivo, cards por linha, formato das capas e o que aparece em cada card, com prévia ao vivo. Substitui a opção "Capas compactas".
-- Novo ícone do morcego.
-- Apoie a BatCaverna pelo Ko-fi, no cartão das Configurações.

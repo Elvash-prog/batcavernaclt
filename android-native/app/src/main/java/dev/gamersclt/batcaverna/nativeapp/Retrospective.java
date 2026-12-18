@@ -152,7 +152,7 @@ final class Retrospective {
    ImageView avatar=new ImageView(c);avatar.setImageResource(R.drawable.app_logo);avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);GradientDrawable round=new GradientDrawable();round.setShape(GradientDrawable.OVAL);round.setColor(NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.4f));avatar.setBackground(round);avatar.setClipToOutline(true);
    int size=NativeSheet.dp(c,52);row.addView(avatar,new LinearLayout.LayoutParams(size,size));if(!s.partnerAvatar.isEmpty())AccountImageLoader.load(avatar,s.partnerAvatar);
    LinearLayout names=new LinearLayout(c);names.setOrientation(LinearLayout.VERTICAL);names.setPadding(NativeSheet.dp(c,14),0,0,0);
-   names.addView(NativeSheet.text(c,"🤝 Parceiro do ano",12,0xfff5d77a));TextView who=NativeSheet.text(c,s.partner,20,0xfff3effa);who.setTypeface(null,Typeface.BOLD);names.addView(who);
+   names.addView(NativeSheet.text(c,"Parceiro do ano",12,0xfff5d77a));TextView who=NativeSheet.text(c,s.partner,20,0xfff3effa);who.setTypeface(null,Typeface.BOLD);names.addView(who);
    names.addView(NativeSheet.text(c,"Quem mais trocou reações, desafios e dicas com você",12,0xffb2a9c1));row.addView(names,new LinearLayout.LayoutParams(0,-2,1f));box.addView(row);
    box.setContentDescription("Parceiro do ano: "+s.partner);
   }

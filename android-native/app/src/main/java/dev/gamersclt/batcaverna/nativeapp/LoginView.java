@@ -37,7 +37,7 @@ public final class LoginView extends FrameLayout {
         outside.addView(hero,new LinearLayout.LayoutParams(width,0,1));
         ImageView logo=new ImageView(c);logo.setImageResource(R.drawable.app_logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setContentDescription("BatCaverna");hero.addView(logo,new LinearLayout.LayoutParams(dp(84),dp(84)));
         TextView brandName=label("BatCaverna",32,NativeTheme.text(c),true);brandName.setGravity(Gravity.CENTER);hero.addView(brandName,params(-1,-2,0,16,0,6));
-        TextView tagline=label("Sua coleção inteira, numa caverna só.",15,NativeTheme.muted(c),false);tagline.setGravity(Gravity.CENTER);hero.addView(tagline,params(-1,-2,0,0,0,0));
+        TextView tagline=label("Jogos, filmes, séries e animes, com os amigos.",15,NativeTheme.muted(c),false);tagline.setGravity(Gravity.CENTER);hero.addView(tagline,params(-1,-2,0,0,0,0));
         // Painel inferior com o formulário.
         LinearLayout panel=new LinearLayout(c);panel.setTag("login-panel");panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(24),dp(22),dp(24),dp(28));
         GradientDrawable sheetBg=new GradientDrawable();sheetBg.setColor((NativeTheme.panel(c)&0xffffff)|0xf2000000);float r=dp(28);sheetBg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});sheetBg.setStroke(Math.max(1,dp(1)),NativeTheme.border(c));panel.setBackground(sheetBg);
@@ -54,7 +54,7 @@ public final class LoginView extends FrameLayout {
         for(int i=0;i<2;i++){boolean selected=(i==1)==registration;boolean target=i==1;TextView tab=label(names[i],14,selected?NativeTheme.onAccent(getContext()):NativeTheme.muted(getContext()),selected);tab.setGravity(Gravity.CENTER);tab.setTag(i==0?"login-tab-signin":"login-tab-register");tab.setSelected(selected);tab.setMinHeight(dp(44));
             if(selected)tab.setBackground(AppStyle.shape(tab,NativeTheme.accent(getContext()),12));tab.setClickable(true);tab.setFocusable(true);tab.setContentDescription(names[i]+(selected?", selecionado":""));tab.setOnClickListener(v->{if(registering!=target)showForm(target);});
             tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));}
-        heading.setText(registration?"Criar meu perfil":"Bem-vindo de volta");subheading.setText(registration?"Leva um minuto. Sua coleção fica salva na sua conta.":"Sua biblioteca. Suas conquistas.");
+        heading.setText(registration?"Criar meu perfil":"Bem-vindo de volta");subheading.setText(registration?"Leva um minuto. Sua coleção fica salva na sua conta.":"Entre com sua conta");
     }
     private void showForm(boolean registration){
         if(busy)return;registering=registration;form.removeAllViews();tabs(registration);

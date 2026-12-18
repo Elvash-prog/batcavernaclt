@@ -58,7 +58,7 @@ final class FriendProfileHero {
   if(!profile.optString("slug").isEmpty())names.addView(plain(c,"@"+profile.optString("slug"),12,k.muted));
   int status=ProfileStatus.index(profile.optString("status_personalizado"));TextView st=plain(c,ProfileStatus.LABELS[status],13,ProfileStatus.COLORS[status]);st.setPadding(0,NativeSheet.dp(c,4),0,0);names.addView(st);
   if(now!=null){ImageView cover=new ImageView(c);cover.setScaleType(ImageView.ScaleType.CENTER_CROP);cover.setBackground(round(c,0x33ffffff,12));cover.setClipToOutline(true);row.addView(cover,new LinearLayout.LayoutParams(NativeSheet.dp(c,66),NativeSheet.dp(c,92)));MobileArtworkLoader.load(cover,now,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));
-   TextView pill=plain(c,"🎮 Jogando agora · "+now.optString("nome"),12,k.title);pill.setTypeface(null,Typeface.BOLD);pill.setSingleLine(true);pill.setEllipsize(android.text.TextUtils.TruncateAt.END);int px=NativeSheet.dp(c,12),py=NativeSheet.dp(c,6);pill.setPadding(px,py,px,py);pill.setBackground(round(c,0x40000000|(k.accent&0xffffff),999));
+   TextView pill=plain(c,"Jogando agora · "+now.optString("nome"),12,k.title);pill.setTypeface(null,Typeface.BOLD);pill.setSingleLine(true);pill.setEllipsize(android.text.TextUtils.TruncateAt.END);int px=NativeSheet.dp(c,12),py=NativeSheet.dp(c,6);pill.setPadding(px,py,px,py);pill.setBackground(round(c,0x40000000|(k.accent&0xffffff),999));
    LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-2,-2);pl.topMargin=NativeSheet.dp(c,14);content.addView(pill,pl);}
   hero.setClipToOutline(true);hero.setBackground(round(c,0xff1e1a2e,22));panel.addView(hero,new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,heightDp)));
   if(!profile.isNull("bio")&&!profile.optString("bio").trim().isEmpty()){TextView bio=NativeSheet.text(c,profile.optString("bio"),14,0xffc0b4d2);bio.setPadding(NativeSheet.dp(c,4),NativeSheet.dp(c,12),NativeSheet.dp(c,4),0);panel.addView(bio);}
@@ -69,13 +69,13 @@ final class FriendProfileHero {
    TextView v=NativeSheet.text(c,values[i][0],20,i==2?0xfff5d77a:0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setGravity(Gravity.CENTER);v.setSingleLine(true);t.addView(v);TextView l=NativeSheet.text(c,values[i][1],11,0xffb2a9c1);l.setGravity(Gravity.CENTER);t.addView(l);
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1f);if(i>0)lp.leftMargin=NativeSheet.dp(c,8);tiles.addView(t,lp);}
   panel.addView(tiles);
-  if(s[4]>0){TextView m=NativeSheet.text(c,"🍿 "+s[4]+(s[4]==1?" filme, série ou anime":" filmes, séries e animes"),12,0xffb2a9c1);m.setPadding(NativeSheet.dp(c,4),NativeSheet.dp(c,8),0,0);panel.addView(m);}
+  if(s[4]>0){TextView m=NativeSheet.text(c,s[4]+(s[4]==1?" filme, série ou anime":" filmes, séries e animes"),12,0xffb2a9c1);m.setPadding(NativeSheet.dp(c,4),NativeSheet.dp(c,8),0,0);panel.addView(m);}
   // Ações lado a lado.
-  LinearLayout actions=new LinearLayout(c);actions.setPadding(0,NativeSheet.dp(c,8),0,0);String nm=profile.optString("nome");
-  actions.addView(action(c,"⇄ Comparar",v->PlayRhythm.compare(c,friend,nm),false),weight(c,false));
-  actions.addView(action(c,"⚔ Desafiar",v->FriendChallenges.create(c,friend,nm),true),weight(c,true));
-  if(Retrospective.available(System.currentTimeMillis()))actions.addView(action(c,"★ Retrospectiva",v->Retrospective.showFriend(c,friend,nm),false),weight(c,true));
+  LinearLayout actions=new LinearLayout(c);actions.setPadding(0,NativeSheet.dp(c,10),0,0);String nm=profile.optString("nome");
+  Button challenge=action(c,"Desafiar",v->FriendChallenges.create(c,friend,nm),true);challenge.setTag("friend-challenge");AppStyle.icon(challenge,ActionIcon.TROPHY,NativeTheme.onAccent(c));actions.addView(challenge,weight(c,false));
+  Button compare=action(c,"Comparar",v->PlayRhythm.compare(c,friend,nm),false);compare.setTag("friend-compare");actions.addView(compare,weight(c,true));
   panel.addView(actions);
+  if(Retrospective.available(System.currentTimeMillis())){Button retro=action(c,"Ver retrospectiva do ano",v->Retrospective.showFriend(c,friend,nm),false);retro.setTag("friend-retrospective");LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=NativeSheet.dp(c,8);panel.addView(retro,rp);}
   // Últimos zerados e platinas.
   List<JSONObject> done=recentDone(library,10);
   if(!done.isEmpty()){TextView h=NativeSheet.text(c,"Últimos zerados e platinas",18,0xfff3effa);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,8));panel.addView(h);
@@ -83,7 +83,7 @@ final class FriendProfileHero {
    for(JSONObject x:done){boolean plat="platinum".equals(stage(x));LinearLayout item=new LinearLayout(c);item.setOrientation(LinearLayout.VERTICAL);item.setContentDescription(x.optString("nome")+(plat?", platinou":", zerou"));
     ImageView img=new ImageView(c);img.setScaleType(ImageView.ScaleType.CENTER_CROP);img.setBackground(round(c,NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.25f),12));img.setClipToOutline(true);item.addView(img,new LinearLayout.LayoutParams(w,w*3/2));MobileArtworkLoader.load(img,x,false,SessionPreferences.get(c).getBoolean(MobileCoverPolicy.preferenceKey(false),false));
     TextView n=NativeSheet.text(c,x.optString("nome"),13,0xfff3effa);n.setTypeface(null,Typeface.BOLD);n.setSingleLine(true);n.setEllipsize(android.text.TextUtils.TruncateAt.END);item.addView(n,new LinearLayout.LayoutParams(w,-2));
-    item.addView(NativeSheet.text(c,plat?"🏆 Platina":"✅ Zerado",11,plat?0xfff5d77a:0xff6ee7a8));
+    item.addView(NativeSheet.text(c,plat?"Platina":"Zerado",11,plat?0xfff5d77a:0xff6ee7a8));
     item.setClickable(true);item.setFocusable(true);item.setOnClickListener(v->TitleDetailsDialog.show(c,x,false,(u,d)->{}));
     LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-2,-2);ip.rightMargin=NativeSheet.dp(c,12);list.addView(item,ip);}
   }

@@ -29,7 +29,10 @@ final class SettingsUi {
  /** Quadradinho colorido com um emoji, usado como ícone das linhas. */
  static TextView icon(Context c,String emoji,boolean danger){
   TextView i=new TextView(c);i.setText(emoji);i.setTextSize(16);i.setGravity(Gravity.CENTER);i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-  GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(c,10));bg.setColor(danger?NativeTheme.blend(NativeTheme.panel(c),danger(c),.16f):NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.18f));i.setBackground(bg);return i;
+  GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(c,10));bg.setColor(danger?NativeTheme.blend(NativeTheme.panel(c),danger(c),.16f):NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.18f));
+  String line=LineIcon.forEmoji(emoji);if(line==null){i.setBackground(bg);return i;}
+  // Ícone de traço no lugar do emoji (mesmo desenho em qualquer aparelho).
+  i.setText("");int pad=dp(c,8);i.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{bg,new android.graphics.drawable.InsetDrawable(new LineIcon(line,danger?danger(c):NativeTheme.blend(NativeTheme.text(c),NativeTheme.accent(c),.45f)),pad)}));i.setTag("line-icon-"+line);return i;
  }
  /** Linha tocável: ícone, título, descrição opcional, valor opcional e seta. */
  static LinearLayout row(Context c,LinearLayout card,String emoji,String label,String detail,String value,boolean danger,Runnable click){
