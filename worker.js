@@ -1,6 +1,6 @@
 // Public presentation/downloads only. The Windows and Android apps use Supabase.
 import {TOKEN, handlePublicLibrary} from './public-library.js';
-const presentation = new Set(['/', '/index.html', '/privacidade', '/privacidade.html', '/marketing/privacy.css', '/marketing/colecao.css', '/marketing/site.css', '/marketing/site.js', '/marketing/brand.jpg', '/marketing/icon.png', '/marketing/fonts/archivo.woff2', '/marketing/fonts/plex-mono-400.woff2', '/marketing/fonts/plex-mono-600.woff2']);
+const presentation = new Set(['/', '/index.html', '/privacidade', '/privacidade.html', '/marketing/privacy.css', '/marketing/colecao.css', '/marketing/site.css', '/marketing/site.js', '/marketing/brand.jpg', '/marketing/og.jpg', '/marketing/icon.png', '/marketing/fonts/archivo.woff2', '/marketing/fonts/plex-mono-400.woff2', '/marketing/fonts/plex-mono-600.woff2']);
 const security = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
