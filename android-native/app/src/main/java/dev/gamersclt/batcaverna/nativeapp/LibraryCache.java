@@ -31,10 +31,12 @@ final class LibraryCache {
  }
  static Snapshot readNow(Context c,String user){
   if(user==null||user.isEmpty())return null;File f=file(c,user);if(!f.isFile())return null;
-  try{JSONObject o=new JSONObject(new String(java.nio.file.Files.readAllBytes(f.toPath()),StandardCharsets.UTF_8));
+  try{JSONObject o=new JSONObject(readText(f));
    if(!user.equals(o.optString("user")))return null;JSONArray rows=o.optJSONArray("rows");return rows==null?null:new Snapshot(rows,o.optLong("saved_at"));}
   catch(Exception e){f.delete();return null;}
  }
+ // minSdk 23: sem java.nio.file.
+ private static String readText(File f)throws java.io.IOException{try(java.io.FileInputStream in=new java.io.FileInputStream(f)){java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream((int)Math.max(32,f.length()));byte[] buf=new byte[16384];int n;while((n=in.read(buf))>0)out.write(buf,0,n);return new String(out.toByteArray(),StandardCharsets.UTF_8);}}
  /** Salva a cópia em segundo plano (troca atômica do arquivo, para não deixar cópia pela metade). */
  static void write(Context c,String user,JSONArray rows){
   if(user==null||user.isEmpty()||rows==null)return;Context app=c.getApplicationContext();String text;
