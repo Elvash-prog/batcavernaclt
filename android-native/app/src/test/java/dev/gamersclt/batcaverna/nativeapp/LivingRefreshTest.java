@@ -72,5 +72,22 @@ public class LivingRefreshTest {
   FirstRunView.reset(a);assertTrue(FirstRunView.needed(a));
   a.finish();
  }
+ @Test public void recommendationsShowAsCardsWithTabsCategoriesAndActions()throws Exception{
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();
+  org.json.JSONArray rows=new org.json.JSONArray()
+   .put(new org.json.JSONObject().put("id","r1").put("received",true).put("estado","pendente").put("sender_name","Ana").put("mensagem","Joga esse").put("titulo",new org.json.JSONObject().put("nome","Hollow Night").put("categoria","jogos")))
+   .put(new org.json.JSONObject().put("id","r2").put("received",true).put("estado","interesse").put("sender_name","Bia").put("titulo",new org.json.JSONObject().put("nome","Já respondida").put("categoria","jogos")))
+   .put(new org.json.JSONObject().put("id","r3").put("received",false).put("estado","dispensada").put("recipient_name","Caio").put("titulo",new org.json.JSONObject().put("nome","Filme bom").put("categoria","filmes").put("tipo","🎬 Filme")));
+  int[] state={-1,-1};String[] acted={""};
+  RecommendationList list=new RecommendationList(a,rows,0,0,new RecommendationList.Actions(){public void recommend(){acted[0]="new";}public void accept(org.json.JSONObject r){acted[0]="accept:"+r.optString("id");}public void keep(org.json.JSONObject r){acted[0]="keep:"+r.optString("id");}public void dismiss(org.json.JSONObject r){acted[0]="dismiss:"+r.optString("id");}public void filter(int tab,int category){state[0]=tab;state[1]=category;}});
+  assertNotNull(list.findViewWithTag("recommendation-card-r1"));assertNull(list.findViewWithTag("recommendation-card-r2"));assertNull(list.findViewWithTag("recommendation-card-r3"));
+  list.findViewWithTag("recommendation-accept").performClick();assertEquals("accept:r1",acted[0]);
+  list.findViewWithTag("recommendation-dismiss").performClick();assertEquals("dismiss:r1",acted[0]);
+  list.findViewWithTag("recommendation-tab-1").performClick();assertEquals(1,state[0]);View sent=list.findViewWithTag("recommendation-card-r3");assertNotNull(sent);assertNull(sent.findViewWithTag("recommendation-accept"));
+  list.findViewWithTag("recommendation-category-1").performClick();assertEquals(1,state[1]);assertNull(list.findViewWithTag("recommendation-card-r3"));assertNotNull(list.findViewWithTag("recommendation-empty"));
+  list.findViewWithTag("recommendation-new").performClick();assertEquals("new",acted[0]);
+  assertEquals("Filme",RecommendationList.kind(rows.getJSONObject(2).getJSONObject("titulo")));assertEquals("Seu amigo dispensou",RecommendationList.status("dispensada"));
+  a.finish();
+ }
  private View findDescription(View view,String text){if(text.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){View found=findDescription(((ViewGroup)view).getChildAt(i),text);if(found!=null)return found;}return null;}
 }
