@@ -20,6 +20,6 @@ public class ThemeToneTest {
   assertEquals(NativeTheme.accent(a),ThemeTone.of(a,0xffa774f3));assertEquals(NativeTheme.panelDark(a),ThemeTone.of(a,0xff161621));}
  @Test public void detailsHeroShowsTheStatusChip()throws Exception{Activity a=Robolectric.buildActivity(Activity.class).setup().get();
   LinearLayout hero=TitleDetailsHero.create(a,new JSONObject().put("nome","Hades").put("status","✅ Zerado"),false,false);
-  TextView chip=hero.findViewWithTag("title-details-status");assertNotNull(chip);assertEquals("✅ Zerado",chip.getText().toString());
+  TextView chip=hero.findViewWithTag("title-details-status");assertNotNull(chip);assertEquals("Zerado",chip.getText().toString());
   assertNull(TitleDetailsHero.create(a,new JSONObject().put("nome","Hades"),false,false).findViewWithTag("title-details-status"));}
 }

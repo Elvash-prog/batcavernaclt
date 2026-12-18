@@ -8,7 +8,7 @@
  /** Resumo do primeiro clube: votação aberta ou o jogo do mês escolhido. */
  function clubLine(club){
   if(!club)return null;const name=club.nome||'Clube';
-  if(club.open){const n=(club.suggestions||[]).length;return {label:`CLUBE · ${name}`.toUpperCase(),title:'🗳 Votação aberta',detail:n?`${n} ${n===1?'sugestão':'sugestões'} até agora`:'Ninguém sugeriu ainda. Seja o primeiro!'}}
+  if(club.open){const n=(club.suggestions||[]).length;return {label:`CLUBE · ${name}`.toUpperCase(),title:'Votação aberta',detail:n?`${n} ${n===1?'sugestão':'sugestões'} até agora`:'Ninguém sugeriu ainda. Seja o primeiro!'}}
   const g=club.winner||{};return {label:`CLUBE · ${name}`.toUpperCase(),title:g.nome||'Jogo do mês',detail:`${(club.members||[]).length} ${(club.members||[]).length===1?'membro':'membros'} jogando juntos`};
  }
  /** As 3 sugestões mais votadas com a fatia de votos de cada uma (0–100). */

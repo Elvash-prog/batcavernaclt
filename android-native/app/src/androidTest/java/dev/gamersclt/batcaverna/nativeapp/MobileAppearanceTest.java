@@ -163,7 +163,7 @@ public final class MobileAppearanceTest {
      ClubWidget.view(activity,0,SocialWidgets.club(social,today),fakeCover(0xff3b2a1e,0xffb3261e)),
      FriendsWidget.view(activity,0,social,SocialWidgets.friendTiles(social,FriendsWidget.TILES),item->fakeCover(0xff2f8f6b,0xff1b2a5e)),
      RhythmWidget.view(activity,0,new org.json.JSONObject("{\"year\":2026,\"finished\":25,\"goal\":15,\"week_hours\":1.3,\"queue\":[\"Ghostwire: Tokyo\",\"Hi-Fi RUSH\"]}"),"preview"),
-     ChallengeWidget.view(activity,0,ChallengeWidget.lines(new org.json.JSONArray("[{\"status\":\"active\",\"role\":\"creator\",\"kind\":\"finish\",\"target\":4,\"me\":1,\"friend\":2,\"label\":\"zerar 4 jogos em 14 dias\",\"friend_profile\":{\"nome\":\"Ana\"},\"ends_at\":\"2099-01-01T00:00:00Z\"}]"),System.currentTimeMillis()))};
+     ChallengeWidget.view(activity,0,ChallengeWidget.lines(new org.json.JSONArray("[{\"status\":\"active\",\"role\":\"creator\",\"kind\":\"finish\",\"target\":4,\"me\":1,\"friend\":2,\"label\":\"zerar 4 jogos em 14 dias\",\"friend_profile\":{\"nome\":\"Ana\"},\"ends_at\":\""+java.time.Instant.ofEpochMilli(System.currentTimeMillis()+9L*86400000L).toString()+"\"}]"),System.currentTimeMillis()))};
     int[] heights={130,130,170,170,170};
     for(int i=0;i<views.length;i++){View v=views[i].apply(activity,wall);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(w,Math.round(heights[i]*d));lp.bottomMargin=Math.round(14*d);wall.addView(v,lp);}
     widgetWall[0]=new ScrollView(activity);widgetWall[0].addView(wall);activity.setContentView(widgetWall[0]);
