@@ -63,7 +63,6 @@ final class ThemeScene extends Drawable {
   farPath.moveTo(0,0);float x=0;while(x<w){float width=u*(3+r.nextFloat()*7),len=u*(4+r.nextFloat()*14);farPath.lineTo(x,0);farPath.lineTo(x+width/2,len);x+=width;farPath.lineTo(x,0);}farPath.close();
   for(int i=0;i<9;i++){float cx=w*r.nextFloat(),base=u*(3+r.nextFloat()*5),len=u*(6+r.nextFloat()*14);nearPath.moveTo(cx-base,h);nearPath.lineTo(cx,h-len);nearPath.lineTo(cx+base,h);nearPath.close();}
   ridge(nearPath,w,h,.93f,u*2,r,12);
-  for(int i=0;i<4;i++){float cx=w*(.15f+r.nextFloat()*.7f),cy=h*(.55f+r.nextFloat()*.25f),s=u*(1.2f+r.nextFloat());crystal(dotPath,cx,cy,s,s*2.2f);}
  }
  private static void ridge(Path p,int w,int h,float base,float amp,Random r,int steps){p.moveTo(0,h);p.lineTo(0,h*base);for(int i=1;i<=steps;i++){float x=w*i/(float)steps,y=h*base-amp*(.3f+r.nextFloat());p.lineTo(x-w/(2f*steps),y);p.lineTo(x,h*base-amp*r.nextFloat()*.4f);}p.lineTo(w,h);p.close();}
  private static void wave(Path p,int w,float y,float amp,float length,float phase,int h){Path line=h>0?p:new Path();line.moveTo(0,y);for(int x=0;x<=w;x+=Math.max(4,w/80))line.lineTo(x,y+(float)Math.sin(x/length*Math.PI*2+phase)*amp);if(h>0){line.lineTo(w,h);line.lineTo(0,h);line.close();}else p.addPath(line);}
