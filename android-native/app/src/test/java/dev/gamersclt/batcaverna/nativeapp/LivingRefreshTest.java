@@ -1,0 +1,76 @@
+package dev.gamersclt.batcaverna.nativeapp;
+import android.app.*;
+import android.content.Context;
+import android.view.*;
+import android.widget.*;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
+import static org.junit.Assert.*;
+/** 2.3.0: temas vivos, login novo, primeira abertura, layout dos cards e apoio pelo Ko-fi. */
+@RunWith(RobolectricTestRunner.class) @Config(sdk={23,35},manifest=Config.NONE)
+public class LivingRefreshTest {
+ @Before public void clean(){Context c=RuntimeEnvironment.getApplication();SessionPreferences.get(c).edit().clear().apply();}
+
+ @Test public void everyThemeHasALandscapeThatCanBeTurnedOff(){
+  Context c=RuntimeEnvironment.getApplication();
+  for(int i=0;i<NativeTheme.KEYS.length;i++){NativeTheme.select(c,i);ThemeScene scene=(ThemeScene)NativeTheme.background(c);assertNotNull(NativeTheme.KEYS[i],scene.motif());
+   scene.setBounds(0,0,720,1520);android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(72,152,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);canvas.scale(.1f,.1f);scene.draw(canvas);}
+  assertEquals("cave",ThemeScene.motif("batcaverna"));assertEquals("waves",ThemeScene.motif("oceano"));assertEquals("pines",ThemeScene.motif("floresta"));assertEquals("cave",ThemeScene.motif("desconhecido"));
+  SessionPreferences.get(c).edit().putBoolean(ThemeScene.PREF,false).apply();assertFalse(NativeTheme.background(c) instanceof ThemeScene);
+ }
+
+ @Test public void cardLayoutPresetsColumnsAndPartsArePersisted(){
+  Context c=RuntimeEnvironment.getApplication();
+  assertEquals(0,CardLayout.columnsChoice(c));assertEquals(3,CardLayout.columns(c,3));for(String part:CardLayout.PARTS)assertTrue(CardLayout.shows(c,part));
+  CardLayout.applyPreset(c,2);assertEquals(4,CardLayout.columns(c,2));assertFalse(CardLayout.shows(c,CardLayout.SHOW_TITLE));assertTrue(CardLayout.shows(c,CardLayout.SHOW_STATUS));assertEquals(2,CardLayout.currentPreset(c));
+  SessionPreferences.get(c).edit().putBoolean(CardLayout.SHOW_TITLE,true).apply();assertEquals(-1,CardLayout.currentPreset(c));
+  CardLayout.reset(c);assertEquals(0,CardLayout.columnsChoice(c));assertTrue(CardLayout.shows(c,CardLayout.SHOW_TITLE));
+  SessionPreferences.get(c).edit().putInt(CardLayout.COLUMNS,9).apply();assertEquals(0,CardLayout.columnsChoice(c));
+  assertTrue(CardLayout.isLayoutKey(CardLayout.COLUMNS));assertFalse(CardLayout.isLayoutKey("compact"));
+ }
+
+ @Test public void cardLayoutSheetUpdatesThePreviewLive(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();CardLayout.show(a);Dialog dialog=ShadowDialog.getLatestDialog();View root=dialog.getWindow().getDecorView();
+  root.findViewWithTag("card-layout-columns-2").performClick();assertEquals(2,CardLayout.columnsChoice(a));
+  ViewGroup preview=root.findViewWithTag("card-layout-preview");assertEquals(2,((ViewGroup)preview.getChildAt(0)).getChildCount());
+  root.findViewWithTag("card-layout-preset-0").performClick();assertEquals(0,CardLayout.currentPreset(a));
+  root.findViewWithTag("card-layout-format-0-landscape").performClick();assertFalse(SessionPreferences.get(a).getBoolean(MobileCoverPolicy.preferenceKey(false),true));
+  ((Switch)root.findViewWithTag("card-layout-show-"+CardLayout.SHOW_META)).setChecked(false);org.robolectric.shadows.ShadowLooper.idleMainLooper();assertFalse(CardLayout.shows(a,CardLayout.SHOW_META));
+  root.findViewWithTag("card-layout-reset").performClick();assertEquals(0,CardLayout.columnsChoice(a));assertTrue(CardLayout.shows(a,CardLayout.SHOW_META));
+  dialog.dismiss();a.finish();
+ }
+
+ @Test public void settingsOfferKofiAndCardLayoutInsteadOfTheUnusedCompactSwitch(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();SettingsMenu menu=new SettingsMenu(a,tab->{});
+  View kofi=menu.findViewWithTag("settings-kofi");assertNotNull(kofi);assertEquals(1,menu.indexOfChild(kofi));
+  assertTrue(kofi.performClick());android.content.Intent opened=Shadows.shadowOf(a).getNextStartedActivity();assertNotNull(opened);assertEquals(android.content.Intent.ACTION_VIEW,opened.getAction());assertEquals("https://ko-fi.com/elvash",opened.getDataString());
+  assertNull(menu.findViewWithTag("settings-quick-compact"));assertNotNull(menu.findViewWithTag("settings-quick-cards"));
+  EditText search=menu.findViewWithTag("settings-menu-search");search.setText("colunas");assertEquals(View.GONE,kofi.getVisibility());assertEquals(View.VISIBLE,menu.findViewWithTag("settings-category-1").getVisibility());search.setText("");assertEquals(View.VISIBLE,kofi.getVisibility());
+  a.finish();
+ }
+
+ @Test public void loginSwitchesBetweenSignInAndRegistrationTabs(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();LoginView login=new LoginView(a);a.setContentView(login);
+  assertTrue(login.getBackground() instanceof ThemeScene);assertNotNull(login.findViewWithTag("login-hero"));assertNotNull(login.findViewWithTag("login-panel"));
+  assertTrue(login.findViewWithTag("login-tab-signin").isSelected());assertNull(findDescription(login,"NOME DO PERFIL"));
+  login.findViewWithTag("login-tab-register").performClick();assertTrue(login.findViewWithTag("login-tab-register").isSelected());assertNotNull(findDescription(login,"NOME DO PERFIL"));assertNotNull(findDescription(login,"CONFIRMAR SENHA"));
+  assertTrue(login.back());assertTrue(login.findViewWithTag("login-tab-signin").isSelected());assertFalse(login.back());
+  a.finish();
+ }
+
+ @Test public void firstRunShowsOnceAndCanBeSkipped(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();android.provider.Settings.Global.putFloat(a.getContentResolver(),android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,0f);a.setContentView(new FrameLayout(a));
+  assertTrue(FirstRunView.needed(a));FirstRunView.showIfNeeded(a);View overlay=a.getWindow().getDecorView().findViewWithTag("first-run");assertNotNull(overlay);
+  FirstRunView.showIfNeeded(a);assertEquals(overlay,a.getWindow().getDecorView().findViewWithTag("first-run"));
+  overlay.findViewWithTag("first-run-skip").performClick();org.robolectric.shadows.ShadowLooper.idleMainLooper(1,java.util.concurrent.TimeUnit.SECONDS);
+  assertFalse(FirstRunView.needed(a));assertNull(a.getWindow().getDecorView().findViewWithTag("first-run"));
+  FirstRunView.showIfNeeded(a);assertNull(a.getWindow().getDecorView().findViewWithTag("first-run"));
+  FirstRunView.reset(a);assertTrue(FirstRunView.needed(a));
+  a.finish();
+ }
+ private View findDescription(View view,String text){if(text.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){View found=findDescription(((ViewGroup)view).getChildAt(i),text);if(found!=null)return found;}return null;}
+}

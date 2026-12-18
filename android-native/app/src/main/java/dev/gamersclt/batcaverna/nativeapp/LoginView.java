@@ -10,9 +10,9 @@ import android.text.method.PasswordTransformationMethod;
 import android.view.*;
 import android.widget.*;
 
-/** Native counterpart of the site's public login and registration card. */
+/** Login e cadastro: paisagem do tema no topo e o formulário num painel inferior com Entrar / Criar perfil. */
 public final class LoginView extends FrameLayout {
-    private static final int TEXT=0xfff5f3fc,MUTED=0xffaaa6ba,PURPLE=0xffb9afff;
+    private static final int TEXT=0xfff5f3fc,MUTED=0xffaaa6ba;
     private final LinearLayout form;
     private LinearLayout fields;
     private final ScrollView scroll;
@@ -21,37 +21,55 @@ public final class LoginView extends FrameLayout {
     private Button submit;
     private CheckBox remember;
     private boolean registering,busy;
+    private final LinearLayout tabs;
+    private final TextView heading,subheading;
     public LoginView(Context c){
-        super(c);setBackground(NativeTheme.light(c)?NativeTheme.background(c):new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff302044,0xff151123,0xff34223e}));
+        super(c);
+        // Fundo: a paisagem do tema escolhido (temas vivos). Se a conta tiver uma imagem de login, ela entra por cima, escurecida.
+        setBackground(new ThemeScene(c));
         ImageView wallpaper=new ImageView(c);wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);addView(wallpaper,new LayoutParams(-1,-1));
-        View shade=new View(c);shade.setBackgroundColor(NativeTheme.light(c)?0xeefaf9ff:0xb80d1019);addView(shade,new LayoutParams(-1,-1));
+        View shade=new View(c);shade.setBackgroundColor(0);addView(shade,new LayoutParams(-1,-1));
         scroll=new ScrollView(c);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);scroll.setClipToPadding(false);addView(scroll,new LayoutParams(-1,-1));
-        LinearLayout outside=new LinearLayout(c);outside.setOrientation(LinearLayout.VERTICAL);outside.setGravity(Gravity.CENTER_HORIZONTAL);outside.setPadding(dp(24),dp(60),dp(24),dp(32));scroll.addView(outside,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout shell=new LinearLayout(c);shell.setOrientation(LinearLayout.VERTICAL);
-        int width=Math.min(getResources().getDisplayMetrics().widthPixels-dp(48),dp(520));outside.addView(shell,new LinearLayout.LayoutParams(width,-2));
-        LinearLayout brand=new LinearLayout(c);brand.setOrientation(LinearLayout.VERTICAL);shell.addView(brand,new LinearLayout.LayoutParams(-1,-2));
-        ImageView logo=new ImageView(c);logo.setImageResource(R.drawable.app_logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setContentDescription("BatCaverna");brand.addView(logo,new LinearLayout.LayoutParams(dp(88),dp(88)));
-        brand.addView(label("BatCaverna",34,TEXT,true),params(-1,-2,0,22,0,12));
-        brand.addView(label("Sua biblioteca. Suas conquistas.",16,0xffb1a7bf,false),params(-1,-2,0,0,0,22));
-        form=new LinearLayout(c);form.setOrientation(LinearLayout.VERTICAL);shell.addView(form,new LinearLayout.LayoutParams(-1,-2));
-        showForm(false);new SupabaseAuthClient().loginBackground(wallpaper,dim->shade.setBackgroundColor(NativeTheme.light(c)?0xeefaf9ff:(Math.round(Math.max(60,dim)*255f/100)<<24)|0x000d1019));
+        LinearLayout outside=new LinearLayout(c);outside.setOrientation(LinearLayout.VERTICAL);outside.setGravity(Gravity.CENTER_HORIZONTAL);scroll.addView(outside,new ScrollView.LayoutParams(-1,-1));
+        int width=Math.min(getResources().getDisplayMetrics().widthPixels,dp(560));
+        // Topo: marca sobre a paisagem.
+        LinearLayout hero=new LinearLayout(c);hero.setTag("login-hero");hero.setOrientation(LinearLayout.VERTICAL);hero.setGravity(Gravity.CENTER);hero.setPadding(dp(28),dp(36),dp(28),dp(28));hero.setMinimumHeight(Math.round(getResources().getDisplayMetrics().heightPixels*.30f));
+        outside.addView(hero,new LinearLayout.LayoutParams(width,0,1));
+        ImageView logo=new ImageView(c);logo.setImageResource(R.drawable.app_logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setContentDescription("BatCaverna");hero.addView(logo,new LinearLayout.LayoutParams(dp(84),dp(84)));
+        TextView brandName=label("BatCaverna",32,NativeTheme.text(c),true);brandName.setGravity(Gravity.CENTER);hero.addView(brandName,params(-1,-2,0,16,0,6));
+        TextView tagline=label("Sua coleção inteira, numa caverna só.",15,NativeTheme.muted(c),false);tagline.setGravity(Gravity.CENTER);hero.addView(tagline,params(-1,-2,0,0,0,0));
+        // Painel inferior com o formulário.
+        LinearLayout panel=new LinearLayout(c);panel.setTag("login-panel");panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(24),dp(22),dp(24),dp(28));
+        GradientDrawable sheetBg=new GradientDrawable();sheetBg.setColor((NativeTheme.panel(c)&0xffffff)|0xf2000000);float r=dp(28);sheetBg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});sheetBg.setStroke(Math.max(1,dp(1)),NativeTheme.border(c));panel.setBackground(sheetBg);
+        outside.addView(panel,new LinearLayout.LayoutParams(width,-2));
+        View grip=new View(c);grip.setBackground(round(NativeTheme.border(c),99,NativeTheme.border(c)));LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(40),dp(4));gp.gravity=Gravity.CENTER_HORIZONTAL;gp.setMargins(0,0,0,dp(18));panel.addView(grip,gp);
+        tabs=new LinearLayout(c);tabs.setTag("login-tabs");tabs.setPadding(dp(4),dp(4),dp(4),dp(4));tabs.setBackground(AppStyle.shape(tabs,NativeTheme.panelDark(c),16));panel.addView(tabs,params(-1,-2,0,0,0,18));
+        heading=label("",22,NativeTheme.text(c),true);panel.addView(heading,params(-1,-2,0,0,0,4));
+        subheading=label("",13,NativeTheme.muted(c),false);panel.addView(subheading,params(-1,-2,0,0,0,16));
+        form=new LinearLayout(c);form.setOrientation(LinearLayout.VERTICAL);panel.addView(form,new LinearLayout.LayoutParams(-1,-2));
+        showForm(false);new SupabaseAuthClient().loginBackground(wallpaper,dim->shade.setBackgroundColor((Math.round(Math.max(60,dim)*255f/100)<<24)|(NativeTheme.backgroundEnd(c)&0xffffff)));
+    }
+    private void tabs(boolean registration){
+        tabs.removeAllViews();String[] names={"Entrar","Criar perfil"};
+        for(int i=0;i<2;i++){boolean selected=(i==1)==registration;boolean target=i==1;TextView tab=label(names[i],14,selected?NativeTheme.onAccent(getContext()):NativeTheme.muted(getContext()),selected);tab.setGravity(Gravity.CENTER);tab.setTag(i==0?"login-tab-signin":"login-tab-register");tab.setSelected(selected);tab.setMinHeight(dp(44));
+            if(selected)tab.setBackground(AppStyle.shape(tab,NativeTheme.accent(getContext()),12));tab.setClickable(true);tab.setFocusable(true);tab.setContentDescription(names[i]+(selected?", selecionado":""));tab.setOnClickListener(v->{if(registering!=target)showForm(target);});
+            tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));}
+        heading.setText(registration?"Criar meu perfil":"Bem-vindo de volta");subheading.setText(registration?"Leva um minuto. Sua coleção fica salva na sua conta.":"Sua biblioteca. Suas conquistas.");
     }
     private void showForm(boolean registration){
-        if(busy)return;registering=registration;form.removeAllViews();
-        if(registration){TextView back=link("← Voltar para entrar");back.setGravity(Gravity.START);form.addView(back,params(-1,44,0,0,0,14));back.setOnClickListener(v->showForm(false));}
-        if(registration)form.addView(label("Criar meu perfil",26,TEXT,true),params(-1,-2,0,0,0,20));
-        fields=new LinearLayout(getContext());fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(0,dp(4),0,dp(4));fields.setBackground(AppStyle.shape(fields,NativeTheme.panel(getContext()),20));form.addView(fields,params(-1,-2,0,0,0,14));
+        if(busy)return;registering=registration;form.removeAllViews();tabs(registration);
+        fields=new LinearLayout(getContext());fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(0,dp(4),0,dp(4));fields.setBackground(AppStyle.shape(fields,NativeTheme.panelDark(getContext()),18));form.addView(fields,params(-1,-2,0,0,0,14));
         if(registration)name=field("NOME DO PERFIL",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS,40);
         username=field("USUÁRIO",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,24);
         if(registration)email=field("E-MAIL",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,254);
         password=field("SENHA",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);password.setTransformationMethod(PasswordTransformationMethod.getInstance());
         if(registration){confirmation=field("CONFIRMAR SENHA",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);confirmation.setTransformationMethod(PasswordTransformationMethod.getInstance());}
-        else {remember=new CheckBox(getContext());remember.setText("Permanecer logado neste aparelho");remember.setTextColor(NativeTheme.textColor(remember.getContext(),MUTED));remember.setTextSize(13);remember.setButtonTintList(ColorStateList.valueOf(PURPLE));remember.setChecked(true);form.addView(remember,params(-1,-2,0,0,0,16));}
+        else {remember=new CheckBox(getContext());remember.setText("Permanecer logado neste aparelho");remember.setTextColor(NativeTheme.muted(getContext()));remember.setTextSize(13);remember.setButtonTintList(ColorStateList.valueOf(NativeTheme.accent(getContext())));remember.setChecked(true);form.addView(remember,params(-1,-2,0,0,0,16));}
         submit=new Button(getContext());submit.setText(registration?"Criar meu perfil":"Entrar");AppStyle.button(submit,true);form.addView(submit,params(-1,Math.max(52,ResponsivePolicy.controlHeight(getResources().getConfiguration().fontScale)),0,4,0,10));submit.setOnClickListener(v->submit());
-        feedback=label("",13,MUTED,false);feedback.setGravity(Gravity.CENTER);feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);form.addView(feedback,params(-1,-2,0,0,0,16));
-        if(!registration){TextView recovery=link("Esqueci minha senha");form.addView(recovery,params(-1,48,0,0,0,4));recovery.setOnClickListener(v->{if(!busy)recovery();});
-            TextView confirmEmail=link("Confirmar meu cadastro");form.addView(confirmEmail,params(-1,48,0,0,0,4));confirmEmail.setOnClickListener(v->{if(!busy)AuthCodeSheet.show(getContext(),"",false);});
-            TextView register=link("Ainda não tem perfil? Criar meu perfil");form.addView(register,params(-1,48,0,0,0,0));register.setOnClickListener(v->showForm(true));}
+        feedback=label("",13,NativeTheme.muted(getContext()),false);feedback.setGravity(Gravity.CENTER);feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);form.addView(feedback,params(-1,-2,0,0,0,12));
+        if(!registration){LinearLayout links=new LinearLayout(getContext());links.setGravity(Gravity.CENTER);form.addView(links,params(-1,-2,0,0,0,0));
+            TextView recovery=link("Esqueci minha senha");links.addView(recovery,new LinearLayout.LayoutParams(0,dp(48),1));recovery.setOnClickListener(v->{if(!busy)recovery();});
+            TextView confirmEmail=link("Confirmar cadastro");links.addView(confirmEmail,new LinearLayout.LayoutParams(0,dp(48),1));confirmEmail.setOnClickListener(v->{if(!busy)AuthCodeSheet.show(getContext(),"",false);});}
         password.setImeOptions(registration?android.view.inputmethod.EditorInfo.IME_ACTION_NEXT:android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         (registration?confirmation:password).setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_DONE){submit();return true;}return false;});
     }
@@ -82,7 +100,7 @@ public final class LoginView extends FrameLayout {
         if(android.os.Build.VERSION.SDK_INT>=26)field.setAutofillHints(caption.equals("USUÁRIO")?View.AUTOFILL_HINT_USERNAME:caption.equals("E-MAIL")?View.AUTOFILL_HINT_EMAIL_ADDRESS:caption.contains("SENHA")?View.AUTOFILL_HINT_PASSWORD:View.AUTOFILL_HINT_NAME);
         fields.addView(field,params(-1,Math.max(56,ResponsivePolicy.controlHeight(getResources().getConfiguration().fontScale)),0,0,0,0));return field;
     }
-    private TextView link(String value){TextView v=label(value,13,PURPLE,true);v.setGravity(Gravity.CENTER);v.setBackgroundResource(android.R.drawable.list_selector_background);v.setClickable(true);v.setFocusable(true);return v;}
+    private TextView link(String value){TextView v=label(value,13,NativeTheme.light(getContext())?NativeTheme.accentDark(getContext()):NativeTheme.blend(NativeTheme.accent(getContext()),android.graphics.Color.WHITE,.35f),true);v.setGravity(Gravity.CENTER);v.setBackgroundResource(android.R.drawable.list_selector_background);v.setClickable(true);v.setFocusable(true);return v;}
     private void pill(LinearLayout parent,String value){TextView v=label(value,12,0xffddd9ed,false);v.setPadding(dp(10),dp(7),dp(10),dp(7));v.setBackground(round(0x14ffffff,24,0x22ffffff));parent.addView(v,params(-2,-2,0,0,8,0));}
     private TextView label(String value,int size,int color,boolean bold){TextView v=new TextView(getContext());v.setText(value);v.setTextSize(size);v.setTextColor(NativeTheme.textColor(v.getContext(),color));if(bold)v.setTypeface(null,Typeface.BOLD);return v;}
     private GradientDrawable round(int color,int radius,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(NativeTheme.surfaceColor(getContext(),color));d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}

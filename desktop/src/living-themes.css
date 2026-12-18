@@ -1,0 +1,66 @@
+/* Temas vivos: a paisagem do tema fica atrás de tudo (inclusive do login e da primeira abertura). */
+#themeScene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; visibility: visible; }
+#themeScene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: .9; }
+body.light-theme #themeScene svg { opacity: .7; }
+body.has-wallpaper #themeScene { display: none; }
+/* Um brilho do tema que passeia bem devagar (só transform, sem filtros). */
+.theme-scene-glow { position: absolute; width: 70vmax; height: 70vmax; left: 45%; top: -35vmax; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%);
+  animation: theme-scene-drift 38s ease-in-out infinite alternate; will-change: transform; }
+body.light-theme .theme-scene-glow { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%); }
+@keyframes theme-scene-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18vw, 8vh, 0); } }
+body.no-animations .theme-scene-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .theme-scene-glow { animation: none; } }
+
+/* Login novo: a paisagem do tema ocupa a tela; título à esquerda e painel de vidro à direita. */
+body .login-screen.login5 { position: relative; z-index: 1; height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, .85fr); align-items: center;
+  background: linear-gradient(90deg, transparent 35%, color-mix(in srgb, var(--bg) 70%, transparent) 78%) !important; background-image: linear-gradient(90deg, transparent 35%, color-mix(in srgb, var(--bg) 70%, transparent) 78%) !important; }
+.login5-hero { padding: 0 clamp(32px, 6vw, 96px); display: flex; flex-direction: column; gap: 20px; max-width: 680px; }
+.login5-badge { align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); font-size: 13px; }
+.login5-hero h1 { margin: 0; font: 700 clamp(40px, 4.6vw, 66px)/1.02 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -.02em; }
+.login5-hero p { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.6; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.login5-note { color: color-mix(in srgb, var(--text) 60%, transparent); font-size: 13px; }
+body .login-screen.login5 .auth-panel { display: flex; flex-direction: column; gap: 18px; justify-self: center; width: min(440px, calc(100% - 48px)); padding: 34px;
+  border-radius: 24px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: 0 30px 80px #000a, inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent); }
+.login5-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; }
+.login5-brand img { width: 44px; height: 44px; border-radius: 11px; }
+body .login-screen.login5 .login-panel { width: auto; padding: 0; border: 0; background: none; box-shadow: none; gap: 16px; }
+body .login-screen.login5 .login-panel h2 { font-size: 30px; line-height: 1.1; margin: 0; }
+body .login-screen.login5 .login-panel .panel-note { margin: 6px 0 0; color: color-mix(in srgb, var(--text) 70%, transparent); }
+body .login-screen.login5 .login-panel label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: color-mix(in srgb, var(--text) 75%, transparent); }
+body .login-screen.login5 .login-panel input:not([type=checkbox]) { height: 48px; border-radius: 12px; font-size: 16px; padding: 0 14px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+body .login-screen.login5 .login-panel input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body .login-screen.login5 .login-panel .remember { flex-direction: row; align-items: center; gap: 8px; }
+body .login-screen.login5 .login-panel button.primary { height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--glow, var(--accent)))); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent); }
+body .login-screen.login5 .auth-switch { text-align: center; color: color-mix(in srgb, var(--text) 70%, transparent); }
+@media (max-width: 900px) { body .login-screen.login5 { grid-template-columns: 1fr; } .login5-hero { display: none; } }
+
+/* Primeira abertura. */
+.first-run { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: grid; place-items: center; visibility: visible; color: var(--text);
+  background: radial-gradient(circle at 50% 42%, transparent, color-mix(in srgb, var(--bg) 85%, transparent) 70%); transition: opacity .4s ease; }
+.first-run.first-run-out { opacity: 0; pointer-events: none; }
+.first-run-box { width: min(560px, calc(100% - 48px)); display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.first-run-ring { position: relative; width: 150px; height: 150px; }
+.first-run-ring svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
+.first-run-ring circle { fill: none; stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 5; }
+.first-run-ring .first-run-arc { stroke: var(--glow, var(--accent)); stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .4s ease; }
+.first-run-bat { position: absolute; left: 20%; top: 36%; width: 60%; fill: var(--accent); }
+.first-run h1 { margin: 0; font: 700 clamp(30px, 3.4vw, 44px)/1.05 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+.first-run p { margin: 0; color: color-mix(in srgb, var(--text) 75%, transparent); font-size: 16px; }
+.first-run-card { width: 100%; padding: 22px 24px; border-radius: 20px; text-align: left; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
+.first-run-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.first-run-card li { display: flex; align-items: center; gap: 12px; color: color-mix(in srgb, var(--text) 55%, transparent); }
+.first-run-card li[data-status] { color: var(--text); }
+.first-run-card li i { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 18%, transparent); display: grid; place-items: center; }
+.first-run-card li[data-status=run] i { border-color: var(--glow, var(--accent)); }
+.first-run-card li[data-status=done] i { background: var(--accent); border-color: var(--accent); }
+.first-run-card li[data-status=done] i::after { content: '✓'; font-size: 13px; font-style: normal; color: var(--on-accent, #fff); }
+.first-run-card li span { flex: 1; }
+.first-run-card li small { font-size: 13px; color: color-mix(in srgb, var(--text) 55%, transparent); }
+.first-run-card li[data-status=run] small { color: var(--glow, var(--accent)); }
+.first-run-bar { margin-top: 18px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.first-run-bar b { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--glow, var(--accent))); transition: width .4s ease; }
+.first-run-tip { color: color-mix(in srgb, var(--text) 65%, transparent); font-size: 14px; }

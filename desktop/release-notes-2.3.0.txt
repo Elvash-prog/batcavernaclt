@@ -1,0 +1,9 @@
+BatCaverna 2.3.0
+
+- Temas vivos: cada tema ganhou uma paisagem própria no fundo (caverna, ondas, cristais, picos, pinheiros, vulcão e outras), com céu em dois tons e um brilho suave que se move devagar.
+- Login novo: a paisagem do seu tema ao fundo, com o formulário ao lado.
+- Primeira abertura: a tela "Preparando sua caverna" mostra o que está carregando (conta, biblioteca, capas e tema) e some assim que você começa a usar.
+- Layout dos cards: modelos Vitrine, Coleção e Arquivo, escolha de cards por linha, formato Capa ou Paisagem, o que aparece no card (nome, status, conquistas, horas) e espaçamento. Tudo com prévia ao vivo e salvo na sua conta.
+- Configurações agora separadas por abas, com a busca procurando em todas.
+- Novo ícone e logo do morcego, e instalador com visual novo.
+- Apoie a BatCaverna: o app não tem anúncios nem assinatura. Se curtir, dá para ajudar pelo Ko-fi (menu lateral e Configurações).

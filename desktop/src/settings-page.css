@@ -68,3 +68,26 @@ body #content#content .settings-v4 .settings-v4-cat input { position: absolute; 
  .settings-v4-index nav { flex-direction: row; flex-wrap: wrap; }
  .settings-v4-index nav a { flex: 1 1 160px; }
 }
+
+/* Configurações por abas: só a aba escolhida aparece; durante a busca, todas as que combinam. */
+.settings-v4-section[hidden]{display:none!important}
+.settings-v4-index nav a[aria-current]{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.settings-v4-searching .settings-v4-section+.settings-v4-section{margin-top:22px}
+
+/* Apoio pelo Ko-fi */
+.settings-v4-support-card{display:flex;flex-direction:column;gap:16px}
+.settings-v4-support-card>p{margin:0;max-width:62ch;line-height:1.6;color:var(--text)}
+.settings-v4-support-card ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settings-v4-support-card li{padding:12px;border-radius:12px;border:1px solid var(--line);text-align:center;display:flex;flex-direction:column;gap:2px}
+.settings-v4-support-card li b{font-size:1.05rem}
+.settings-v4-support-card li small{color:var(--muted)}
+body #content .settings-v4 button.settings-v4-kofi{background:#ff5e5b;border-color:#ff5e5b;color:#fff;box-shadow:0 8px 22px #ff5e5b44}
+button.settings-v4-kofi:hover{filter:brightness(1.08)}
+.sidebar-support{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);margin:6px 8px;padding:10px 12px;border-radius:12px;border:1px solid #ff5e5b66;background:linear-gradient(135deg,#ff5e5b22,transparent);color:#ffd2d1;text-align:left;cursor:pointer}
+.sidebar-support:hover{border-color:#ff5e5b;background:linear-gradient(135deg,#ff5e5b33,transparent)}
+.sidebar-support:focus-visible{outline:2px solid #ff5e5b;outline-offset:2px}
+.sidebar-support svg{flex:none;color:#ff7a77}
+.sidebar-support span{display:flex;flex-direction:column;min-width:0}
+.sidebar-support b{font-size:13px;color:#ffe4e3}
+.sidebar-support small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.sidebar-collapsed .sidebar-support span{display:none}

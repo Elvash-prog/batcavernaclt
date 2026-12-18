@@ -20,9 +20,11 @@ final class SettingsSheet {
    panel.addView(themeStrip(c,panel,sheet));
    LinearLayout look=SettingsUi.card(c,panel,"Visual");
    android.view.View themes=SettingsUi.row(c,look,"🎨","Tema",null,NativeTheme.LABELS[NativeTheme.index(c)],false,()->render(c,panel,8,sheet));themes.setTag("settings-themes-link");
+   Switch scene=new Switch(c);scene.setTag("settings-theme-scene");scene.setChecked(ThemeScene.enabled(c));scene.setOnCheckedChangeListener((b,on)->{if(on==ThemeScene.enabled(c))return;p.edit().putBoolean(ThemeScene.PREF,on).apply();sheet.dialog.dismiss();if(c instanceof MainActivity)((MainActivity)c).applyTheme();});
+   SettingsUi.switchRow(c,look,"🏞","Paisagem do tema","Um desenho de fundo que muda com cada tema.",scene);
    FontPreferences.controls(c,SettingsUi.content(c,look));
    LinearLayout covers=SettingsUi.card(c,panel,"Capas");
-   SettingsUi.toggle(c,covers,"🗂","Capas compactas","Mostra mais jogos por linha na biblioteca.","compact",false);
+   android.view.View cardRow=SettingsUi.row(c,covers,"🗂","Layout dos cards","Cards por linha, formato e o que aparece em cada card.",null,false,()->CardLayout.show(c));cardRow.setTag("settings-card-layout");
    LinearLayout filter=SettingsUi.content(c,covers);filter.addView(SensitiveCover.filter(c,null));
    SettingsUi.row(c,covers,"🧹","Limpar cache de imagens","Baixa as capas de novo na próxima vez.",null,false,()->{AccountImageLoader.clear();Toast.makeText(c,"Cache limpo",Toast.LENGTH_SHORT).show();});
    LinearLayout profile=SettingsUi.card(c,panel,"Seu perfil");
