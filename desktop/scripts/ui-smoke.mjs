@@ -1150,6 +1150,18 @@ try {
   await page.locator('#mainNav [data-collection="jogos"]').click();
   await page.locator('#libraryGroups .reference-card').first().waitFor();
   await page.evaluate(async()=>await Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
+  {// Primeira abertura cobre a janela inteira: nada do fundo ou das telas por trás aparece.
+   const fr=await page.evaluate(()=>{const n=document.createElement('section');n.className='first-run';document.body.append(n);const c=getComputedStyle(n),hit=document.elementFromPoint(innerWidth/2,innerHeight/2);const out={bg:c.backgroundColor,pe:c.pointerEvents,top:hit===n||n.contains(hit)};n.remove();return out});
+   const alpha=/rgba\([^)]*,\s*([\d.]+)\)/.exec(fr.bg);
+   assert.ok(fr.bg!=='transparent'&&(!alpha||Number(alpha[1])===1)&&fr.pe==='auto'&&fr.top,'Tela de primeira abertura opaca e por cima de tudo: '+JSON.stringify(fr));
+  }
+  {// Filtros acompanham a rolagem e o sorteio continua alcançável em telas baixas.
+   const vp=page.viewportSize();await page.setViewportSize({width:vp.width,height:440});
+   const r=await page.evaluate(async()=>{const c=document.querySelector('#content'),a=document.querySelector('.library-v4-filters'),btn=a.querySelector('[data-v4-raffle]');const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.scrollTop=c.scrollTop+a.parentElement.getBoundingClientRect().top+600;await frame();const before=c.scrollTop;btn?.scrollIntoView({block:'nearest'});await frame();const box=a.getBoundingClientRect(),b=btn?.getBoundingClientRect(),after=c.scrollTop;c.scrollTop=0;return {top:box.top,bottom:box.bottom,vh:innerHeight,before,after,btn:b&&{top:b.top,bottom:b.bottom}}});
+   assert.ok(r.before>0&&r.top>=0&&r.top<40&&r.bottom<=r.vh+1,'Painel de filtros fica inteiro na janela durante a rolagem: '+JSON.stringify(r));
+   if(r.btn)assert.ok(r.after===r.before&&r.btn.top>=0&&r.btn.bottom<=r.vh+1,'Sorteio alcançável rolando só o painel: '+JSON.stringify(r));
+   await page.setViewportSize(vp);
+  }
   const libraryCard=page.locator('#libraryGroups .reference-card').first();
   const previousFormat=await page.locator('body').getAttribute('data-card-format');
   for(const [format,ratio] of [['poster',2/3],['landscape',16/9]]){

@@ -1,4 +1,0 @@
-BatCaverna 2.3.13
-
-- Widget na área de trabalho (Configurações › Aplicativo): uma janelinha no canto da tela com o jogo que você está jogando agora (ou o último em andamento) e a meta do ano.
-- O widget fica por cima das outras janelas, pode ser arrastado, abre o programa com um clique e fecha no próprio X. Ele vem desligado; o programa lembra se você deixou ligado.

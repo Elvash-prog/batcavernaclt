@@ -1,0 +1,4 @@
+BatCaverna 2.3.14
+
+- Biblioteca: o painel lateral (plataforma, gênero, ordenar e sorteio do backlog) acompanha a rolagem sem passar da altura da janela. Em telas menores ele rola por dentro, e o sorteio fica sempre à mão, sem precisar descer até o fim da página.
+- Primeira abertura: a tela "Preparando sua caverna" cobre a janela inteira, sem mostrar o fundo e as telas por trás enquanto o app termina de carregar.

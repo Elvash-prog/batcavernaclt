@@ -53,6 +53,8 @@
 .library-v4-filters {
   position: sticky; top: 12px; display: flex; flex-direction: column; gap: 18px; padding: 18px; border-radius: 20px;
   background: var(--panel); border: 1px solid var(--line);
+  /* Acompanha a rolagem inteiro: em telas baixas o painel rola por dentro, sem esconder o sorteio no fim da página. */
+  max-height: calc(100vh - 72px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 .library-v4-filters h4 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .16em; color: var(--muted); }
 .library-v4-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -130,7 +132,7 @@ body.refined-ui #content.library-v4 .cavern-lib-tabs button.active {
 
 @media (max-width: 1100px) {
   .library-v4-body { grid-template-columns: 1fr; }
-  .library-v4-filters { position: static; flex-direction: row; flex-wrap: wrap; }
+  .library-v4-filters { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; overflow: visible; }
   .library-v4-filters > section { flex: 1 1 200px; }
   .library-v4-kinds { margin-left: 0; }
 }

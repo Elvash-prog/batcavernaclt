@@ -39,8 +39,9 @@ body .login-screen.login5 .auth-switch { text-align: center; color: color-mix(in
 @media (max-width: 900px) { body .login-screen.login5 { grid-template-columns: 1fr; } .login5-hero { display: none; } }
 
 /* Primeira abertura. */
-.first-run { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: grid; place-items: center; visibility: visible; color: var(--text);
-  background: radial-gradient(circle at 50% 42%, transparent, color-mix(in srgb, var(--bg) 85%, transparent) 70%); transition: opacity .4s ease; }
+/* Tela cheia e opaca: só ela aparece até o app estar pronto (nada do fundo ou das telas por trás). */
+.first-run { position: fixed; inset: 0; z-index: 9999; pointer-events: auto; display: grid; place-items: center; visibility: visible; color: var(--text);
+  background-color: var(--bg, #0b0a12); background-image: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%); transition: opacity .4s ease; }
 .first-run.first-run-out { opacity: 0; pointer-events: none; }
 .first-run-box { width: min(560px, calc(100% - 48px)); display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
 .first-run-ring { position: relative; width: 150px; height: 150px; }
