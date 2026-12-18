@@ -38,7 +38,7 @@ jobs:
               subprocess.run(['java', '-cp', 'build/policy-tests', name], check=True)
           PY
       - name: Testes, compilação e Android Lint
-        run: bash gradlew :app:testReleaseUnitTest :app:assembleRelease :app:lintRelease --no-daemon
+        run: bash gradlew :app:testReleaseUnitTest :app:assembleRelease :app:bundlePlay :app:lintRelease --no-daemon
       - name: Identificar versão
         id: version
         shell: bash
@@ -77,6 +77,20 @@ jobs:
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs \
             "build/signed/BatCaverna-${{ steps.version.outputs.version }}.apk"
+      - name: Assinar pacote da Play Store (AAB)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          AAB="build/signed/BatCaverna-${{ steps.version.outputs.version }}-play.aab"
+          cp app/build/outputs/bundle/play/app-play.aab "$AAB"
+          jarsigner \
+            -keystore build/signing/batcaverna.keystore \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD \
+            "$AAB" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify "$AAB" | tee /dev/stderr | grep -q "jar verified"
       - name: Gerar feed de atualização Android
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
@@ -110,6 +124,7 @@ jobs:
           files: |
             android-native/build/update-release/BatCaverna-${{ steps.version.outputs.version }}.apk
             android-native/build/update-release/android-update.json
+            android-native/build/signed/BatCaverna-${{ steps.version.outputs.version }}-play.aab
       - name: Autenticar no Google Drive
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GDRIVE_UPLOAD_ENABLED == 'true'
         id: google-auth

@@ -26,14 +26,16 @@ final class AppUpdater {
  private static final Handler UI=new Handler(Looper.getMainLooper());
  private static volatile boolean checking;private static JSONObject availableUpdate;
  private static final UpdateDownloadState DOWNLOAD = new UpdateDownloadState();
- static void attach(Activity a){if(a.isFinishing()||a.isDestroyed())return;android.view.ViewGroup root=a.findViewById(android.R.id.content);if(root==null)return;android.view.View old=root.findViewWithTag("appUpdateBanner");if(old!=null)root.removeView(old);JSONObject m=availableUpdate;if(m==null||m.optInt("versionCode")<=BuildConfig.VERSION_CODE)return;LinearLayout bar=new LinearLayout(a);bar.setTag("appUpdateBanner");bar.setGravity(android.view.Gravity.CENTER_VERTICAL);bar.setPadding(12,6,12,6);bar.setBackgroundColor(NativeTheme.panelDark(a));TextView title=NativeSheet.text(a,"Nova versão "+m.optString("versionName")+" disponível",14,NativeTheme.accent(a));bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button update=button(a,"Atualizar");bar.addView(update);update.setOnClickListener(v->offer(a,m));android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2,android.view.Gravity.BOTTOM);lp.setMargins(NativeSheet.dp(a,8),0,NativeSheet.dp(a,8),NativeSheet.dp(a,72));root.addView(bar,lp);}
+ static void attach(Activity a){if(BuildConfig.PLAY_STORE)return;if(a.isFinishing()||a.isDestroyed())return;android.view.ViewGroup root=a.findViewById(android.R.id.content);if(root==null)return;android.view.View old=root.findViewWithTag("appUpdateBanner");if(old!=null)root.removeView(old);JSONObject m=availableUpdate;if(m==null||m.optInt("versionCode")<=BuildConfig.VERSION_CODE)return;LinearLayout bar=new LinearLayout(a);bar.setTag("appUpdateBanner");bar.setGravity(android.view.Gravity.CENTER_VERTICAL);bar.setPadding(12,6,12,6);bar.setBackgroundColor(NativeTheme.panelDark(a));TextView title=NativeSheet.text(a,"Nova versão "+m.optString("versionName")+" disponível",14,NativeTheme.accent(a));bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button update=button(a,"Atualizar");bar.addView(update);update.setOnClickListener(v->offer(a,m));android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2,android.view.Gravity.BOTTOM);lp.setMargins(NativeSheet.dp(a,8),0,NativeSheet.dp(a,8),NativeSheet.dp(a,72));root.addView(bar,lp);}
 
  static void automatic(Activity a){
+  if(BuildConfig.PLAY_STORE)return;
   android.content.SharedPreferences p=SessionPreferences.get(a);
   if(!p.getBoolean("check_app_updates",true)||System.currentTimeMillis()-p.getLong("update_checked",0)<1800000L)return;
   check(a,true);
  }
  static void show(Activity a){
+  if(BuildConfig.PLAY_STORE){openStore(a);return;}
   NativeSheet s=new NativeSheet(a,"Atualizações");
   s.body.addView(NativeSheet.text(a,"Versão instalada • "+BuildConfig.VERSION_NAME,16,0xfff3eafa));
   Switch automatic=new Switch(a);automatic.setText("Verificar ao abrir o aplicativo");automatic.setTextColor(NativeTheme.textColor(automatic.getContext(),0xffdcd1e8));
@@ -41,6 +43,8 @@ final class AppUpdater {
   automatic.setOnCheckedChangeListener((b,on)->p.edit().putBoolean("check_app_updates",on).apply());s.body.addView(automatic);
   Button b=button(a,"Verificar atualização");s.body.addView(b);b.setOnClickListener(v->{s.dialog.dismiss();check(a,false);});s.show();
  }
+ /** Na versão da Play Store, as atualizações vêm da própria loja. */
+ private static void openStore(Activity a){String id=a.getPackageName();try{a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("market://details?id="+id)));}catch(android.content.ActivityNotFoundException e){a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://play.google.com/store/apps/details?id="+id)));}}
  private static long releaseVersion(JSONObject r){try{String tag=r.optString("tag_name");if(!tag.matches("android-v[0-9]+\\.[0-9]+\\.[0-9]+"))return -1;String[] parts=tag.substring(9).split("\\.");long n=0;for(String part:parts){int v=Integer.parseInt(part);if(v>1000000)return -1;n=(n<<20)+v;}return n;}catch(Exception e){return -1;}}
  private static Button button(Activity a,String text){Button b=new Button(a);b.setText(text);AppStyle.button(b,true);return b;}
  private static void post(Activity a,Runnable r){UI.post(()->{if(!a.isFinishing()&&!a.isDestroyed())r.run();});}

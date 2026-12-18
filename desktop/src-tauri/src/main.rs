@@ -408,6 +408,21 @@ async fn logout(state: tauri::State<'_, AppState>) -> Result<Value, String> {
     Ok(json!({"authenticated": false}))
 }
 
+#[derive(Deserialize)]
+struct DeleteAccountInput { confirm: String }
+#[tauri::command]
+async fn delete_account(input: DeleteAccountInput, state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    if input.confirm.trim()!="EXCLUIR"{return Err("Digite EXCLUIR para confirmar.".into());}
+    let session=current(&state).await?;
+    rpc(&state.client,"clt_delete_my_account",json!({"p_confirm":"EXCLUIR"}),&session.access_token).await?;
+    // A conta não existe mais: limpa a sessão local sem tentar revogar no servidor.
+    v06::stop();
+    clear_keyring();
+    session_persistence::clear_pending();
+    *state.session.lock().map_err(|_| "Sessão indisponível.".to_string())? = None;
+    Ok(json!({"deleted": true}))
+}
+
 #[tauri::command]
 async fn dashboard(state: tauri::State<'_, AppState>) -> Result<Value, String> {
     let session = current(&state).await?; let user = &session.user.id; let token = &session.access_token;
@@ -872,7 +887,7 @@ fn main() {
             }
         })
         .manage(AppState { client, session: Mutex::new(None), auth_gate: tokio::sync::Mutex::new(()) })
-        .invoke_handler(tauri::generate_handler![retrospective::save_retrospective_image, retrospective::retrospective_social, backup::export_library, backup::save_export, backup::import_items, challenges::challenges, challenges::create_challenge, challenges::respond_challenge, challenges::cancel_challenge, challenges::friend_retrospective, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, play_summary, save_goals, save_queue, compare_library, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
+        .invoke_handler(tauri::generate_handler![delete_account, retrospective::save_retrospective_image, retrospective::retrospective_social, backup::export_library, backup::save_export, backup::import_items, challenges::challenges, challenges::create_challenge, challenges::respond_challenge, challenges::cancel_challenge, challenges::friend_retrospective, pc_preferences::pc_game_preferences, home_resume::set_home_status, account_preferences::desktop_layout,game_detection::running_processes, game_detection::detect_pc_game, desktop_runtime::desktop_preferences, desktop_runtime::test_windows_notification, desktop_runtime::client_log, desktop_runtime::diagnostic_status, desktop_runtime::diagnostic_clear, desktop_runtime::diagnostic_export, app_state, check_for_updates, install_update, login, register, recover_password, native_auth::resend_confirmation, native_auth::verify_email_proof, email_change::verify_email_change, change_password, change_email, launcher_settings, launcher_permission, set_login_background, upload_login_background, friend_activity, link_steam, link_retroachievements, logout, dashboard, profile, update_profile, update_profile_background, library, save_item, delete_item, progress_outbox::steam_local_achievements, progress_outbox::progress_sync, feed, social_meta, publish, upload_media, media_url, catalog, cover_image, upload_profile_image, bright_api, open_external, launch_game, toggle_like, add_comment, friends, search_people, send_friend_invite, chat_messages, send_message, notifications, mark_notifications_read, respond_friend_invite, journey_stats, play_summary, save_goals, save_queue, compare_library, v06::community, chat_images::save_chat_image, v06::upload_chat_image, v06::realtime_start, v06::realtime_presence])
         .setup(|app| {
             desktop_runtime::initialize(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("BatCaverna CLT").visible(!desktop_runtime::start_minimized(app.handle())).focused(!desktop_runtime::start_minimized(app.handle())).inner_size(1360.,860.).min_inner_size(980.,640.).devtools(cfg!(debug_assertions)).initialization_script(include_str!("../../src/webview-policy.js")).on_navigation(local_url).build()?;

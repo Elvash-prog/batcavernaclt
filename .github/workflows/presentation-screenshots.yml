@@ -21,6 +21,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: desktop
       - run: node tools/presentation/screenshots.mjs
+      - name: Publicar capturas no log (para revisão remota)
+        if: always()
+        run: |
+          for f in desktop/preview/apresentacao-*.png; do
+            [ -f "$f" ] || continue
+            echo "PNG-BEGIN $(basename "$f")"
+            gzip -9 -c "$f" | base64 -w 0
+            echo
+            echo "PNG-END"
+          done
       - uses: actions/upload-artifact@v6
         if: always()
         with:
