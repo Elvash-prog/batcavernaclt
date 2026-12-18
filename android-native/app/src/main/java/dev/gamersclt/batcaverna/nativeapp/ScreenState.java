@@ -11,7 +11,7 @@ final class ScreenState {
   LinearLayout card=new LinearLayout(c);card.setTag(error?"screen-state-error":"screen-state-empty");card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER_HORIZONTAL);
   int pad=NativeSheet.dp(c,20);card.setPadding(pad,pad,pad,pad);card.setBackground(AppStyle.surface(card,NativeTheme.panelDark(c),20));
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,12),0,NativeSheet.dp(c,12));card.setLayoutParams(lp);
-  TextView icon=NativeSheet.text(c,error?"↻":"＋",30,NativeTheme.accent(c));icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(icon);
+  TextView icon=NativeSheet.text(c,error?"↻":"+",30,NativeTheme.accent(c));icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(icon);
   TextView heading=NativeSheet.text(c,title,20,0xfff3f4f8);heading.setGravity(Gravity.CENTER);heading.setTypeface(null,Typeface.BOLD);heading.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);card.addView(heading);
   TextView detail=NativeSheet.text(c,description,14,0xffbfc8d5);detail.setGravity(Gravity.CENTER);card.addView(detail);
   if(retry!=null){Button button=new Button(c);button.setText(action);AppStyle.button(button,!error);button.setMinHeight(NativeSheet.dp(c,48));card.addView(button,new LinearLayout.LayoutParams(-1,-2));button.setOnClickListener(v->retry.run());}

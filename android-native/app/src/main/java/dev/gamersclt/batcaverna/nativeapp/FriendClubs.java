@@ -47,7 +47,7 @@ final class FriendClubs {
   TextView title=text("Clube do jogo do mês",22);title.setTypeface(null,Typeface.BOLD);text("Cada mês, cada pessoa sugere um jogo, o clube vota até o dia 7 e todo mundo joga junto.",13);
   if(rows.length()==0)text("Você ainda não participa de nenhum clube. Crie um e convide seus amigos.",14);
   for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k==null)continue;boolean pending=k.optBoolean("open")&&!voted(k);button(k.optString("nome")+(pending?"  •  vote!":k.optBoolean("open")?"  •  votação aberta":"  •  "+(k.optJSONObject("winner")==null?"jogo escolhido":k.optJSONObject("winner").optString("nome","jogo escolhido"))),false,()->{focus=k.optString("id");club(k,true);});}
-  button("＋ Criar clube",true,()->name(null));});}
+  button("+ Criar clube",true,()->name(null));});}
  private static boolean voted(JSONObject k){JSONArray s=k.optJSONArray("suggestions");if(s!=null)for(int i=0;i<s.length();i++)if(s.optJSONObject(i)!=null&&s.optJSONObject(i).optBoolean("my_vote"))return true;return false;}
 
  private void name(JSONObject k){reset(k==null?"Novo clube":"Renomear clube");EditText input=NativeSheet.input(c,"Nome do clube",40);if(k!=null)input.setText(k.optString("nome"));sheet.body.addView(input);
@@ -66,7 +66,7 @@ final class FriendClubs {
    String left=deadlineText(k.optString("deadline"),java.util.Calendar.getInstance());if(!left.isEmpty()){TextView d=text("⏳ "+left+" · fecha "+shortDate(k.optString("deadline")),12);d.setTextColor(0xfff2c46d);d.setTypeface(null,Typeface.BOLD);}
    if(rows.isEmpty()){TextView e=text("Seja o primeiro a sugerir um jogo para "+month.toLowerCase(new Locale("pt","BR"))+".",13);e.setGravity(Gravity.CENTER);e.setPadding(dp(12),dp(18),dp(12),dp(18));e.setBackground(AppStyle.shape(e,NativeTheme.panel(c),12));}
    for(int i=0;i<rows.size();i++)sheet.body.addView(suggestion(k,rows.get(i),total,rankLabel(rows,i)));
-   button(suggested?"Trocar minha sugestão":"＋ Sugerir jogo",true,()->suggest(k));
+   button(suggested?"Trocar minha sugestão":"+ Sugerir jogo",true,()->suggest(k));
    if(mine&&!rows.isEmpty())button("Encerrar votação",false,()->confirm("Encerrar a votação?","A sugestão mais votada vira o jogo do mês e todos recebem um aviso.",()->request("close_vote",data("club_id",id),r->load())));
   }else{
    JSONObject w=k.optJSONObject("winner");if(w==null)w=new JSONObject();
@@ -81,10 +81,10 @@ final class FriendClubs {
   }
   JSONArray history=k.optJSONArray("history");if(history!=null&&history.length()>0){TextView h=text("Meses anteriores",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));for(int i=0;i<history.length();i++){JSONObject x=history.optJSONObject(i);if(x!=null)text("• "+monthLabel(x.optString("month"))+": "+(x.optJSONObject("titulo")==null?"":x.optJSONObject("titulo").optString("nome")),13);}}
   TextView gap=text("",6);gap.setPadding(0,dp(8),0,0);
-  if(mine){button("＋ Convidar amigo",false,()->invite(k,0));button("Renomear",false,()->name(k));button("Excluir clube",false,()->confirm("Excluir este clube?","O clube, as sugestões e o histórico serão apagados para todos.",()->request("leave",data("club_id",id),r->{focus="";load();})));}
+  if(mine){button("+ Convidar amigo",false,()->invite(k,0));button("Renomear",false,()->name(k));button("Excluir clube",false,()->confirm("Excluir este clube?","O clube, as sugestões e o histórico serão apagados para todos.",()->request("leave",data("club_id",id),r->{focus="";load();})));}
   else button("Sair do clube",false,()->confirm("Sair deste clube?","Você deixa de votar e de aparecer no progresso.",()->request("leave",data("club_id",id),r->{focus="";load();})));
   if(many)button("← Todos os clubes",false,()->{focus="";load();});
-  else button("＋ Criar outro clube",false,()->name(null));
+  else button("+ Criar outro clube",false,()->name(null));
  }
  private void progressRow(JSONObject p,double h){LinearLayout row=new LinearLayout(c);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(12),dp(10),dp(12),dp(10));row.setBackground(AppStyle.shape(row,NativeTheme.panel(c),12));TextView n=NativeSheet.text(c,p.optString("nome","Amigo"),14,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setSingleLine(true);row.addView(n,new LinearLayout.LayoutParams(0,-2,1));String st=stage(p);int color="platinum".equals(st)?0xff7dd3fc:"finished".equals(st)?0xff4ade80:"playing".equals(st)?0xfff2c46d:NativeTheme.muted(c);TextView tag=NativeSheet.text(c,stageLabel(p)+(hoursText(h).isEmpty()?"":" · "+hoursText(h)),12,color);tag.setTypeface(null,Typeface.BOLD);row.addView(tag);row.setAlpha("missing".equals(st)?0.6f:1f);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(6),0,0);sheet.body.addView(row,lp);}
  private View suggestion(JSONObject k,JSONObject s,int total,String rank){LinearLayout row=new LinearLayout(c);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),dp(8),dp(8),dp(8));boolean mineVote=s.optBoolean("my_vote");row.setBackground(AppStyle.interactive(row,mineVote?NativeTheme.soft(c):NativeTheme.panel(c),12));TextView badge=NativeSheet.text(c,rank,"👑".equals(rank)?18:12,"👑".equals(rank)?0xfff2c46d:NativeTheme.muted(c));badge.setTypeface(null,Typeface.BOLD);badge.setGravity(Gravity.CENTER);row.addView(badge,new LinearLayout.LayoutParams(dp(28),-2));
@@ -104,7 +104,7 @@ final class FriendClubs {
   search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int d){}public void onTextChanged(CharSequence s,int a,int b,int d){}public void afterTextChanged(android.text.Editable e){render.run();}});render.run();
   button("Voltar ao clube",false,()->club(k,false));});}
  private void invite(JSONObject k,int offset){int g=reset("Carregando amigos…");Set<String> taken=new HashSet<>();JSONArray m=k.optJSONArray("members");if(m!=null)for(int i=0;i<m.length();i++)taken.add(m.optJSONObject(i).optString("id"));
-  repo.friends(offset,(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}int shown=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||taken.contains(f.optString("id")))continue;shown++;String fid=f.optString("id");button("＋ "+f.optString("nome","Amigo"),false,()->{focus=k.optString("id");request("invite",data("club_id",k.optString("id"),"friend_id",fid),r->load());});}
+  repo.friends(offset,(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}int shown=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||taken.contains(f.optString("id")))continue;shown++;String fid=f.optString("id");button("+ "+f.optString("nome","Amigo"),false,()->{focus=k.optString("id");request("invite",data("club_id",k.optString("id"),"friend_id",fid),r->load());});}
    state.setText(shown==0?"Nenhum amigo disponível nesta página.":"Escolha quem vai entrar no clube.");if(offset>0)button("Anteriores",false,()->invite(k,Math.max(0,offset-50)));if(rows.length()==50)button("Próximos",false,()->invite(k,offset+50));button("Voltar ao clube",false,()->club(k,false));});}
  private void confirm(String title,String message,Runnable action){new android.app.AlertDialog.Builder(c).setTitle(title).setMessage(message).setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->{if(active())action.run();}).show();}
 }

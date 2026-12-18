@@ -12,7 +12,7 @@
   const write=list=>{input.value=list.join(' • ');input.dispatchEvent(new Event('input',{bubbles:true}));};
   const paint=()=>{const chosen=new Set(current().map(G.key));const extra=current().filter(n=>!options.includes(n));
    const shown=expanded?options:options.filter((n,i)=>i<collapsed||chosen.has(G.key(n)));
-   box.innerHTML=shown.map(n=>`<button type="button" class="genre-chip${chosen.has(G.key(n))?' on':''}" data-genre="${esc(n)}" aria-pressed="${chosen.has(G.key(n))}">${esc(n)}</button>`).join('')+extra.map(n=>`<button type="button" class="genre-chip on custom" data-genre="${esc(n)}" aria-pressed="true" title="Etiqueta personalizada">${esc(n)}</button>`).join('')+(options.length>collapsed?`<button type="button" class="genre-more" data-genre-more>${expanded?'Menos':'＋ Mais etiquetas'}</button>`:'');
+   box.innerHTML=shown.map(n=>`<button type="button" class="genre-chip${chosen.has(G.key(n))?' on':''}" data-genre="${esc(n)}" aria-pressed="${chosen.has(G.key(n))}">${esc(n)}</button>`).join('')+extra.map(n=>`<button type="button" class="genre-chip on custom" data-genre="${esc(n)}" aria-pressed="true" title="Etiqueta personalizada">${esc(n)}</button>`).join('')+(options.length>collapsed?`<button type="button" class="genre-more" data-genre-more>${expanded?'Menos':'+ Mais etiquetas'}</button>`:'');
    box.querySelectorAll('[data-genre]').forEach(b=>b.onclick=()=>{const name=b.dataset.genre,list=current(),k=G.key(name),has=list.some(n=>G.key(n)===k);write(has?list.filter(n=>G.key(n)!==k):[...list,name]);paint();});
    box.querySelector('[data-genre-more]')?.addEventListener('click',()=>{expanded=!expanded;paint();});};
   input.placeholder='Toque nas etiquetas abaixo ou digite (separe por •)';

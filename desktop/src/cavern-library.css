@@ -229,3 +229,5 @@ body.reference-ui[data-card-format="landscape"] .retro-library-grid .retro-game-
 /* Keep keyboard focus visible across collection controls. */
 .reference-ui .cavern-library :is(button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .reference-ui .cavern-library .cinema-card:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.steam-profile{margin-bottom:16px!important}.cavern-stats.steam-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:0 0 24px}
+.group-photo-field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}.group-photo-field>span{color:var(--muted);font-size:13px}.group-photo-field label{cursor:pointer}
