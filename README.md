@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/marketing/brand.jpg" width="112" alt="Logo do BatCaverna CLT">
+  <img src="public/marketing/brand.jpg" width="112" alt="Logo do BatCaverna dos CLTs">
 </p>
 
-<h1 align="center">BatCaverna CLT</h1>
+<h1 align="center">BatCaverna dos CLTs</h1>
 
 <p align="center">
-  Seus jogos, filmes, séries e animes, organizados no mesmo lugar.<br>
-  Acompanhe sua coleção no Windows e no Android.
+  Bateu o ponto? Agora o expediente é outro.<br>
+  Jogos, filmes, séries e animes numa biblioteca só, no Windows e no Android.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 ## Baixar
 
-O BatCaverna é gratuito. Os downloads abaixo levam aos arquivos oficiais usados no site do projeto.
+O BatCaverna é gratuito e não tem anúncios. Os downloads abaixo levam aos arquivos oficiais usados no site do projeto.
 
 | Plataforma | Disponibilidade | Download |
 | --- | --- | --- |
@@ -43,9 +43,16 @@ Também estão disponíveis os [arquivos e notas de versão no GitHub](https://g
 | **Steam** | Consultar a biblioteca vinculada e acompanhar as horas e conquistas disponibilizadas pelo serviço. |
 | **Meu Retrô** | Vincular o RetroAchievements, consultar conquistas, pontos e progresso e organizar a coleção por status. |
 | **Amigos e indicações** | Trocar recomendações, conversar por mensagens privadas ou em grupos e visitar os perfis de amigos. |
-| **Personalização** | Escolher temas, fundos, formatos de capa e dimensões dos cards para montar seu próprio espaço. |
+| **Sorteio do backlog** | Sortear o próximo jogo da fila, filtrando por gênero, plataforma e duração. |
+| **Link público da coleção** | Se quiser, gerar um link para mostrar sua coleção a quem não usa o app. Fica desligado até você ligar, e dá para trocar o código ou desligar quando quiser. |
+| **Personalização** | Escolher temas vivos, fundos, formatos de capa e dimensões dos cards para montar seu próprio espaço. |
 
-No Windows, jogos vinculados a executáveis também podem ter o tempo registrado enquanto o BatCaverna estiver aberto. Conquistas e dados das integrações dependem da compatibilidade, da privacidade do perfil e do que cada serviço disponibiliza.
+Alguns recursos são de uma plataforma só:
+
+- **Só no Windows:** registrar o tempo de jogos vinculados a executáveis enquanto o BatCaverna estiver aberto, e um widget opcional na área de trabalho com o que você está jogando agora e a meta do ano.
+- **Só no Android:** a última cópia da biblioteca fica salva no celular e abre mesmo sem internet.
+
+Conquistas e dados das integrações dependem da compatibilidade, da privacidade do perfil e do que cada serviço disponibiliza.
 
 ## Por dentro do BatCaverna
 
@@ -53,7 +60,7 @@ As imagens mostram a interface do aplicativo em um ambiente de demonstração, c
 
 ### Sua coleção, organizada por progresso
 
-Encontre seus jogos, alterne entre categorias e consulte o que já concluiu ou pretende começar. Os resumos e filtros ajudam a navegar pela biblioteca.
+Encontre seus jogos, alterne entre categorias e consulte o que já concluiu ou pretende começar. O painel lateral, com plataforma, gênero, ordenação e o sorteio do backlog, acompanha a rolagem.
 
 ![Biblioteca de jogos do BatCaverna organizada por status, com capas e resumos da coleção](docs/images/biblioteca.webp)
 
