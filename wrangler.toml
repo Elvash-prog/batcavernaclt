@@ -26,3 +26,6 @@ simple = { limit = 120, period = 60 }
 name = "LOGIN_RATE_LIMITER"
 namespace_id = "610081393"
 simple = { limit = 10, period = 60 }
+
+# Página pública da coleção (/c/<código>): a chave publicável do Supabase fica na variável
+# SUPABASE_PUBLISHABLE_KEY, configurada no painel da Cloudflare (keep_vars mantém o valor).

@@ -1,5 +1,6 @@
 // Public presentation/downloads only. The Windows and Android apps use Supabase.
-const presentation = new Set(['/', '/index.html', '/privacidade', '/privacidade.html', '/marketing/privacy.css', '/marketing/site.css', '/marketing/site.js', '/marketing/brand.jpg', '/marketing/icon.png']);
+import {TOKEN, handlePublicLibrary} from './public-library.js';
+const presentation = new Set(['/', '/index.html', '/privacidade', '/privacidade.html', '/marketing/privacy.css', '/marketing/colecao.css', '/marketing/site.css', '/marketing/site.js', '/marketing/brand.jpg', '/marketing/icon.png']);
 const security = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
@@ -14,6 +15,9 @@ export default {
       url.protocol = 'https:';
       return new Response(null, {status: 308, headers: {...security, Location: url.toString()}});
     }
+    // Coleção compartilhada pelo app (/c/<código>): só GET/HEAD; o resto segue a regra geral.
+    const shared = TOKEN.exec(url.pathname);
+    if (shared && ['GET', 'HEAD'].includes(request.method)) return handlePublicLibrary(request, env, shared[1]);
     if (!['GET', 'HEAD'].includes(request.method) || !presentation.has(url.pathname)) {
       return new Response(request.method === 'HEAD' ? null : 'O acesso à conta está disponível nos aplicativos Windows e Android. Conheça o programa na página inicial.', {
         status: 410, headers: {...security, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'},

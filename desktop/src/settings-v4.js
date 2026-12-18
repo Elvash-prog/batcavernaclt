@@ -49,7 +49,22 @@
   panel.querySelector('.settings-section-links')?.remove();
   badges(panel);
   if(tab==='notifications')await categories(panel);
+  if(tab==='privacy')publicLink(panel);
   return panel;
+ }
+ // Link público da coleção: desligado até a pessoa ligar; o código pode ser trocado a qualquer hora.
+ const PUBLIC_BASE='https://batcavernaclt.gamersclt.workers.dev/c/';
+ function publicLink(panel){
+  const row=document.createElement('div');row.className='settings-row settings-v4-public';
+  row.innerHTML=`<div><strong>Link público da coleção <span class="settings-v4-scope conta">Na conta</span></strong><small>Quem tiver o link vê seus títulos, status, notas, plataformas e horas. Comentários, preços e datas não aparecem, e capas marcadas como adultas ficam de fora.</small><div class="settings-v4-public-url" hidden><input readonly data-public-url aria-label="Link público da coleção"><button type="button" class="secondary" data-public-copy>Copiar</button><button type="button" class="secondary" data-public-rotate>Trocar link</button></div><small role="status" data-public-status></small></div><button type="button" class="toggle" data-public-toggle role="switch" aria-checked="false" aria-label="Link público da coleção" disabled></button>`;
+  panel.append(row);
+  const toggle=row.querySelector('[data-public-toggle]'),box=row.querySelector('.settings-v4-public-url'),input=row.querySelector('[data-public-url]'),status=row.querySelector('[data-public-status]');
+  const paint=token=>{const on=!!token;toggle.classList.toggle('on',on);toggle.setAttribute('aria-checked',String(on));box.hidden=!on;input.value=on?PUBLIC_BASE+token:'';};
+  const run=async(action,message)=>{toggle.disabled=true;row.querySelectorAll('.settings-v4-public-url button').forEach(b=>b.disabled=true);status.textContent=message;try{const r=await call('public_library_link',{action});paint(r?.token||null);status.textContent=action==='get'?'':action==='disable'?'Link desligado. Quem tinha o link não vê mais a coleção.':action==='rotate'?'Link trocado. O anterior parou de funcionar.':'Link ligado. Copie e envie para quem quiser.';}catch(err){status.textContent=failure(err);}finally{toggle.disabled=false;row.querySelectorAll('.settings-v4-public-url button').forEach(b=>b.disabled=false);}};
+  toggle.addEventListener('click',async()=>{if(toggle.classList.contains('on')){if(!await window.batcavernaConfirm('Desligar o link público?','Quem tiver o link deixa de ver sua coleção.'))return;run('disable','Desligando…');}else run('enable','Ligando…');});
+  row.querySelector('[data-public-rotate]').addEventListener('click',async()=>{if(!await window.batcavernaConfirm('Trocar o link?','O link atual para de funcionar e um novo é criado.'))return;run('rotate','Trocando…');});
+  row.querySelector('[data-public-copy]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(input.value);status.textContent='Link copiado.';}catch{input.select();status.textContent='Selecionado: use Ctrl+C para copiar.';}});
+  run('get','Carregando…');
  }
  function badges(panel){
   for(const title of panel.querySelectorAll('.settings-row strong:first-child, h3')){

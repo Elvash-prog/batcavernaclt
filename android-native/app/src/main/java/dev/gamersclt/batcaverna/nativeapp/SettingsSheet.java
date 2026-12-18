@@ -41,9 +41,10 @@ final class SettingsSheet {
    SettingsUi.toggle(c,device,"💬","Atualizar conversas automaticamente","Busca mensagens novas enquanto o app está aberto.","chat_sync",true);
    LinearLayout account=SettingsUi.card(c,panel,"Na sua conta");
    SettingsUi.row(c,account,"🎛","Preferências por categoria","Escolha quais avisos receber: mensagens, amizades, indicações…",null,false,()->CollectionSheet.preferences(c));}
-  if(tab==3){SettingsUi.header(c,panel,"Privacidade","Bloqueios e uma cópia de segurança da sua coleção.");
+  if(tab==3){SettingsUi.header(c,panel,"Privacidade","Bloqueios, link público e uma cópia de segurança da sua coleção.");
    LinearLayout safety=SettingsUi.card(c,panel,"Segurança");
    SettingsUi.row(c,safety,"🚫","Usuários bloqueados","Quem não pode falar com você nem ver suas atividades.",null,false,()->blocked(c));
+   PublicLinkCard.addTo(c,panel);
    LinearLayout backup=SettingsUi.card(c,panel,null);CollectionBackup.addTo(c,SettingsUi.content(c,backup));}
   if(tab==4){SettingsUi.header(c,panel,"Diagnóstico","Relatório técnico sem senhas, tokens, conversas ou dados da biblioteca.");
    LinearLayout report=SettingsUi.card(c,panel,"Relatório");
