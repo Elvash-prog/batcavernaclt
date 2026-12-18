@@ -1,0 +1,1 @@
+{"identifier":"widget-local","description":"Widget da área de trabalho: página local, pode ser arrastada.","windows":["widget"],"permissions":["core:default","core:window:allow-start-dragging"]}

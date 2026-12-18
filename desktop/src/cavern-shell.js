@@ -246,7 +246,7 @@ function createPcPlayTracker({send,now,uuid,onProgress}){
   let row=null;if(prefs.trackTime!==false){const detected=await call('detect_pc_game',{input:{names:rows.map(r=>r.nome),mappings}});if(user!==state.userId)return;row=rows.find(r=>r.nome===detected?.name)||null;foundName=row?.nome||'';showPcDetection(user,row?'Jogo detectado: '+row.nome+'.':'Nenhum jogo reconhecido.');
    const learned=learnPcExecutable(mappings,row,detected);if(learned!==mappings){mappings=learned;const stored=await pcGamePreferences.update(user,current=>({mappings:learnPcExecutable(current.mappings,row,detected)}));if(user!==state.userId)return;toast(stored?`Executável reconhecido: ${row.nome} → ${detected.process}.exe`:`Jogo detectado: ${row.nome}. ${pcGamePreferences.error(user)}`);window.dispatchEvent(new CustomEvent('batcaverna:pc-mapping-learned',{detail:{user,name:row.nome,process:detected.process}}));if(state.current==='settings'&&state.settingsTab==='app')renderSettings().catch(()=>{});}else if(manual){toast(row?`Jogo detectado: ${row.nome}.`:'Nenhum jogo foi reconhecido. Use “Associar executável” para escolher o processo aberto.');}
   }
-  if(row)rememberHomeGame(row);await tracker.update(row);if(user!==state.userId)return;
+  if(row)rememberHomeGame(row);await tracker.update(row);if(user!==state.userId)return;widgetNow(user,row);
   if(row?.steam_appid&&Date.now()>=nextLocal){nextLocal=Date.now()+60000;try{const local=await api.localSteamAchievements(row.steam_appid);if(local?.found){loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}}catch{nextLocal=Date.now()+120000}}
   // Do not import the Steam total while the same game has a local active session.
   const linked=[...new Set(rows.filter(r=>String(r.id)!==String(row?.id)).map(r=>Number(r.steam_appid)).filter(id=>id>0))];
@@ -257,6 +257,14 @@ function createPcPlayTracker({send,now,uuid,onProgress}){
  finally{busy=false}};setTimeout(tick,10000);setInterval(tick,30000);
  window.addEventListener('batcaverna:pc-detect-now',tick);
 })();
+
+// Widget da área de trabalho: a janela principal avisa o jogo detectado (localStorage, mesma origem)
+// e reabre o widget ao entrar, se a pessoa deixou ligado.
+let widgetLast='';
+function widgetNow(user,row){const value=JSON.stringify({owner:user,name:row?.nome||null});const at=Date.now();
+ // Regrava a cada minuto com jogo aberto, para o widget saber que ainda está rodando.
+ if(value===widgetLast&&!row)return;widgetLast=value;try{localStorage.setItem('bc-widget-now',JSON.stringify({owner:user,name:row?.nome||null,at}))}catch{}}
+(()=>{let opened='';setInterval(()=>{if(!state.userId||$('#appShell')?.hidden||opened===state.userId)return;opened=state.userId;if(localStorage.getItem('bc-widget')==='1')call('desktop_widget',{action:'open'}).catch(()=>{});},3000);})();
 
 // Keep the navigation width as a device preference, independently of account data.
 (()=>{

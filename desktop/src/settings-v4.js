@@ -50,7 +50,18 @@
   badges(panel);
   if(tab==='notifications')await categories(panel);
   if(tab==='privacy')publicLink(panel);
+  if(tab==='app')widgetRow(panel);
   return panel;
+ }
+ // Widget da área de trabalho (Neste PC): janelinha sempre visível com o jogo atual e a meta do ano.
+ function widgetRow(panel){
+  const row=document.createElement('div');row.className='settings-row settings-v4-widget';
+  row.innerHTML=`<div><strong>Widget na área de trabalho <span class="settings-v4-scope pc">Neste PC</span></strong><small>Uma janelinha no canto da tela com o jogo que você está jogando e a meta do ano. Dá para arrastar e fechar no próprio widget.</small></div><button type="button" class="toggle" data-widget-toggle role="switch" aria-label="Widget na área de trabalho"></button>`;
+  panel.append(row);const toggle=row.querySelector('[data-widget-toggle]');
+  const paint=on=>{toggle.classList.toggle('on',on);toggle.setAttribute('aria-checked',String(on));};
+  paint(localStorage.getItem('bc-widget')==='1');
+  call('desktop_widget',{action:'status'}).then(r=>paint(!!r?.open)).catch(()=>{});
+  toggle.addEventListener('click',async()=>{const on=!toggle.classList.contains('on');toggle.disabled=true;try{await call('desktop_widget',{action:on?'open':'close'});localStorage.setItem('bc-widget',on?'1':'0');paint(on);}catch(err){toast(failure(err));}finally{toggle.disabled=false;}});
  }
  // Link público da coleção: desligado até a pessoa ligar; o código pode ser trocado a qualquer hora.
  const PUBLIC_BASE='https://batcavernaclt.gamersclt.workers.dev/c/';

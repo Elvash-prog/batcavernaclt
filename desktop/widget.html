@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BatCaverna · Widget</title>
+</head>
+<body>
+  <main class="w" aria-live="polite">
+    <header class="w-top" data-tauri-drag-region>
+      <span class="w-brand" data-tauri-drag-region>BatCaverna</span>
+      <button type="button" class="w-icon" data-open title="Abrir o BatCaverna" aria-label="Abrir o BatCaverna">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+      <button type="button" class="w-icon" data-close title="Fechar widget" aria-label="Fechar widget">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <section class="w-now" data-now>
+      <div class="w-cover" data-cover></div>
+      <div class="w-now-copy"><small data-now-label>Carregando…</small><b data-now-name></b><span data-now-meta></span></div>
+    </section>
+    <section class="w-goal" data-goal hidden>
+      <span class="w-ring" data-ring><b data-ring-label>—</b></span>
+      <div><small data-goal-title>META</small><b data-goal-detail></b></div>
+    </section>
+  </main>
+  <script type="module" src="/src/widget.js"></script>
+</body>
+</html>
