@@ -9,10 +9,10 @@
 .ach-filter button{border:0;background:none;color:color-mix(in srgb,var(--text) 70%,transparent);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}
 .ach-filter button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}
 .ach-filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ach-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.ach-tiles div{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:18px;background:var(--panel);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
-.ach-tiles b{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.ach-tiles span{font-size:13px;color:color-mix(in srgb,var(--text) 62%,transparent)}
+.ach-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 40px;padding:4px 0 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.ach-tiles div{display:flex;flex-direction:column;gap:4px;padding:6px 0 14px;background:none;border:0}
+.ach-tiles b{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.ach-tiles span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--text) 62%,transparent)}
 .ach-tiles .tone-gold b{color:var(--ach-gold)}.ach-tiles .tone-pink b{color:var(--ach-pink)}.ach-tiles .tone-accent b{color:var(--accent)}
 .ach-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px}
 .ach-hero{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:24px;padding:22px 26px;border-radius:24px;overflow:hidden;border:1px solid var(--ach-line);background:radial-gradient(circle at 18% 0,color-mix(in srgb,var(--ach-gold) 14%,transparent),transparent 48%),linear-gradient(135deg,var(--ach-violet),color-mix(in srgb,var(--ach-violet) 55%,var(--panel)))}

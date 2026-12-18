@@ -168,7 +168,7 @@ final class Retrospective {
  // Cartão story 9:16 (1620×2880) nas cores do tema: números, mais jogados, grade dos zerados e perfil.
  static Bitmap card(Context c,Summary s,Map<JSONObject,ImageView> covers){
   final int W=1080,H=1920;final float S=1.5f;Bitmap out=Bitmap.createBitmap(Math.round(W*S),Math.round(H*S),Bitmap.Config.ARGB_8888);Canvas x=new Canvas(out);x.scale(S,S);
-  int accent=NativeTheme.accent(c),text=NativeTheme.light(c)?0xff242033:0xfff3effa,muted=NativeTheme.light(c)?0xff62596f:0xffb2a9c1;
+  int accent=NativeTheme.accent(c),text=NativeTheme.light(c)?ThemeTone.of(c,0xff242033):0xfff3effa,muted=NativeTheme.light(c)?0xff62596f:0xffb2a9c1;
   Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setShader(new LinearGradient(0,0,W,H,NativeTheme.panel(c),NativeTheme.backgroundEnd(c),Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);
   p.setShader(new RadialGradient(W*.85f,140,700,(accent&0xffffff)|0x66000000,accent&0xffffff,Shader.TileMode.CLAMP));x.drawRect(0,0,W,H,p);p.setShader(null);
   Paint t=new Paint(Paint.ANTI_ALIAS_FLAG);Typeface bold=Typeface.create(Typeface.DEFAULT,Typeface.BOLD);

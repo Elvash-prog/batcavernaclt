@@ -54,7 +54,7 @@ final class LibraryTabs extends HorizontalScrollView {
   for(int i=0;i<buttons.size();i++){
    Button button=buttons.get(i);boolean active=selected.equals(keys[i]);String text=labels[i]+(counts.containsKey(keys[i])?" · "+counts.get(keys[i]):"");
    if(!text.contentEquals(button.getText()))button.setText(text);
-   button.setSelected(active);button.setTextColor(active?(NativeTheme.light(getContext())?0xffffffff:0xff07111c):NativeTheme.text(getContext()));
+   button.setSelected(active);button.setTextColor(active?NativeTheme.onAccent(getContext()):NativeTheme.text(getContext()));
    button.setContentDescription(labels[i]+(counts.containsKey(keys[i])?", "+counts.get(keys[i])+" títulos":"")+(active?", selecionado":""));
   }
  }

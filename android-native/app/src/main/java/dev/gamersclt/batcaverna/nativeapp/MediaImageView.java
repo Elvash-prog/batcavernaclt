@@ -4,7 +4,7 @@ import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 /** Shows the entire image; height follows its ratio with a bounded portrait size. */
 final class MediaImageView extends ImageView {
- MediaImageView(Context c){super(c);setScaleType(ScaleType.FIT_CENTER);setAdjustViewBounds(true);setBackground(AppStyle.shape(this,0xff100f19,16));setClipToOutline(true);}
+ MediaImageView(Context c){super(c);setScaleType(ScaleType.FIT_CENTER);setAdjustViewBounds(true);setBackground(AppStyle.shape(this,ThemeTone.of(c,0xff100f19),16));setClipToOutline(true);}
  protected void onMeasure(int width,int height){
   int w=MeasureSpec.getSize(width);if(w==0){super.onMeasure(width,height);return;}
   Drawable image=getDrawable();int desired=AppStyle.dp(this,200);

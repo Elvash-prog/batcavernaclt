@@ -3,7 +3,7 @@ import android.graphics.*;
 import android.graphics.drawable.Drawable;
 /** Ícones de traço desenhados no código para menus e atalhos (no lugar de emojis). Grade de 24×24. */
 final class LineIcon extends Drawable {
- static final String USER="user",BRUSH="brush",BELL="bell",LOCK="lock",PULSE="pulse",DOWNLOAD="download",INFO="info",LINK="link",PALETTE="palette",LOGOUT="logout",MAIL="mail",SLIDERS="sliders",GAMEPAD="gamepad",LANDSCAPE="landscape",CHAT="chat",SHARE="share",PHONE="phone",KEY="key",GRID="grid",BLOCK="block",ERASE="erase",CHART="chart",SEND="send",CALENDAR="calendar",JOYSTICK="joystick",IMAGE="image",EYE="eye",EYE_OFF="eye_off",CUP="cup",LIST="list";
+ static final String USER="user",BRUSH="brush",BELL="bell",LOCK="lock",PULSE="pulse",DOWNLOAD="download",INFO="info",LINK="link",PALETTE="palette",LOGOUT="logout",MAIL="mail",SLIDERS="sliders",GAMEPAD="gamepad",LANDSCAPE="landscape",CHAT="chat",SHARE="share",PHONE="phone",KEY="key",GRID="grid",BLOCK="block",ERASE="erase",CHART="chart",SEND="send",CALENDAR="calendar",JOYSTICK="joystick",IMAGE="image",EYE="eye",EYE_OFF="eye_off",CUP="cup",LIST="list",TROPHY="trophy",STAR="star",CLOCK="clock",FILM="film",FLAG="flag";
  private static final String[][] EMOJI={{"👤",USER},{"🙂",USER},{"🖌",BRUSH},{"🔔",BELL},{"🔒",LOCK},{"🩺",PULSE},{"⬇️",DOWNLOAD},{"ℹ️",INFO},{"🔗",LINK},{"🎨",PALETTE},{"↪",LOGOUT},{"✉️",MAIL},{"🎛",SLIDERS},{"🎮",GAMEPAD},{"🕹",JOYSTICK},{"👾",JOYSTICK},{"🟦",GAMEPAD},{"🏞",LANDSCAPE},{"🌌",LANDSCAPE},{"🖼",IMAGE},{"💬",CHAT},{"📤",SHARE},{"📱",PHONE},{"🔑",KEY},{"🗂",GRID},{"🗂️",LIST},{"🚫",BLOCK},{"🧹",ERASE},{"📊",CHART},{"💌",SEND},{"📅",CALENDAR},{"👁",EYE},{"🙈",EYE_OFF},{"☕",CUP}};
  /** Ícone de traço para um emoji conhecido, ou null. */
  static String forEmoji(String emoji){if(emoji==null)return null;for(String[] e:EMOJI)if(e[0].equals(emoji))return e[1];return null;}
@@ -41,6 +41,11 @@ final class LineIcon extends Drawable {
    case EYE:p.moveTo(2,12);p.cubicTo(5,6,19,6,22,12);p.cubicTo(19,18,5,18,2,12);c.drawPath(p,f);c.drawCircle(12,12,3,f);break;
    case EYE_OFF:p.moveTo(2,12);p.cubicTo(5,6,19,6,22,12);p.cubicTo(19,18,5,18,2,12);c.drawPath(p,f);c.drawLine(4,4,20,20,f);break;
    case CUP:p.moveTo(4,9);p.lineTo(16,9);p.lineTo(16,16);p.cubicTo(16,19,14,20,12,20);p.lineTo(8,20);p.cubicTo(6,20,4,19,4,16);p.close();c.drawPath(p,f);p.reset();p.moveTo(16,11);p.cubicTo(20,11,20,16,16,16);c.drawPath(p,f);c.drawLine(8,3,8,6,f);c.drawLine(12,3,12,6,f);break;
+   case TROPHY:p.moveTo(7,4);p.lineTo(17,4);p.lineTo(17,9);p.cubicTo(17,12,15,14,12,14);p.cubicTo(9,14,7,12,7,9);p.close();c.drawPath(p,f);p.reset();p.moveTo(7,6);p.cubicTo(3,6,3,11,7.5f,11);c.drawPath(p,f);p.reset();p.moveTo(17,6);p.cubicTo(21,6,21,11,16.5f,11);c.drawPath(p,f);c.drawLine(12,14,12,18,f);c.drawLine(8,20,16,20,f);c.drawLine(9,18,15,18,f);break;
+   case STAR:p.moveTo(12,3);p.lineTo(14.6f,8.6f);p.lineTo(20.6f,9.2f);p.lineTo(16,13.2f);p.lineTo(17.3f,19.2f);p.lineTo(12,16.1f);p.lineTo(6.7f,19.2f);p.lineTo(8,13.2f);p.lineTo(3.4f,9.2f);p.lineTo(9.4f,8.6f);p.close();c.drawPath(p,f);break;
+   case CLOCK:c.drawCircle(12,12,9,f);p.moveTo(12,7);p.lineTo(12,12);p.lineTo(15.5f,14);c.drawPath(p,f);break;
+   case FILM:c.drawRoundRect(4,5,20,19,2,2,f);c.drawLine(8,5,8,19,f);c.drawLine(16,5,16,19,f);c.drawLine(4,12,20,12,f);break;
+   case FLAG:c.drawLine(6,21,6,4,f);p.moveTo(6,5);p.lineTo(18,5);p.lineTo(15,9);p.lineTo(18,13);p.lineTo(6,13);c.drawPath(p,f);break;
    default:c.drawCircle(12,12,3,f);
   }
   c.restore();}

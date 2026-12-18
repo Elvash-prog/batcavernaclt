@@ -8,6 +8,8 @@ final class ThemeTone {
  static int role(int legacy){
   for(int a:ACCENTS)if(a==legacy)return 2;
   int r=(legacy>>16)&0xff,g=(legacy>>8)&0xff,b=legacy&0xff,max=Math.max(r,Math.max(g,b));
+  // Lilás e roxo saturados do visual antigo viram o destaque do tema.
+  int min=Math.min(r,Math.min(g,b));if(max>=0x80&&(max-min)*100>=max*22&&b==max&&r>g)return 2;
   if(max<0x50)return r+g+b<0x70?0:1;
   return max>=0xe0?3:4;
  }

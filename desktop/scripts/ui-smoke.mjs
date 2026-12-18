@@ -1851,7 +1851,7 @@ try {
   await page.locator('.editor-overlay').last().locator('[data-close]').first().click();
   await page.locator('[data-result="2"]').click();
   await page.waitForFunction(()=>document.querySelector('[name="nome"]').value==='Duna (2021)');
-  await page.locator('[name="status"]').selectOption({label:'🎮 Em Progresso'});
+  await page.locator('[name="status"][value="🎮 Em Progresso"]').check({force:true});
   await page.evaluate(()=>{window.failCatalogSave=true;window.delayItemSave=true;});
   await page.locator('.item-editor-modern button.primary').click();
   await page.locator('.save-feedback[data-phase="pending"] [role="progressbar"]').waitFor();
