@@ -1,0 +1,5 @@
+BatCaverna 2.3.5
+
+- Conquistas: números do topo sem caixas, no mesmo estilo das outras páginas.
+- Editar título: status em botões (Backlog, Em progresso, Zerado...) em vez de lista suspensa.
+- Conquistas do perfil com ícones de traço no lugar de emoji.

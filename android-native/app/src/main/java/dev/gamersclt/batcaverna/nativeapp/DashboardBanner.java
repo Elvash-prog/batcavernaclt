@@ -18,8 +18,8 @@ final class DashboardBanner extends FrameLayout {
   super(c);setTag("dashboard-banner");int dp=NativeSheet.dp(c,1);
   String name=profile==null||profile.isNull("nome")?"":profile.optString("nome").trim();
   LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);addView(row,new FrameLayout.LayoutParams(-1,-2));
-  FrameLayout avatar=new FrameLayout(c);GradientDrawable circle=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.accent(c),NativeTheme.blend(NativeTheme.accent(c),0xff7c3aed,.6f)});circle.setShape(GradientDrawable.OVAL);avatar.setBackground(circle);avatar.setClipToOutline(true);avatar.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-  TextView letter=NativeSheet.text(c,initial(name),18,0xff07111c);letter.setTypeface(null,Typeface.BOLD);letter.setGravity(Gravity.CENTER);avatar.addView(letter,new FrameLayout.LayoutParams(-1,-1));
+  FrameLayout avatar=new FrameLayout(c);GradientDrawable circle=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.accent(c),NativeTheme.blend(NativeTheme.accent(c),ThemeTone.of(getContext(),0xff7c3aed),.6f)});circle.setShape(GradientDrawable.OVAL);avatar.setBackground(circle);avatar.setClipToOutline(true);avatar.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+  TextView letter=NativeSheet.text(c,initial(name),18,ThemeTone.of(getContext(),0xff07111c));letter.setTypeface(null,Typeface.BOLD);letter.setGravity(Gravity.CENTER);avatar.addView(letter,new FrameLayout.LayoutParams(-1,-1));
   ImageView photo=new ImageView(c);photo.setScaleType(ImageView.ScaleType.CENTER_CROP);avatar.addView(photo,new FrameLayout.LayoutParams(-1,-1));if(profile!=null)AccountImageLoader.load(photo,profile.optString("avatar_url",""));
   row.addView(avatar,new LinearLayout.LayoutParams(46*dp,46*dp));
   LinearLayout names=new LinearLayout(c);names.setOrientation(LinearLayout.VERTICAL);names.setPadding(12*dp,0,8*dp,0);

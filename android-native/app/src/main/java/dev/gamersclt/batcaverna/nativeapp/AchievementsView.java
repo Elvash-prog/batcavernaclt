@@ -50,11 +50,11 @@ final class AchievementsView extends ScrollView {
   TextView h=ConceptUi.heading(c,"Próxima platina",17);h.setPadding(0,dp(6),0,dp(10));wrap.addView(h);
   double p=AchievementHunt.pct(game);boolean light=NativeTheme.light(c);
   LinearLayout card=new LinearLayout(c);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(14),dp(14),dp(14),dp(14));card.setClickable(true);card.setFocusable(true);
-  card.setBackground(light?ConceptUi.card(c,NativeTheme.blend(NativeTheme.panel(c),0xffa78bfa,.14f),NativeTheme.blend(NativeTheme.panel(c),0xffa78bfa,.4f),20):ConceptUi.card(c,ConceptUi.VIOLET_BG,ConceptUi.VIOLET_LINE,20));
-  card.addView(ConceptUi.cover(c,game,12,0xff3b2a5a),new LinearLayout.LayoutParams(dp(60),dp(80)));
+  card.setBackground(light?ConceptUi.card(c,NativeTheme.blend(NativeTheme.panel(c),ThemeTone.of(getContext(),0xffa78bfa),.14f),NativeTheme.blend(NativeTheme.panel(c),ThemeTone.of(getContext(),0xffa78bfa),.4f),20):ConceptUi.card(c,ConceptUi.VIOLET_BG,ConceptUi.VIOLET_LINE,20));
+  card.addView(ConceptUi.cover(c,game,12,ThemeTone.of(getContext(),0xff3b2a5a)),new LinearLayout.LayoutParams(dp(60),dp(80)));
   LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(14),0,0,0);
   TextView name=NativeSheet.text(c,game.optString("nome"),15,NativeTheme.text(c));name.setTypeface(null,Typeface.BOLD);name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(name);
-  info.addView(new ConceptUi.Bar(c,p,ConceptUi.GOLD,light?NativeTheme.blend(NativeTheme.panel(c),0xffa78bfa,.25f):0xff2c2448),ConceptUi.barParams(c,6,8));
+  info.addView(new ConceptUi.Bar(c,p,ConceptUi.GOLD,light?NativeTheme.blend(NativeTheme.panel(c),ThemeTone.of(getContext(),0xffa78bfa),.25f):ThemeTone.of(getContext(),0xff2c2448)),ConceptUi.barParams(c,6,8));
   TextView left=NativeSheet.text(c,"Faltam "+AchievementHunt.label(Math.max(0,100-p))+" · "+AchievementHunt.label(p),12,light?NativeTheme.muted(c):ConceptUi.VIOLET_TEXT);left.setPadding(0,dp(8),0,0);info.addView(left);
   card.addView(info,new LinearLayout.LayoutParams(0,-2,1));card.setContentDescription("Próxima platina: "+game.optString("nome")+", "+AchievementHunt.label(p));
   card.setOnClickListener(v->new AccountRepository(c).details(game,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){Toast.makeText(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
