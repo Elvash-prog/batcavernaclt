@@ -1,7 +1,0 @@
-BatCaverna 2.3.1
-
-- Indicações em cards: abas Recebidas e Enviadas, filtro por categoria, capa, mensagem e botões Adicionar, Guardar e Dispensar.
-- Amigos: botões Adicionar amigo e Convites lado a lado, bolinha de status no avatar e status colorido.
-- Perfil do amigo: abas em barra única (Perfil, Jogos, Filmes e séries, Steam) e botões que não cortam mais o texto.
-- Editar título: a capa fica ao lado dos botões Buscar no catálogo, Escolher do celular e Usar link da imagem.
-- Ícones das configurações e atalhos desenhados em traço, no lugar dos emojis, e textos mais diretos.
