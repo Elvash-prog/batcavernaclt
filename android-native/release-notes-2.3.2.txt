@@ -1,5 +1,0 @@
-BatCaverna 2.3.2
-
-- Filtros com poucas opções viraram abas (listas, coleções, feed, sugestões, capas e Steam), no mesmo estilo do perfil do amigo.
-- Tela Steam no tema do app, com resumo de jogos, já jogados, nunca abertos e horas.
-- Missões com ícones de traço e rótulos de conquistas, coleções, grupos e clubes sem emoji.

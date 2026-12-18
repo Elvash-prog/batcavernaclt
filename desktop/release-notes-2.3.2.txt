@@ -1,5 +1,0 @@
-BatCaverna 2.3.2
-
-- Página Steam com o mesmo visual da Retrô: cabeçalho com sua conta, total de jogos, horas jogadas e o mais jogado.
-- Configurações do grupo com botão próprio para trocar a foto, no lugar do seletor de arquivo padrão.
-- Títulos das páginas mais curtos e diretos.
