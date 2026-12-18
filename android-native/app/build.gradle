@@ -13,14 +13,17 @@ android { namespace 'dev.gamersclt.batcaverna.nativeapp'; compileSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         minSdk 23
         targetSdk 36
-        versionCode 171
-        versionName '2.3.5'
+        versionCode 172
+        versionName '2.3.6'
         buildConfigField 'String', 'SUPABASE_URL', '"https://luoqlhgfmixvfqbfcdoc.supabase.co"'
         buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', groovy.json.JsonOutput.toJson(publicSupabaseKey)
+        buildConfigField 'boolean', 'PLAY_STORE', 'false'
     }
     buildTypes {
         debug { applicationIdSuffix '.debug' }
         release { debuggable false; minifyEnabled false }
+        // Pacote da Google Play: sem o atualizador próprio (a loja cuida das atualizações).
+        play { initWith release; matchingFallbacks = ['release']; buildConfigField 'boolean', 'PLAY_STORE', 'true' }
     }
     buildFeatures { buildConfig true }
     testOptions { unitTests.all { systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'; systemProperty 'library.fixture', rootProject.file('../tests/fixtures/library-query.json').absolutePath } }

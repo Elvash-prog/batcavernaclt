@@ -15,7 +15,8 @@ final class SettingsSheet {
    SettingsUi.row(c,access,"✉️","Alterar e-mail","Enviamos uma confirmação para o novo endereço.",null,false,()->AccountSettingsDialog.show(c,false));
    SettingsUi.row(c,access,"🔑","Alterar senha",null,null,false,()->AccountSettingsDialog.show(c,true));
    LinearLayout session=SettingsUi.card(c,panel,"Sessão");
-   SettingsUi.row(c,session,"↪","Sair da conta",null,null,true,()->{sheet.dialog.dismiss();((MainActivity)c).logout();});}
+   SettingsUi.row(c,session,"↪","Sair da conta",null,null,true,()->{sheet.dialog.dismiss();((MainActivity)c).logout();});
+   SettingsUi.row(c,session,"🚫","Excluir conta","Apaga a conta, a biblioteca, as listas e as conversas.",null,true,()->confirmDelete(c,sheet)).setTag("settings-delete-account");}
   if(tab==1){SettingsUi.header(c,panel,"Aparência","Tema, letras e como as capas aparecem.");
    panel.addView(themeStrip(c,panel,sheet));
    LinearLayout look=SettingsUi.card(c,panel,"Visual");
@@ -61,6 +62,20 @@ final class SettingsSheet {
   if(tab==8)ThemeGallery.show(c,panel,()->{sheet.dialog.dismiss();((MainActivity)c).applyTheme();});
   if(tab==6)ProviderCredits.show(c,panel);
   TextView version=NativeSheet.text(c,"BatCaverna CLT • versão "+BuildConfig.VERSION_NAME,11,NativeTheme.muted(c));version.setGravity(android.view.Gravity.CENTER);version.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));panel.addView(version,new LinearLayout.LayoutParams(-1,-2));
+ }
+ /** Exclusão da conta: pede para digitar EXCLUIR, apaga no servidor e sai do aplicativo. */
+ private static void confirmDelete(Context c,NativeSheet sheet){
+  LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,20);box.setPadding(pad,NativeSheet.dp(c,8),pad,0);
+  box.addView(NativeSheet.text(c,"Isso apaga de vez sua conta, biblioteca, listas, conversas, amizades e publicações. Não dá para desfazer.",14,NativeTheme.text(c)));
+  box.addView(NativeSheet.text(c,"Digite EXCLUIR para confirmar.",13,NativeTheme.muted(c)));
+  android.widget.EditText field=NativeSheet.input(c,"EXCLUIR",10);field.setSingleLine(true);field.setTag("delete-account-confirm");box.addView(field);
+  android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(c).setTitle("Excluir conta").setView(box).setNegativeButton("Cancelar",null).setPositiveButton("Excluir conta",null).create();
+  dialog.setOnShowListener(d->{Button ok=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);ok.setTextColor(0xffef4444);ok.setOnClickListener(v->{
+   String typed=field.getText().toString().trim();if(!"EXCLUIR".equals(typed)){field.setError("Digite EXCLUIR");return;}
+   ok.setEnabled(false);ok.setText("Excluindo…");
+   new AccountRepository(c).deleteAccount(typed,(rows,error)->{if(error!=null){ok.setEnabled(true);ok.setText("Excluir conta");Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}
+    dialog.dismiss();sheet.dialog.dismiss();Toast.makeText(c,"Conta excluída.",Toast.LENGTH_LONG).show();((MainActivity)c).logout();});});});
+  dialog.show();
  }
  private static void blocked(Context c){NativeSheet s=new NativeSheet(c,"Usuários bloqueados");TextView state=NativeSheet.text(c,"Carregando…",13,NativeTheme.muted(c));s.body.addView(state);s.show();new AccountRepository(c).blocked((rows,error)->{if(error!=null){state.setText(error);return;}
   state.setText(rows.length()==0?"Ninguém bloqueado. Quando você bloquear alguém, a pessoa aparece aqui.":rows.length()==1?"1 pessoa bloqueada":rows.length()+" pessoas bloqueadas");if(rows.length()==0)return;

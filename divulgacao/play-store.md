@@ -40,6 +40,8 @@ Entretenimento
 ## Política de privacidade
 https://batcavernaclt.gamersclt.workers.dev/privacidade
 
+Exclusão de conta (campo "URL para exclusão de conta" da Play Console): https://batcavernaclt.gamersclt.workers.dev/privacidade#excluir-conta
+
 ## Imagens
 - Ícone 512×512: `desktop/src-tauri/icons/icon.png`
 - Imagem de destaque 1024×500: `divulgacao/feature-graphic-1024x500.png`
@@ -49,3 +51,13 @@ https://batcavernaclt.gamersclt.workers.dev/privacidade
 - Segurança dos dados: o app guarda e-mail, nome de perfil, foto, biblioteca, mensagens entre amigos e, se a pessoa conectar, os dados da Steam e do RetroAchievements. Nada é vendido nem usado para anúncio.
 - Classificação indicativa: o app tem chat entre amigos e capas que podem ser marcadas como adultas (escondidas por padrão).
 - Conta de teste para a revisão do Google: crie uma só para isso.
+
+## Como publicar
+1. Crie a conta de desenvolvedor em play.google.com/console (taxa única de 25 dólares).
+2. Crie o app com o nome "BatCaverna" e escolha "Gratuito".
+3. Em cada versão do Android no GitHub (`android-vX.Y.Z`), baixe o arquivo `BatCaverna-X.Y.Z-play.aab`. Esse é o pacote da loja: não tem o atualizador próprio do APK, porque a Play Store cuida das atualizações.
+4. Em "Integridade do app" › "Assinatura do app", escolha usar a chave que o projeto já tem (a mesma do APK, guardada nos segredos do GitHub) em vez de deixar a Google gerar uma nova. Assim o app da loja e o APK do site têm a mesma assinatura. O `.aab` já vem assinado com essa chave.
+5. Envie primeiro para "Teste interno", confira no celular e depois promova para produção.
+6. Preencha "Segurança dos dados", "Classificação do conteúdo" e as URLs de privacidade e de exclusão de conta acima.
+
+O APK do site continua existindo para quem já usa. Com a mesma chave (passo 4), quem instalou pelo APK pode instalar a versão da loja por cima sem perder o login.
