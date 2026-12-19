@@ -9,7 +9,7 @@ pub fn save_retrospective_image(app: AppHandle, input: RetrospectiveImage) -> Re
     if !bytes.starts_with(&[137, 80, 78, 71, 13, 10, 26, 10]) { return Err("Imagem inválida.".into()); }
     let downloads = app.path().download_dir().map_err(|_| "Pasta Downloads indisponível.")?;
     std::fs::create_dir_all(&downloads).map_err(|_| "Pasta Downloads indisponível.")?;
-    let name = format!("BatCaverna-Retrospectiva-{}-{}.png", input.year, chrono::Local::now().format("%Y%m%d-%H%M%S"));
+    let name = format!("BatCaverna-Retrospectiva-{}-{}.png", input.year, crate::clock::local_file_stamp());
     std::fs::write(downloads.join(&name), &bytes).map_err(|_| "Não foi possível salvar a imagem.".to_string())?;
     let _ = open::that(&downloads);
     Ok(json!({"name": name}))

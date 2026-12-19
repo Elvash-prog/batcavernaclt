@@ -7,8 +7,8 @@
   },
   {
     "id": "RUSTSEC-2026-0543",
-    "expires": "2026-12-18",
-    "reason": "Unmaintained notice, not a vulnerability. chrono is also required transitively by Tauri (serde_with); replace it once upstream migrates or move the app's own date handling to the time crate.",
+    "expires": "2027-03-19",
+    "reason": "Unmaintained notice, not a vulnerability. The app no longer uses chrono (its dates moved to the time crate in 2.3.15); it remains only as a build-time dependency of Tauri's code generation (tauri-build -> tauri-utils -> serde_with) and is not shipped in the Windows app. Drop this once Tauri moves off chrono.",
     "packages": [{"ecosystem": "crates.io", "name": "chrono", "version": "0.4.45"}]
   }
 ]

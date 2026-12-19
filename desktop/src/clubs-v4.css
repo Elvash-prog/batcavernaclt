@@ -58,3 +58,18 @@
 @media (max-width:1180px){.clubs-page .club-winner{grid-template-columns:170px minmax(0,1fr)}.club-progress-panel{grid-column:1/-1}}
 @media (max-width:760px){.clubs-page .club-winner,.clubs-page .club-vote{grid-template-columns:1fr;grid-template-areas:'art' 'head' 'list'}.club-vote-art,.clubs-page .club-winner-art{max-width:160px}}
 .clubs-page :is(.club-progress-row small,.club-suggestion-body small,.club-progress-panel h4 small,.club-history-item small){letter-spacing:0}
+
+/* Convites pendentes: a pessoa só entra no clube depois de aceitar. */
+.club-invites{display:grid;gap:12px;margin:0 0 20px}
+.club-invite-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.club-invite-card .club-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.club-invite-card>div{display:grid;gap:3px;min-width:0}
+.club-invite-card small{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.club-invite-card b{overflow-wrap:anywhere}
+.club-invite-card span{font-size:13px;color:var(--muted)}
+.club-invite-card footer{display:flex;gap:8px}
+.club-pending{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.club-pending>small{width:100%;font-size:12px;color:var(--muted)}
+.club-pending-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px dashed var(--line);border-radius:999px;font-size:13px}
+.club-pending-chip .club-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover}
+@media(max-width:700px){.club-invite-card{grid-template-columns:40px minmax(0,1fr)}.club-invite-card footer{grid-column:1/-1}.club-invite-card footer button{flex:1}}

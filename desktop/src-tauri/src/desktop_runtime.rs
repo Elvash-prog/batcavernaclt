@@ -36,7 +36,7 @@ fn append_diagnostic(app: &tauri::AppHandle, level: &str, stage: &str, message: 
         let previous = path.with_extension("previous.log"); let _ = std::fs::remove_file(&previous); let _ = std::fs::rename(&path, previous);
     }
     let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).map_err(|_| "Não foi possível gravar o diagnóstico.")?;
-    writeln!(file, "{} [{}] {} — {}", chrono::Utc::now().to_rfc3339(), clean_log(level, 16).to_uppercase(), clean_log(stage, 80), clean_log(message, 900)).map_err(|_| "Não foi possível gravar o diagnóstico.".to_string())
+    writeln!(file, "{} [{}] {} — {}", crate::clock::utc_rfc3339(), clean_log(level, 16).to_uppercase(), clean_log(stage, 80), clean_log(message, 900)).map_err(|_| "Não foi possível gravar o diagnóstico.".to_string())
 }
 
 #[tauri::command]
@@ -61,9 +61,9 @@ pub fn diagnostic_export(app: tauri::AppHandle) -> Result<Value, String> {
     append_diagnostic(&app, "INFO", "DIAGNOSTIC_EXPORT", "Diagnóstico exportado pelo usuário")?;
     let source = diagnostic_path(&app)?; let downloads = app.path().download_dir().map_err(|_| "Pasta Downloads indisponível.")?;
     std::fs::create_dir_all(&downloads).map_err(|_| "Pasta Downloads indisponível.")?;
-    let name = format!("BatCaverna-Diagnostico-{}.txt", chrono::Local::now().format("%Y%m%d-%H%M%S")); let target = downloads.join(name);
+    let name = format!("BatCaverna-Diagnostico-{}.txt", crate::clock::local_file_stamp()); let target = downloads.join(name);
     let logs = std::fs::read_to_string(source).unwrap_or_else(|_| "Nenhum evento registrado.\n".to_string());
-    let report = format!("BatCaverna CLT {}\nSistema: {} {}\nGerado: {}\n\n{}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, chrono::Local::now().to_rfc3339(), logs);
+    let report = format!("BatCaverna CLT {}\nSistema: {} {}\nGerado: {}\n\n{}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, crate::clock::local_rfc3339(), logs);
     std::fs::write(&target, report).map_err(|_| "Não foi possível exportar o diagnóstico.".to_string())?; let _ = open::that(&downloads);
     Ok(json!({"path":target.to_string_lossy()}))
 }

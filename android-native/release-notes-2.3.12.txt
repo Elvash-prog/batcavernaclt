@@ -1,5 +1,0 @@
-BatCaverna 2.3.12
-
-- Link público da coleção (Configurações › Privacidade): desligado até você ligar. Ligado, gera um link para mostrar sua coleção a quem não tem o app.
-- A página mostra títulos, capas, status, notas, plataformas e horas. Comentários, preços e datas não aparecem, e capas marcadas como adultas ficam de fora.
-- Dá para trocar o link (o anterior para de funcionar) ou desligar a qualquer momento.

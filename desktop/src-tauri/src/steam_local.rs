@@ -108,7 +108,7 @@ fn achievement(entry: &Value) -> Option<Value> {
     let name = text(entry.get("strName"), 300);
     if id.is_empty() && name.is_empty() { return None; }
     let timestamp = integer(entry.get("rtUnlocked"));
-    let when = (timestamp > 0).then(|| chrono::DateTime::from_timestamp(timestamp as i64, 0).map(|d| d.format("%Y-%m-%d").to_string())).flatten().unwrap_or_default();
+    let when = (timestamp > 0).then(|| crate::clock::unix_date(timestamp as i64)).flatten().unwrap_or_default();
     Some(json!({
         "id": if id.is_empty() { name.clone() } else { id },
         "nome": if name.is_empty() { "Conquista".to_string() } else { name },
@@ -218,7 +218,7 @@ fn local_stats_cache(steam: &Path, account: u32, appid: u32) -> Option<Value> {
             let name = localized(display.and_then(|value| binary_find(value, "name")));
             let description = localized(display.and_then(|value| binary_find(value, "desc")));
             let timestamp = times.and_then(|value| binary_text(value, &index.to_string())).and_then(|value| value.trim().parse::<i64>().ok()).unwrap_or(0);
-            let when = chrono::DateTime::from_timestamp(timestamp, 0).map(|date| date.format("%Y-%m-%d").to_string()).unwrap_or_default();
+            let when = crate::clock::unix_date(timestamp).unwrap_or_default();
             unlocked.push(json!({"id":id,"nome":name,"desc":description,"got":true,"quando":when,"icon":"","source":"steam_local"}));
         }
     }
