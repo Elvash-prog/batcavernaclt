@@ -1,6 +1,6 @@
 use super::*;
 fn valid_uuid(id:&str)->bool { id.len()==36&&id.bytes().enumerate().all(|(i,c)|if [8,13,18,23].contains(&i){c==b'-'}else{c.is_ascii_hexdigit()}) }
-pub fn through(raw:Option<&str>)->Result<String,String>{match raw{Some(s)=>{chrono::DateTime::parse_from_rfc3339(s).map_err(|_|"Data de leitura inválida.".to_string())?;Ok(s.into())},None=>Ok(chrono::Utc::now().to_rfc3339())}}
+pub fn through(raw:Option<&str>)->Result<String,String>{match raw{Some(s)=>{if !crate::clock::is_rfc3339(s){return Err("Data de leitura inválida.".to_string());}Ok(s.into())},None=>Ok(crate::clock::utc_rfc3339())}}
 fn matches(row:&Value,fields:&Value)->bool{fields.as_object().is_some_and(|map|map.iter().all(|(key,value)|row.get(key)==Some(value)||(value.is_null()&&row.get(key).is_none())))}
 pub async fn send(state:&AppState,session:&Session,group:bool,target:&str,text:&str,media:Option<&str>,message_id:Option<&str>)->Result<Value,String>{
  let table=if group{"clt_chat_group_messages"}else{"clt_chat_messages"};let target_key=if group{"group_id"}else{"destinatario_id"};let media_key=if group{"midia_path"}else{"midia_url"};

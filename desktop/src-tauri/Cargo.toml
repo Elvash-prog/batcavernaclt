@@ -25,7 +25,7 @@ sha1 = "=0.10.7"
 futures-util = "0.3"
 tokio = { version = "1", features = ["time", "macros", "sync"] }
 tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+time = { version = "0.3", features = ["formatting", "parsing", "local-offset", "macros"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_System_Registry", "Win32_Security", "Win32_System_Diagnostics_ToolHelp", "Win32_UI_WindowsAndMessaging"] }

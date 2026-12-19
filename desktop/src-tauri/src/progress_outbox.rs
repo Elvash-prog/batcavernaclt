@@ -29,7 +29,7 @@ async fn send(state:&AppState,who:&str,op:&str,input:Value)->Result<Value,String
 async fn flush(state:&AppState,who:&str,root:&Path,data:&mut Outbox)->Result<(),String>{
  for (key,play) in data.plays.clone().into_iter().take(20){
   let hours=send(state,who,"clt_record_offline_play",json!({"p_item":play["item_id"],"p_session":key,"p_seconds":play["seconds"]})).await?;
-  data.synced.insert(play["item_id"].to_string(),json!({"hours":hours,"at":chrono::Utc::now().to_rfc3339()}));
+  data.synced.insert(play["item_id"].to_string(),json!({"hours":hours,"at":crate::clock::utc_rfc3339()}));
   data.plays.remove(&key);save(root,data)?;
  }
  for (appid,snapshot) in data.achievements.clone(){if snapshot["pending"]!=true{continue}

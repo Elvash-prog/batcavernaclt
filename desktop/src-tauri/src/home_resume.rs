@@ -12,7 +12,7 @@ pub async fn set_home_status(id: String, category: String, status: String, expec
     };
     if !allowed.contains(&status.as_str()) { return Err("Status inválido.".into()); }
     let stamp = match expected {
-        Some(ref date) => { chrono::DateTime::parse_from_rfc3339(date).map_err(|_| "Atualize o início antes de alterar este título.")?; format!("eq.{date}") },
+        Some(ref date) => { if !crate::clock::is_rfc3339(date) { return Err("Atualize o início antes de alterar este título.".into()); } format!("eq.{date}") },
         None => "is.null".into(),
     };
     let response = state.client.patch(format!("{SUPABASE_URL}/rest/v1/itens"))

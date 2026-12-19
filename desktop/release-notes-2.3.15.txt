@@ -3,3 +3,4 @@ BatCaverna 2.3.15
 - Feed social: a capa do jogo preenche o quadro inteiro, sem faixas vazias em cima ou dos lados.
 - Detalhes do jogo: a capa ocupa toda a moldura no formato pôster.
 - Clube do mês: convidar um amigo agora envia um convite. A pessoa só entra no clube depois de aceitar e também pode recusar. Quem criou o clube vê os convites aguardando resposta e pode cancelá-los.
+- Por dentro: as datas do app (diagnóstico, backups, Steam e leitura de conversas) deixaram de usar uma biblioteca sem manutenção.

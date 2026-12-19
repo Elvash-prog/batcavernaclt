@@ -37,7 +37,7 @@ pub fn save_export(app: AppHandle, input: ExportFile) -> Result<Value, String> {
     if input.content.len() > 64_000_000 { return Err("Arquivo grande demais.".into()); }
     let downloads = app.path().download_dir().map_err(|_| "Pasta Downloads indisponível.")?;
     std::fs::create_dir_all(&downloads).map_err(|_| "Pasta Downloads indisponível.")?;
-    let name = format!("BatCaverna-Colecao-{}.{ext}", chrono::Local::now().format("%Y%m%d-%H%M%S"));
+    let name = format!("BatCaverna-Colecao-{}.{ext}", crate::clock::local_file_stamp());
     let mut bytes = Vec::with_capacity(input.content.len() + 3);
     if ext == "csv" { bytes.extend_from_slice(&[0xEF, 0xBB, 0xBF]); }
     bytes.extend_from_slice(input.content.as_bytes());
