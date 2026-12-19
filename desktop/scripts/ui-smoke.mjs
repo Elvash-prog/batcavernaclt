@@ -524,6 +524,7 @@ try {
               if(i.action==='share'){window.gameFeedRows.unshift({...window.gameFeedRows[0],id:'9999',user_id:profile.id,meta:{acao:d.action},title:{...rows[0],nome:rows[0].nome},author:{nome:profile.nome}});return [{id:'9999'}]}
               if(i.action==='delete'){window.gameFeedRows=window.gameFeedRows.filter(x=>x.id!==d.id);return []}
             }
+            if(['report','block','unblock','blocked'].includes(i.op)){window.saved.push({c,p});window.testBlocked??=[{id:'bad1',nome:'Perfil Chato'}];if(i.op==='blocked')return structuredClone(window.testBlocked);if(i.op==='unblock')window.testBlocked=window.testBlocked.filter(x=>x.id!==i.id);if(i.op==='block')window.testBlocked.push({id:i.id,nome:'Bloqueado'});return [{ok:true}]}
             if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
             if(i.op==='clubs'){
               window.testClubs??=[{id:'club1',nome:'Clube de teste',owner:true,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo'}],pending:[{id:'friend2',nome:'Convidada'}],suggestions:[{id:'sug1',user_name:'Amigo',titulo:{nome:'Hades'},votes:0,my_vote:false},{id:'sug2',user_name:'Você',mine:true,titulo:{nome:'Celeste'},votes:1,my_vote:false}],history:[]}];
@@ -906,6 +907,9 @@ try {
   await publicToggle.click();await page.locator('.app-confirm-dialog [data-confirm]').click();
   await page.waitForFunction(()=>document.querySelector('#settings-v4-privacy [data-public-toggle]')?.getAttribute('aria-checked')==='false');
   assert.deepEqual(await page.evaluate(()=>window.publicLinkCalls.filter(a=>a!=='get')),['enable','rotate','disable']);
+  await page.locator('#settings-v4-privacy [data-blocked="bad1"]').waitFor();
+  await page.locator('#settings-v4-privacy [data-unblock="bad1"]').click();
+  await page.waitForFunction(()=>!document.querySelector('#settings-v4-privacy [data-blocked="bad1"]')&&/Ninguém bloqueado/.test(document.querySelector('#settings-v4-privacy [data-blocked-rows]')?.textContent||''));
   // Widget da área de trabalho (Neste PC): liga e desliga pela aba Aplicativo e lembra a escolha.
   await page.locator('[data-v4-link="app"]').click();
   const widgetToggle=page.locator('#settings-v4-app [data-widget-toggle]');
@@ -1510,9 +1514,21 @@ try {
   await page.locator('[data-share-action]').selectOption('started');
   await page.locator('[data-share-submit]').click();
   await page.waitForFunction(()=>document.querySelector('[data-game-feed-list] .game-feed-card')?.dataset.feedId==='9999');
+  assert.equal(await page.locator('[data-feed-id="9999"] [data-feed-report]').count(),0,'a própria publicação não tem Denunciar');
   await page.locator('[data-feed-delete]').click();
   await page.locator('.app-confirm-dialog [data-confirm]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-feed-id="9999"]'));
+  await page.locator('[data-feed-id="8000"] [data-feed-report]').click();
+  await page.locator('[data-safety-report]').waitFor();
+  await page.locator('[data-safety-send]').click();
+  assert.match(await page.locator('[data-safety-status]').innerText(),/Escolha um motivo/);
+  await page.locator('[data-safety-report] input[value="spam"]').check();
+  await page.locator('[data-safety-report] [name="details"]').fill('propaganda');
+  await page.locator('[data-safety-send]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-safety-report]'));
+  const feedReport=await page.evaluate(()=>window.saved.filter(s=>s.c==='community'&&s.p.input.op==='report').at(-1)?.p.input);
+  assert.deepEqual({kind:feedReport.kind,id:feedReport.id,reason:feedReport.reason,details:feedReport.details},{kind:'feed',id:'8000',reason:'spam',details:'propaganda'});
+  assert.equal(await page.evaluate(()=>window.saved.some(s=>s.c==='community'&&s.p.input.op==='block')),false,'denunciar sem marcar não bloqueia');
   await page.locator('[data-feed-add]').first().click();
   await page.locator('.editor-overlay form').waitFor();
   assert.equal(await page.locator('.editor-overlay form [name="nome"]').inputValue(),'Prince of Persia');
@@ -2244,6 +2260,13 @@ try {
   await page.locator('[data-message="m1"] .message-menu summary').click();
   await page.locator('[data-react="m1"][data-emoji="❤️"]').click();
   await page.locator('.message-reactions [data-react="m1"]').waitFor();
+  assert.equal(await page.locator('[data-message="m2"] [data-report-message]').count(),0,'a própria mensagem não tem Denunciar');
+  await page.locator('[data-message="m1"] .message-menu summary').click();
+  await page.locator('[data-report-message="m1"]').click();
+  await page.locator('[data-safety-report] input[value="ofensivo"]').check();
+  await page.locator('[data-safety-send]').click();
+  await page.waitForFunction(()=>window.saved.some(s=>s.c==='community'&&s.p.input.op==='report'&&s.p.input.kind==='message'&&s.p.input.id==='m1'&&s.p.input.reason==='ofensivo'));
+  await page.waitForFunction(()=>!document.querySelector('[data-safety-report]'));
   await page.locator("#stickerButton").click();
   await page.locator('[data-sticker-send="s1"]').click();
   await page.waitForFunction(() =>
@@ -2478,6 +2501,13 @@ try {
   assert.equal(await page.locator(".friend-spotlight .spot-tile").count(), 6);
   assert.equal(await page.locator(".friend-current-game").count(), 0);
   await page.screenshot({ path: "preview/friend-profile-check.png" });
+  await page.locator(".friend-safety [data-friend-report]").click();
+  assert.match(await page.locator("[data-safety-report] h2").innerText(),/Denunciar perfil/);
+  await page.locator("[data-safety-report] [data-close]").first().click();
+  await page.locator(".friend-safety [data-friend-block]").click();
+  assert.match(await page.locator("[data-safety-confirm] h2").innerText(),/Bloquear/);
+  await page.locator("[data-safety-confirm] [data-close]").first().click();
+  assert.equal(await page.locator(".safety-overlay").count(),0);
   assert.equal(await page.locator("#profileMissions").innerText(), "");
   assert.equal(
     await page.locator('[data-profile-section="statistics"]').count(),

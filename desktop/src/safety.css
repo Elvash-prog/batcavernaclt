@@ -1,0 +1,12 @@
+/* Denúncias e bloqueios */
+.safety-report .safety-reasons{border:0;margin:6px 0;padding:0;display:grid;gap:6px}
+.safety-report .safety-reasons legend{font-weight:600;margin-bottom:4px}
+.safety-report .safety-reasons label,.safety-report .safety-block{display:flex;align-items:center;gap:8px;cursor:pointer}
+.safety-report textarea{width:100%;resize:vertical}
+.game-feed-card header .game-feed-report{margin-left:auto;opacity:.7;font-size:12px}
+.game-feed-card header .game-feed-report:hover{opacity:1}
+.friend-safety{display:flex;gap:14px;margin-top:8px;font-size:12px}
+.friend-safety .link-button{opacity:.75}
+.friend-safety .danger-link{color:var(--danger,#ff6b81)}
+.safety-blocked-rows{display:grid;gap:6px;margin-top:10px}
+.safety-blocked{display:flex;align-items:center;justify-content:space-between;gap:12px}

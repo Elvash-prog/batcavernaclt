@@ -62,6 +62,22 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
    rpc(&state.client,"clt_clubs",json!({"p_action":action,"p_data":data}),token).await
  },
+ "report"=>{
+   let kind=input["kind"].as_str().unwrap_or("");let reason=input["reason"].as_str().unwrap_or("");
+   if !matches!(kind,"user"|"post"|"comment"|"message"|"group_message"|"feed"){return Err("Conteúdo indisponível.".into());}
+   if !matches!(reason,"spam"|"ofensivo"|"sexual"|"violencia"|"golpe"|"outro"){return Err("Escolha um motivo.".into());}
+   let target=safe_id(ident)?;let details:String=input["details"].as_str().unwrap_or("").trim().chars().take(500).collect();
+   rpc(&state.client,"clt_report",json!({"p_kind":kind,"p_target":target,"p_reason":reason,"p_details":if details.is_empty(){Value::Null}else{Value::String(details)}}),token).await
+ },
+ "block"=>{let id=safe_id(ident)?;if id==me.as_str(){return Err("Você não pode bloquear a si mesmo.".into());}rpc(&state.client,"bloquear_usuario_clt",json!({"p_bloqueado_id":id}),token).await},
+ "unblock"=>{let id=safe_id(ident)?;rpc(&state.client,"desbloquear_usuario_clt",json!({"p_bloqueado_id":id}),token).await},
+ "blocked"=>{
+   let me_id=safe_id(me)?;let rows=get(&state.client,&format!("/rest/v1/bloqueios_clt?select=bloqueado_id&bloqueador_id=eq.{me_id}&limit=100"),token).await?;
+   let ids:Vec<String>=rows.as_array().map(|a|a.iter().filter_map(|r|r["bloqueado_id"].as_str()).filter(|id|safe_id(id).is_ok()).map(str::to_string).collect()).unwrap_or_default();
+   if ids.is_empty(){return Ok(json!([]));}
+   let names=get(&state.client,&format!("/rest/v1/perfis_publicos_clt?select=id,nome,avatar_url&id=in.({})",ids.join(",")),token).await.unwrap_or_else(|_|json!([]));
+   Ok(Value::Array(ids.iter().map(|id|{let p=names.as_array().and_then(|a|a.iter().find(|n|n["id"].as_str()==Some(id.as_str())));json!({"id":id,"nome":p.and_then(|p|p["nome"].as_str()).unwrap_or("Usuário"),"avatar_url":p.and_then(|p|p["avatar_url"].as_str())})}).collect()))
+ },
  "journey"=>{
    let action=input["action"].as_str().unwrap_or("");
    if !matches!(action,"stats"|"progress"|"save_progress"|"next_episode"|"next_season"){return Err("Operação de jornada não permitida.".into());}

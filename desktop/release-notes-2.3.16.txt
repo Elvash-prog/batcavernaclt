@@ -1,3 +1,0 @@
-BatCaverna 2.3.16
-
-- Clube do mês: quem criou o clube tem o botão "Membros" para remover alguém (com confirmação). Quem participa continua com "Sair do clube" no topo do clube.
