@@ -1520,6 +1520,9 @@ try {
   await page.waitForFunction(()=>!document.querySelector('[data-feed-id="9999"]'));
   await page.locator('[data-feed-id="8000"] [data-feed-report]').click();
   await page.locator('[data-safety-report]').waitFor();
+  const reportLayout=await page.locator('[data-safety-report]').evaluate(f=>{const r=[...f.querySelectorAll('.safety-reasons label')].map(l=>{const box=l.getBoundingClientRect(),dot=l.querySelector('input').getBoundingClientRect();return{dot:dot.width,gap:dot.left-box.left}});return{max:Math.max(...r.map(x=>x.dot)),gap:Math.max(...r.map(x=>x.gap))}});
+  assert.ok(reportLayout.max<=24&&reportLayout.gap<=24,'cada motivo é uma linha com o botão junto do texto: '+JSON.stringify(reportLayout));
+  await page.screenshot({path:'preview/report-dialog.png',animations:'disabled'});
   await page.locator('[data-safety-send]').click();
   assert.match(await page.locator('[data-safety-status]').innerText(),/Escolha um motivo/);
   await page.locator('[data-safety-report] input[value="spam"]').check();
