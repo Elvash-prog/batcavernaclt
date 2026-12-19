@@ -531,6 +531,7 @@ try {
               if(i.action==='mine')return structuredClone(window.testClubs);
               if(i.action==='invites')return structuredClone(window.testClubInvites);
               if(i.action==='accept'||i.action==='decline'){window.saved.push({c,p});const inv=window.testClubInvites.find(x=>x.club_id===i.data?.club_id);window.testClubInvites=window.testClubInvites.filter(x=>x!==inv);if(i.action==='accept'&&inv)window.testClubs.push({id:inv.club_id,nome:inv.nome,owner:false,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'friend',nome:'Amigo',owner:true},{id:'test',nome:'Você'}],suggestions:[],history:[]});return [{ok:true,id:i.data?.club_id}]}
+              if(i.action==='leave'&&i.data?.user_id){const k=window.testClubs.find(x=>x.id===i.data.club_id);k.members=k.members.filter(m=>m.id!==i.data.user_id);window.saved.push({c,p});return [{ok:true}]}
               if(i.action==='cancel_invite'){const k=window.testClubs.find(x=>x.id===i.data?.club_id);k.pending=(k.pending||[]).filter(x=>x.id!==i.data.user_id);window.saved.push({c,p});return [{ok:true}]}
               window.saved.push({c,p});const club=window.testClubs.find(x=>x.id===i.data?.club_id);
               if(i.action==='vote'){for(const s of club.suggestions){if(s.my_vote){s.my_vote=false;s.votes--}if(s.id===i.data.suggestion_id){s.my_vote=true;s.votes++}}}
@@ -1461,9 +1462,18 @@ try {
   assert.match(await page.locator('.club-invite-card').innerText(),/Amigo convidou você para o clube “Clube da Convidada”/);
   await page.locator('[data-club-cancel-invite="friend2"]').click();
   await page.waitForFunction(()=>!document.querySelector('.club-pending-chip'));
+  // O dono gerencia os membros: remover pede confirmação e tira a pessoa do clube.
+  await page.locator('[data-club-members]').click();
+  await page.locator('[data-club-remove="friend"]').click();
+  assert.equal(await page.locator('[data-club-remove="friend"]').innerText(),'Confirmar remoção');
+  await page.locator('[data-club-remove="friend"]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-club-member="friend"]'));
+  assert.ok((await page.evaluate(()=>window.saved.map(x=>JSON.stringify(x.p)))).some(x=>x.includes('"leave"')&&x.includes('"user_id":"friend"')));
+  await page.locator('.clubs-overlay [data-close]').first().click();
   await page.locator('[data-club-accept="club2"]').click();
   await page.waitForFunction(()=>!document.querySelector('.club-invite-card')&&document.querySelector('[data-club-tab="club2"].active'));
   assert.equal(await page.locator('.club-panel h2').innerText(),'Clube da Convidada');
+  assert.equal(await page.locator('.club-panel [data-club-leave]').count(),1,'quem não é dono vê "Sair do clube"');
   await page.locator('[data-club-tab="club1"]').click();await page.locator('.club-winner').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#mainNav [data-view="game-feed"]').click();
