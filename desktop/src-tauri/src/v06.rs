@@ -58,7 +58,7 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
  },
  "clubs"=>{
    let action=input["action"].as_str().unwrap_or("");
-   if !matches!(action,"mine"|"create"|"invite"|"leave"|"suggest"|"vote"|"close_vote"|"rename"){return Err("Operação de clube não permitida.".into());}
+   if !matches!(action,"mine"|"invites"|"accept"|"decline"|"cancel_invite"|"create"|"invite"|"leave"|"suggest"|"vote"|"close_vote"|"rename"){return Err("Operação de clube não permitida.".into());}
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
    rpc(&state.client,"clt_clubs",json!({"p_action":action,"p_data":data}),token).await
  },

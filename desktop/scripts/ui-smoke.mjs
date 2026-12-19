@@ -526,8 +526,12 @@ try {
             }
             if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
             if(i.op==='clubs'){
-              window.testClubs??=[{id:'club1',nome:'Clube de teste',owner:true,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo'}],suggestions:[{id:'sug1',user_name:'Amigo',titulo:{nome:'Hades'},votes:0,my_vote:false},{id:'sug2',user_name:'Você',mine:true,titulo:{nome:'Celeste'},votes:1,my_vote:false}],history:[]}];
+              window.testClubs??=[{id:'club1',nome:'Clube de teste',owner:true,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo'}],pending:[{id:'friend2',nome:'Convidada'}],suggestions:[{id:'sug1',user_name:'Amigo',titulo:{nome:'Hades'},votes:0,my_vote:false},{id:'sug2',user_name:'Você',mine:true,titulo:{nome:'Celeste'},votes:1,my_vote:false}],history:[]}];
+              window.testClubInvites??=[{club_id:'club2',nome:'Clube da Convidada',invited_by:'Amigo',members:3}];
               if(i.action==='mine')return structuredClone(window.testClubs);
+              if(i.action==='invites')return structuredClone(window.testClubInvites);
+              if(i.action==='accept'||i.action==='decline'){window.saved.push({c,p});const inv=window.testClubInvites.find(x=>x.club_id===i.data?.club_id);window.testClubInvites=window.testClubInvites.filter(x=>x!==inv);if(i.action==='accept'&&inv)window.testClubs.push({id:inv.club_id,nome:inv.nome,owner:false,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'friend',nome:'Amigo',owner:true},{id:'test',nome:'Você'}],suggestions:[],history:[]});return [{ok:true,id:i.data?.club_id}]}
+              if(i.action==='cancel_invite'){const k=window.testClubs.find(x=>x.id===i.data?.club_id);k.pending=(k.pending||[]).filter(x=>x.id!==i.data.user_id);window.saved.push({c,p});return [{ok:true}]}
               window.saved.push({c,p});const club=window.testClubs.find(x=>x.id===i.data?.club_id);
               if(i.action==='vote'){for(const s of club.suggestions){if(s.my_vote){s.my_vote=false;s.votes--}if(s.id===i.data.suggestion_id){s.my_vote=true;s.votes++}}}
               if(i.action==='close_vote'){club.open=false;club.winner=club.suggestions.slice().sort((a,b)=>b.votes-a.votes)[0].titulo;club.progress=[{id:'test',nome:'Você',has:true,status:'🎮 Em Progresso',horas:4},{id:'friend',nome:'Amigo',has:false}]}
@@ -1452,6 +1456,15 @@ try {
   await page.locator('.club-winner').waitFor();
   assert.equal(await page.locator('.club-winner h3').innerText(),'Hades');
   assert.equal(await page.locator('.club-progress-row[data-stage="playing"]').count(),1);
+  // Convite de clube: a pessoa convidada só entra depois de aceitar; o dono vê quem ainda não respondeu.
+  assert.equal(await page.locator('.club-pending-chip').count(),1);
+  assert.match(await page.locator('.club-invite-card').innerText(),/Amigo convidou você para o clube “Clube da Convidada”/);
+  await page.locator('[data-club-cancel-invite="friend2"]').click();
+  await page.waitForFunction(()=>!document.querySelector('.club-pending-chip'));
+  await page.locator('[data-club-accept="club2"]').click();
+  await page.waitForFunction(()=>!document.querySelector('.club-invite-card')&&document.querySelector('[data-club-tab="club2"].active'));
+  assert.equal(await page.locator('.club-panel h2').innerText(),'Clube da Convidada');
+  await page.locator('[data-club-tab="club1"]').click();await page.locator('.club-winner').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
@@ -1468,8 +1481,14 @@ try {
   await page.locator('[data-feed-more]').click();
   await page.waitForFunction(()=>document.querySelectorAll('.game-feed-card').length===22);
   assert.equal(await page.locator('[data-feed-more]').isHidden(),true);
+  const feedArt=await page.locator('.game-feed-card:not(.feed-compact) .game-feed-art').first().evaluate(box=>{const img=box.querySelector('img'),a=box.getBoundingClientRect(),b=img.getBoundingClientRect();return{fit:getComputedStyle(img).objectFit,icon:/icon\.png$/.test(img.src),dw:Math.abs(a.width-b.width),dh:Math.abs(a.height-b.height)}});
+  assert.ok(feedArt.dw<=1&&feedArt.dh<=1,'a capa do feed deve ocupar a moldura inteira: '+JSON.stringify(feedArt));
+  assert.equal(feedArt.fit,feedArt.icon?'contain':'cover');
   await page.locator('[data-feed-details]').first().click();
   await page.locator('.reference-detail').waitFor();
+  const poster=await page.locator('.reference-detail .detail-poster>img').evaluate(img=>{const r=img.getBoundingClientRect(),col=img.parentElement.getBoundingClientRect();return{fit:getComputedStyle(img).objectFit,icon:/icon\.png$/.test(img.src),dw:Math.abs(r.width-col.width),ratio:r.height/r.width}});
+  assert.ok(poster.dw<=1&&Math.abs(poster.ratio-1.5)<0.02,'a capa dos detalhes deve preencher a coluna no formato pôster: '+JSON.stringify(poster));
+  assert.equal(poster.fit,poster.icon?'contain':'cover');
   assert.equal(await page.locator('[data-feed-detail-add]').count(),1);
   assert.equal(await page.locator('#editInformation').count(),0);
   await page.locator('.detail-close').click();

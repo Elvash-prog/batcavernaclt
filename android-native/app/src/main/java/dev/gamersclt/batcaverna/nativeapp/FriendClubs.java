@@ -40,14 +40,26 @@ final class FriendClubs {
  private static JSONObject data(Object... pairs){JSONObject d=new JSONObject();try{for(int i=0;i+1<pairs.length;i+=2)d.put(String.valueOf(pairs[i]),pairs[i+1]);}catch(JSONException e){throw new IllegalArgumentException(e);}return d;}
  private void request(String action,JSONObject args,Rows done){if(!active()||saving)return;saving=true;sheet.busy(true);int g=generation;state.setText("Salvando…");repo.clubs(action,args,(rows,error)->{saving=false;sheet.busy(false);if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}done.render(rows);});}
 
- private void load(){int g=reset("Carregando clubes…");repo.clubs("mine",new JSONObject(),(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);button("Tentar novamente",false,this::load);return;}state.setText("");
+ private void load(){int g=reset("Carregando clubes…");repo.clubs("invites",new JSONObject(),(invites,inviteError)->{if(!active()||g!=generation)return;JSONArray invitations=inviteError==null&&invites!=null?invites:new JSONArray();repo.clubs("mine",new JSONObject(),(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);button("Tentar novamente",false,this::load);return;}state.setText("");
   JSONObject chosen=null;for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k!=null&&k.optString("id").equals(focus))chosen=k;}
-  if(chosen==null&&rows.length()==1)chosen=rows.optJSONObject(0);
-  if(chosen!=null){club(chosen,rows.length()>1);return;}
+  if(chosen==null&&rows.length()==1&&invitations.length()==0)chosen=rows.optJSONObject(0);
+  if(chosen!=null){club(chosen,rows.length()>1||invitations.length()>0);return;}
   TextView title=text("Clube do jogo do mês",22);title.setTypeface(null,Typeface.BOLD);text("Cada mês, cada pessoa sugere um jogo, o clube vota até o dia 7 e todo mundo joga junto.",13);
+  for(int i=0;i<invitations.length();i++){JSONObject v=invitations.optJSONObject(i);if(v!=null)inviteCard(v);}
   if(rows.length()==0)text("Você ainda não participa de nenhum clube. Crie um e convide seus amigos.",14);
   for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k==null)continue;boolean pending=k.optBoolean("open")&&!voted(k);button(k.optString("nome")+(pending?"  •  vote!":k.optBoolean("open")?"  •  votação aberta":"  •  "+(k.optJSONObject("winner")==null?"jogo escolhido":k.optJSONObject("winner").optString("nome","jogo escolhido"))),false,()->{focus=k.optString("id");club(k,true);});}
-  button("+ Criar clube",true,()->name(null));});}
+  button("+ Criar clube",true,()->name(null));});});}
+ /** Convite pendente: a pessoa só entra no clube depois de aceitar. */
+ private void inviteCard(JSONObject v){String id=v.optString("club_id");LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(12));box.setBackground(AppStyle.shape(box,NativeTheme.soft(c),14));
+  TextView kicker=NativeSheet.text(c,"CONVITE PARA CLUBE",11,NativeTheme.accent(c));kicker.setTypeface(null,Typeface.BOLD);box.addView(kicker);
+  TextView t=NativeSheet.text(c,v.optString("invited_by","Um amigo")+" convidou você para o clube “"+v.optString("nome","Clube")+"”",15,NativeTheme.text(c));t.setTypeface(null,Typeface.BOLD);box.addView(t);int n=v.optInt("members",1);
+  box.addView(NativeSheet.text(c,n+(n==1?" membro":" membros")+" · ao aceitar, você sugere e vota no jogo do mês",12,NativeTheme.muted(c)));
+  LinearLayout actions=new LinearLayout(c);actions.setOrientation(LinearLayout.HORIZONTAL);actions.setPadding(0,dp(8),0,0);
+  Button no=new Button(c);no.setText("Recusar");no.setAllCaps(false);AppStyle.button(no,false);Button yes=new Button(c);yes.setText("Aceitar");yes.setAllCaps(false);AppStyle.button(yes,true);
+  LinearLayout.LayoutParams half=new LinearLayout.LayoutParams(0,-2,1);LinearLayout.LayoutParams half2=new LinearLayout.LayoutParams(0,-2,1);half2.setMargins(dp(8),0,0,0);actions.addView(no,half);actions.addView(yes,half2);box.addView(actions);
+  no.setOnClickListener(x->{if(active()&&!saving)request("decline",data("club_id",id),r->load());});
+  yes.setOnClickListener(x->{if(active()&&!saving)request("accept",data("club_id",id),r->{focus=id;load();});});
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(8),0,dp(4));sheet.body.addView(box,lp);}
  private static boolean voted(JSONObject k){JSONArray s=k.optJSONArray("suggestions");if(s!=null)for(int i=0;i<s.length();i++)if(s.optJSONObject(i)!=null&&s.optJSONObject(i).optBoolean("my_vote"))return true;return false;}
 
  private void name(JSONObject k){reset(k==null?"Novo clube":"Renomear clube");EditText input=NativeSheet.input(c,"Nome do clube",40);if(k!=null)input.setText(k.optString("nome"));sheet.body.addView(input);
@@ -58,6 +70,7 @@ final class FriendClubs {
   TextView title=text(k.optString("nome"),22);title.setTypeface(null,Typeface.BOLD);
   JSONArray members=k.optJSONArray("members");StringBuilder names=new StringBuilder();int count=members==null?0:members.length();for(int i=0;i<Math.min(count,4);i++){if(i>0)names.append(", ");names.append(members.optJSONObject(i).optString("nome","Amigo"));}if(count>4)names.append(" e mais ").append(count-4);
   text("👥 "+count+(count==1?" membro: ":" membros: ")+names,12);
+  JSONArray waiting=k.optJSONArray("pending");if(mine&&waiting!=null&&waiting.length()>0){text("Convites aguardando resposta:",12);for(int i=0;i<waiting.length();i++){JSONObject p=waiting.optJSONObject(i);if(p==null)continue;String pid=p.optString("id");button("✕ Cancelar convite de "+p.optString("nome","Amigo"),false,()->request("cancel_invite",data("club_id",id,"user_id",pid),r->load()));}}
   String month=monthLabel(k.optString("month"));
   if(k.optBoolean("open")){
    List<JSONObject> rows=ranked(k.optJSONArray("suggestions"));int total=0;boolean suggested=false;for(JSONObject s:rows){total+=s.optInt("votes",0);if(s.optBoolean("mine"))suggested=true;}
@@ -103,8 +116,8 @@ final class FriendClubs {
   Runnable render=()->{results.removeAllViews();String q=fold(search.getText().toString());int count=0;for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null||!"jogos".equals(r.optString("categoria"))||!fold(r.optString("nome")).contains(q))continue;if(++count>80)break;Button b=new Button(c);b.setText(r.optString("nome"));b.setAllCaps(false);AppStyle.button(b,false);results.addView(b,new LinearLayout.LayoutParams(-1,-2));b.setOnClickListener(v->{if(!active()||saving)return;focus=k.optString("id");request("suggest",data("club_id",k.optString("id"),"item_id",r.optString("id")),x->load());});}if(count==0)results.addView(NativeSheet.text(c,"Nenhum jogo encontrado.",13,NativeTheme.muted(c)));};
   search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int d){}public void onTextChanged(CharSequence s,int a,int b,int d){}public void afterTextChanged(android.text.Editable e){render.run();}});render.run();
   button("Voltar ao clube",false,()->club(k,false));});}
- private void invite(JSONObject k,int offset){int g=reset("Carregando amigos…");Set<String> taken=new HashSet<>();JSONArray m=k.optJSONArray("members");if(m!=null)for(int i=0;i<m.length();i++)taken.add(m.optJSONObject(i).optString("id"));
-  repo.friends(offset,(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}int shown=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||taken.contains(f.optString("id")))continue;shown++;String fid=f.optString("id");button("+ "+f.optString("nome","Amigo"),false,()->{focus=k.optString("id");request("invite",data("club_id",k.optString("id"),"friend_id",fid),r->load());});}
-   state.setText(shown==0?"Nenhum amigo disponível nesta página.":"Escolha quem vai entrar no clube.");if(offset>0)button("Anteriores",false,()->invite(k,Math.max(0,offset-50)));if(rows.length()==50)button("Próximos",false,()->invite(k,offset+50));button("Voltar ao clube",false,()->club(k,false));});}
+ private void invite(JSONObject k,int offset){int g=reset("Carregando amigos…");Set<String> taken=new HashSet<>();JSONArray m=k.optJSONArray("members");if(m!=null)for(int i=0;i<m.length();i++)taken.add(m.optJSONObject(i).optString("id"));JSONArray pend=k.optJSONArray("pending");if(pend!=null)for(int i=0;i<pend.length();i++)taken.add(pend.optJSONObject(i).optString("id"));
+  repo.friends(offset,(rows,error)->{if(!active()||g!=generation)return;if(error!=null){state.setText(error);return;}int shown=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||taken.contains(f.optString("id")))continue;shown++;String fid=f.optString("id");button("+ "+f.optString("nome","Amigo"),false,()->{focus=k.optString("id");request("invite",data("club_id",k.optString("id"),"friend_id",fid),r->{android.widget.Toast.makeText(c,"Convite enviado. A pessoa entra no clube quando aceitar.",android.widget.Toast.LENGTH_LONG).show();load();});});}
+   state.setText(shown==0?"Nenhum amigo disponível nesta página.":"Escolha quem você quer convidar. A pessoa recebe um convite e entra no clube se aceitar.");if(offset>0)button("Anteriores",false,()->invite(k,Math.max(0,offset-50)));if(rows.length()==50)button("Próximos",false,()->invite(k,offset+50));button("Voltar ao clube",false,()->club(k,false));});}
  private void confirm(String title,String message,Runnable action){new android.app.AlertDialog.Builder(c).setTitle(title).setMessage(message).setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",(d,w)->{if(active())action.run();}).show();}
 }

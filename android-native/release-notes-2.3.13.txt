@@ -1,0 +1,4 @@
+BatCaverna 2.3.13
+
+- Notificações vêm ativadas por padrão. Na primeira abertura depois de entrar, o Android pede a permissão de notificações; dá para desligar a qualquer momento em Configurações › Notificações.
+- Clube do mês: convidar um amigo agora envia um convite. A pessoa só entra no clube depois de aceitar e também pode recusar. Quem criou o clube vê os convites pendentes e pode cancelá-los.
