@@ -73,3 +73,8 @@
 .club-pending-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px dashed var(--line);border-radius:999px;font-size:13px}
 .club-pending-chip .club-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover}
 @media(max-width:700px){.club-invite-card{grid-template-columns:40px minmax(0,1fr)}.club-invite-card footer{grid-column:1/-1}.club-invite-card footer button{flex:1}}
+.club-member-rows{display:grid;gap:8px}
+.club-member-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.club-member-row img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.club-member-row span{display:grid;min-width:0}.club-member-row b{overflow-wrap:anywhere}.club-member-row small{color:var(--muted);font-size:12px}
+.clubs-overlay .list-invite-rows .club-member-row button{display:inline-flex;grid-template-columns:none;width:auto;padding:8px 14px;border-radius:10px}

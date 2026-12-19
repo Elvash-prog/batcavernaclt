@@ -1,0 +1,4 @@
+BatCaverna 2.3.14
+
+- Clube do mês: "Sair do clube" fica no topo da tela do clube, fácil de achar. Quem criou o clube ganhou "Membros do clube" para remover alguém, com confirmação.
+- Pedidos de amizade: o aviso agora diz "quer ser seu amigo".
