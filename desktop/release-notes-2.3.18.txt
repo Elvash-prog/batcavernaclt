@@ -1,0 +1,3 @@
+BatCaverna 2.3.18
+
+- Denúncia: a janela de denúncia ficou organizada. Cada motivo é um botão com o texto ao lado, em duas colunas, e o motivo escolhido fica destacado.

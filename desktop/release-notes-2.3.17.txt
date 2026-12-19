@@ -1,5 +1,0 @@
-BatCaverna 2.3.17
-
-- Denunciar: perfis de amigos, publicações do feed Social e mensagens (conversas e grupos) agora têm "Denunciar". Você escolhe o motivo, pode explicar em poucas palavras e a denúncia chega à equipe sem revelar quem denunciou.
-- Bloquear: o perfil do amigo tem "Bloquear", e a denúncia pode bloquear a pessoa junto. Quem foi bloqueado deixa de ser seu amigo e não fala mais com você.
-- Configurações › Privacidade mostra a lista de usuários bloqueados, com "Desbloquear".

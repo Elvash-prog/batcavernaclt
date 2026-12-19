@@ -1,8 +1,12 @@
 /* Denúncias e bloqueios */
-.safety-report .safety-reasons{border:0;margin:6px 0;padding:0;display:grid;gap:6px}
-.safety-report .safety-reasons legend{font-weight:600;margin-bottom:4px}
-.safety-report .safety-reasons label,.safety-report .safety-block{display:flex;align-items:center;gap:8px;cursor:pointer}
-.safety-report textarea{width:100%;resize:vertical}
+.journey-dialog-form.safety-report .safety-reasons{border:0;margin:4px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.journey-dialog-form.safety-report .safety-reasons legend{font-weight:700;margin-bottom:8px;padding:0;color:var(--text);font-size:13px}
+.journey-dialog-form.safety-report .safety-reasons label,.journey-dialog-form.safety-report label.safety-block{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);font-size:13px;line-height:1.3;text-align:left}
+.journey-dialog-form.safety-report .safety-reasons label{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.journey-dialog-form.safety-report .safety-reasons label:hover{border-color:var(--accent,#7c5cff)}
+.journey-dialog-form.safety-report .safety-reasons label:has(input:checked){border-color:var(--accent,#7c5cff);background:color-mix(in srgb,var(--accent,#7c5cff) 14%,var(--bg))}
+.journey-dialog-form.safety-report input[type=radio],.journey-dialog-form.safety-report input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;padding:0;accent-color:var(--accent,#7c5cff)}
+.journey-dialog-form.safety-report textarea{resize:vertical}
 .game-feed-card header .game-feed-report{margin-left:auto;opacity:.7;font-size:12px}
 .game-feed-card header .game-feed-report:hover{opacity:1}
 .friend-safety{display:flex;gap:14px;margin-top:8px;font-size:12px}
@@ -10,3 +14,4 @@
 .friend-safety .danger-link{color:var(--danger,#ff6b81)}
 .safety-blocked-rows{display:grid;gap:6px;margin-top:10px}
 .safety-blocked{display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media (max-width:560px){.journey-dialog-form.safety-report .safety-reasons{grid-template-columns:1fr}}
