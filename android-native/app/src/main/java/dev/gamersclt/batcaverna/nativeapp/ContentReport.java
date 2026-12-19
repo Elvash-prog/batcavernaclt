@@ -29,13 +29,13 @@ final class ContentReport {
   NativeSheet sheet=new NativeSheet(c,title(kind));
   TextView intro=NativeSheet.text(c,"A denúncia é anônima: "+who+" não fica sabendo quem denunciou. A equipe da BatCaverna analisa e pode remover o conteúdo ou a conta.",13,NativeTheme.muted(c));sheet.body.addView(intro);
   RadioGroup reasons=new RadioGroup(c);reasons.setTag("report-reasons");int pad=NativeSheet.dp(c,4);reasons.setPadding(0,pad*2,0,pad*2);
-  for(int i=0;i<LABELS.length;i++){RadioButton r=new RadioButton(c);r.setId(1000+i);r.setText(LABELS[i]);r.setTextColor(NativeTheme.text(c));r.setTextSize(15);r.setPadding(pad,pad*2,pad,pad*2);reasons.addView(r);}
+  for(int i=0;i<LABELS.length;i++){RadioButton r=new RadioButton(c);r.setId(android.view.View.generateViewId());r.setText(LABELS[i]);r.setTextColor(NativeTheme.text(c));r.setTextSize(15);r.setPadding(pad,pad*2,pad,pad*2);reasons.addView(r);}
   sheet.body.addView(reasons);
   EditText details=NativeSheet.input(c,"Detalhes (opcional)",500);details.setTag("report-details");sheet.body.addView(details);
   CheckBox block=new CheckBox(c);block.setTag("report-block");block.setText("Bloquear "+who+" também");block.setTextColor(NativeTheme.text(c));sheet.body.addView(block);
   TextView state=NativeSheet.text(c,"",13,NativeTheme.muted(c));sheet.body.addView(state);
   Button send=new Button(c);send.setTag("report-send");send.setText("Enviar denúncia");send.setAllCaps(false);AppStyle.button(send,true);sheet.body.addView(send);
-  send.setOnClickListener(v->{int chosen=reasons.getCheckedRadioButtonId()-1000;if(chosen<0||chosen>=REASONS.length){state.setText("Escolha um motivo.");return;}
+  send.setOnClickListener(v->{int chosen=-1;for(int i=0;i<reasons.getChildCount();i++)if(((RadioButton)reasons.getChildAt(i)).isChecked())chosen=i;if(chosen<0||chosen>=REASONS.length){state.setText("Escolha um motivo.");return;}
    send.setEnabled(false);sheet.busy(true);state.setText("Enviando…");AccountRepository repo=new AccountRepository(c);
    repo.report(kind,target,REASONS[chosen],details.getText().toString().trim(),(rows,error)->{
     if(error!=null){sheet.busy(false);send.setEnabled(true);state.setText(error);return;}
