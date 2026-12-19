@@ -35,8 +35,8 @@ final class SettingsSheet {
    SettingsUi.row(c,profile,hidden?"👁":"🙈",hidden?"Mostrar fundo neste aparelho":"Ocultar fundo neste aparelho",null,null,false,()->{p.edit().putBoolean("hide_background",!p.getBoolean("hide_background",false)).apply();sheet.dialog.dismiss();((MainActivity)c).openProfile();});}
   if(tab==2){SettingsUi.header(c,panel,"Notificações","Alertas de mensagens e atividades dos amigos.");
    LinearLayout device=SettingsUi.card(c,panel,"Neste aparelho");
-   Switch alerts=new Switch(c);alerts.setChecked(p.getBoolean("native_alerts",true)&&((MainActivity)c).notificationsAllowed());alerts.setTag("settings-alerts");
-   alerts.setOnCheckedChangeListener((b,on)->{MainActivity a=(MainActivity)c;if(on&&p.getBoolean("native_alerts",true)&&!a.notificationsAllowed()){a.askNotificationPermission(true);panel.post(()->render(c,panel,tab,sheet));}else if(on!=p.getBoolean("native_alerts",true)){a.toggleNotifications();panel.post(()->render(c,panel,tab,sheet));}});
+   Switch alerts=new Switch(c);alerts.setChecked(p.getBoolean("native_alerts",true)&&MainActivity.notificationsAllowed(c));alerts.setTag("settings-alerts");
+   alerts.setOnCheckedChangeListener((b,on)->{if(!(c instanceof MainActivity))return;MainActivity a=(MainActivity)c;if(on&&p.getBoolean("native_alerts",true)&&!a.notificationsAllowed()){a.askNotificationPermission(true);panel.post(()->render(c,panel,tab,sheet));}else if(on!=p.getBoolean("native_alerts",true)){a.toggleNotifications();panel.post(()->render(c,panel,tab,sheet));}});
    SettingsUi.switchRow(c,device,"🔔","Alertas no aparelho",com.google.firebase.FirebaseApp.getApps(c).isEmpty()?"Alertas indisponíveis neste aparelho.":p.getString("push_status","Alertas disponíveis neste aparelho."),alerts);
    SettingsUi.toggle(c,device,"💬","Atualizar conversas automaticamente","Busca mensagens novas enquanto o app está aberto.","chat_sync",true);
    LinearLayout account=SettingsUi.card(c,panel,"Na sua conta");

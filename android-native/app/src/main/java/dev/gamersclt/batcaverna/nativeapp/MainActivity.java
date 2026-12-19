@@ -12,7 +12,8 @@ public final class MainActivity extends Activity {
     public interface ImageCallback {void accept(android.net.Uri uri);}
     private int notificationRequest;private HomeView home;private NativeAlerts alerts;private LoginView login;
  /** Alertas vêm ligados por padrão; no Android 13+ o sistema ainda precisa da permissão de notificação. */
- public boolean notificationsAllowed(){return Build.VERSION.SDK_INT<33||checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED;}
+ public boolean notificationsAllowed(){return notificationsAllowed(this);}
+ static boolean notificationsAllowed(android.content.Context c){return Build.VERSION.SDK_INT<33||c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED;}
  public void askNotificationPermission(boolean fromSettings){if(notificationsAllowed())return;SharedPreferences p=SessionPreferences.get(this);boolean asked=p.getBoolean("notification_permission_asked",false);
   if(!asked||shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS)){p.edit().putBoolean("notification_permission_asked",true).apply();requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},91);}
   else if(fromSettings){try{startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));}catch(RuntimeException ignored){}}}
