@@ -47,10 +47,69 @@ Exclusão de conta (campo "URL para exclusão de conta" da Play Console): https:
 - Imagem de destaque 1024×500: `divulgacao/feature-graphic-1024x500.png`
 - Capturas do celular (de 2 a 8, retrato): prontas em `divulgacao/android/` (login, início, biblioteca, conquistas, perfil, feed, widgets e amigos), feitas com dados de demonstração.
 
+## Segurança dos dados (formulário da Play Console)
+
+Respostas levantadas do código e da política de privacidade. "Coletado" no sentido do Google = sai do aparelho.
+
+**Perguntas gerais**
+- O app coleta ou compartilha algum dos tipos de dados exigidos? **Sim**
+- Todos os dados são criptografados em trânsito? **Sim** (tudo vai por HTTPS)
+- Os usuários podem pedir a exclusão dos dados? **Sim**: no app (Configurações › Conta › Excluir conta) e pela URL de exclusão acima.
+- Formas de criar conta: **nome de usuário/e-mail e senha**.
+
+**Dados compartilhados com terceiros:** **nenhum**. Supabase, Firebase e os serviços de catálogo agem como prestadores de serviço do app, o que o Google não conta como compartilhamento. Publicações que a própria pessoa faz para outros usuários também não contam.
+
+**Dados coletados**
+
+| Categoria › tipo | Coletado | Obrigatório? | Finalidades |
+|---|---|---|---|
+| Informações pessoais › Nome | Sim | Obrigatório | Funcionalidade do app; Gerenciamento da conta |
+| Informações pessoais › Endereço de e-mail | Sim | Obrigatório | Funcionalidade do app; Gerenciamento da conta; Comunicações do desenvolvedor (e-mails de conta) |
+| Informações pessoais › IDs de usuário | Sim | Obrigatório | Funcionalidade do app; Gerenciamento da conta |
+| Fotos e vídeos › Fotos | Sim | Opcional | Funcionalidade do app (avatar, capa do perfil, imagens no chat e no feed) |
+| Fotos e vídeos › Vídeos | Sim | Opcional | Funcionalidade do app (vídeos nas publicações) |
+| Mensagens › Outras mensagens no app | Sim | Opcional | Funcionalidade do app (conversas entre amigos) |
+| Atividade no app › Outro conteúdo gerado pelo usuário | Sim | Obrigatório | Funcionalidade do app (biblioteca, notas, listas, publicações, comentários) |
+| Atividade no app › Outras ações | Sim | Opcional | Funcionalidade do app (progresso, horas e conquistas da Steam/RetroAchievements, reações, votos do clube) |
+| Atividade no app › Histórico de pesquisa no app | Sim, **processado de forma temporária** | Obrigatório | Funcionalidade do app (busca no catálogo; o termo buscado não é guardado) |
+| Informações e desempenho do app › Registros de falhas | Sim | Obrigatório | Análise (correção de erros; apagados após 30 dias) |
+| Informações e desempenho do app › Diagnóstico | Sim | Obrigatório | Análise |
+| IDs do dispositivo ou outros IDs | Sim | Opcional | Funcionalidade do app (token de notificações do Firebase) |
+
+**Não coletados:** local, informações financeiras, saúde e fitness, contatos, agenda, arquivos e documentos, áudio, histórico de navegação na Web, apps instalados (a detecção de jogos é só no Windows).
+
+Nenhum dado é usado para publicidade ou marketing nem vendido.
+
+## Classificação do conteúdo (questionário IARC)
+
+- E-mail de contato: batcavernaclts@gmail.com
+- Categoria: **Todos os outros tipos de app** (não é jogo nem loja). Se aparecer "Social ou comunicação", escolha essa.
+- Violência, sexo, linguagem imprópria, drogas, apostas: **Não** no conteúdo do próprio app. As capas vêm de catálogos de jogos e filmes, e capas adultas ficam escondidas por padrão.
+- Os usuários interagem ou trocam conteúdo? **Sim** (chat, feed, comentários e imagens).
+- O app compartilha a localização do usuário? **Não**
+- O app permite compras digitais? **Não**
+- O app permite acesso irrestrito à internet (navegador)? **Não**
+
+Resultado esperado: classificação livre a 12 anos, com o aviso "Usuários interagem".
+
+## Público-alvo
+
+- Faixas etárias: **18 anos ou mais** (ou 16+). Não marque menores de 13: o app não tem fluxo para crianças, e marcar essa faixa ativa regras extras (Famílias).
+- O app pode atrair crianças sem querer? **Não**
+
+## Teste fechado (contas pessoais novas)
+
+- Mínimo de **12 testadores** inscritos por **14 dias seguidos** antes de pedir a produção.
+- Crie uma faixa "Teste fechado", adicione a lista de e-mails (ou um Grupo do Google) e mande o link de inscrição.
+- Cada pessoa precisa aceitar pelo link, instalar pela Play Store e usar o app de vez em quando. Ninguém deve sair da lista antes dos 14 dias.
+
+## Verificação de desenvolvedor (APK do site)
+
+Desde 30/09/2026, celulares certificados no Brasil só instalam apps de desenvolvedores verificados. A conta da Play Console verificada já conta como desenvolvedor verificado; depois falta registrar o app do site (nome do pacote e chave de assinatura) para o APK continuar instalável.
+
 ## O que conferir antes de enviar
-- Segurança dos dados: o app guarda e-mail, nome de perfil, foto, biblioteca, mensagens entre amigos e, se a pessoa conectar, os dados da Steam e do RetroAchievements. Nada é vendido nem usado para anúncio.
-- Classificação indicativa: o app tem chat entre amigos e capas que podem ser marcadas como adultas (escondidas por padrão).
-- Conta de teste para a revisão do Google: crie uma só para isso.
+- Conta de teste para a revisão do Google: crie uma só para isso e informe em "Acesso ao app".
+- Conteúdo gerado pelo usuário: desde o Android 2.3.15 dá para denunciar perfis, publicações, comentários, atividades do feed e mensagens (com motivo), e bloquear pessoas pelo perfil ou junto com a denúncia. As denúncias ficam na tabela `clt_reports` e avisam os administradores na central de notificações. No questionário de classificação, responda que há moderação e ferramentas de denúncia e bloqueio.
 
 ## Como publicar
 1. Crie a conta de desenvolvedor em play.google.com/console (taxa única de 25 dólares).

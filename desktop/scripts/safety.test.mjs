@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import '../src/safety.js';
+const m=globalThis.BatSafetyModel;
+test('only valid content from other people can be reported',()=>{assert.equal(m.canReport('feed','8000','friend','me'),true);assert.equal(m.canReport('user','abc-1','abc-1','me'),true);assert.equal(m.canReport('feed','8000','me','me'),false);assert.equal(m.canReport('photo','1','friend','me'),false);assert.equal(m.canReport('feed','../x','friend','me'),false);assert.equal(m.canReport('message','m1','','me'),false);});
+test('titles and reasons match the server',()=>{assert.equal(m.title('user'),'Denunciar perfil');assert.equal(m.title('group_message'),'Denunciar mensagem');assert.equal(m.title('feed'),'Denunciar publicação');assert.deepEqual(m.REASONS.map(r=>r[0]),['spam','ofensivo','sexual','violencia','golpe','outro']);assert.deepEqual(m.KINDS,['user','post','comment','message','group_message','feed']);});

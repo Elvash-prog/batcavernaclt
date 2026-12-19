@@ -49,7 +49,7 @@
   panel.querySelector('.settings-section-links')?.remove();
   badges(panel);
   if(tab==='notifications')await categories(panel);
-  if(tab==='privacy')publicLink(panel);
+  if(tab==='privacy'){publicLink(panel);void window.BatSafety?.blockedRow(panel);}
   if(tab==='app')widgetRow(panel);
   return panel;
  }

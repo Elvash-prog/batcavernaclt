@@ -41,6 +41,8 @@
   if(now&&info&&!card.querySelector('.friend-now-pill')){const pill=document.createElement('span');pill.className='friend-now-pill';pill.innerHTML=uiLineIcon('gamepad')+' '+esc(now.nome);info.after(pill)}
   document.querySelector('#profileOverview .friend-current-game')?.remove();
   const spot=spotlight(rows);if(spot){card.after(spot);if(typeof hydrateCovers==='function')hydrateCovers(spot)}
+  if(window.BatSafety&&!card.querySelector('.friend-safety')){const name=(card.querySelector('.profile-info h1,.profile-info h2,.profile-info strong')?.textContent||'').trim(),safety=document.createElement('div');safety.className='friend-safety';safety.innerHTML='<button type="button" class="link-button" data-friend-report>Denunciar perfil</button><button type="button" class="link-button danger-link" data-friend-block>Bloquear</button>';(card.querySelector('.profile-info')||card).append(safety);
+   const friend=String(userId);safety.querySelector('[data-friend-report]').onclick=()=>window.BatSafety.report('user',friend,friend,name);safety.querySelector('[data-friend-block]').onclick=()=>window.BatSafety.block(friend,name,()=>{state.profileUser=null;navigate('friends')});}
   }catch(err){window.batcavernaFriendProfileError=String(err&&err.stack||err);console.error('Perfil do amigo',err)}
   return result;
  };
