@@ -1,0 +1,4 @@
+Caverna dos CLTs 1.1.1
+
+- A escolha de idioma fica no topo de Configurações > Aparência e aparece na busca das configurações.
+- Mais textos traduzidos para inglês, incluindo status, missões, temporadas e avisos do clube.

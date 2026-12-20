@@ -4,7 +4,7 @@
  if(typeof renderSettings!=='function'||typeof document==='undefined')return;
  const TABS=[
   ['account','Conta','Acesso, e-mail, perfil e sessão'],
-  ['appearance','Aparência','Tema, cores, fonte, capas e tamanho da interface'],
+  ['appearance','Aparência','Idioma, tema, cores, fonte, capas e tamanho da interface'],
   ['notifications','Notificações','O que chega no sino, no Windows e no celular'],
   ['privacy','Privacidade e backup','Dados da conta, bloqueios e cópia da coleção'],
   ['integrations','Integrações','Contas de jogos e serviços que alimentam a coleção'],
@@ -58,7 +58,7 @@
  function languageRow(panel){
   const row=document.createElement('div');row.className='settings-row settings-v4-language';
   const lang=window.batI18n?.lang==='en'?'en':'pt';
-  row.innerHTML=`<div><strong>Idioma <span class="settings-v4-scope pc">Neste PC</span></strong><small>O app reinicia para aplicar. As descrições dos jogos continuam em português.</small></div><select data-language aria-label="Idioma" data-i18n-skip><option value="pt"${lang==='pt'?' selected':''}>Português (Brasil)</option><option value="en"${lang==='en'?' selected':''}>English</option></select>`;
+  row.innerHTML=`<div><strong>Idioma · Language <span class="settings-v4-scope pc">Neste PC</span></strong><small>O app reinicia para aplicar. As descrições dos jogos continuam em português.</small></div><select data-language aria-label="Idioma" data-i18n-skip><option value="pt"${lang==='pt'?' selected':''}>Português (Brasil)</option><option value="en"${lang==='en'?' selected':''}>English</option></select>`;
   panel.prepend(row);
   row.querySelector('[data-language]').addEventListener('change',e=>window.batI18n?.set(e.target.value));
  }
