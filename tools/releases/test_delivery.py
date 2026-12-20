@@ -85,6 +85,13 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(d.choose(f.rows, 'windows')['tag_name'], 'desktop-v0.17.113')
         self.assertEqual(d.choose(f.rows, 'android')['tag_name'], 'android-v1.7.58')
 
+    def test_legacy_one_x_tags_rank_below_the_official_line(self):
+        rows = [{'id': 1, 'tag_name': 'android-v1.7.61', 'published_at': '2025-06-01T00:00:00Z'},
+                {'id': 2, 'tag_name': 'android-v2.3.17', 'published_at': '2026-12-01T00:00:00Z'},
+                {'id': 3, 'tag_name': 'android-v1.0.0', 'published_at': '2026-12-20T11:19:49Z'}]
+        self.assertEqual(d.choose(rows, 'android')['tag_name'], 'android-v1.0.0')
+        self.assertEqual(d.choose(rows[:2], 'android')['tag_name'], 'android-v2.3.17')
+
     def test_verified_delivery_repairs_channel_and_updates_only_download_cards(self):
         f = Fixture()
         report, document = d.prepare(f, IDS, DOC)

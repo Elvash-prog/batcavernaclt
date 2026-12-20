@@ -17,6 +17,8 @@ import urllib.request
 SITE = 'https://batcavernaclt.gamersclt.workers.dev/'
 VERSION = r'(\d+\.\d+\.\d+)'
 OFFICIAL_MAJOR = 1
+# Old 1.x tags (2025 numbering) were published before the official line began.
+OFFICIAL_SINCE = '2026-12-20'
 PREFIX = {'windows': 'desktop-v', 'android': 'android-v'}
 
 
@@ -142,7 +144,11 @@ def choose(releases, platform):
     for release in releases:
         match = re.fullmatch(re.escape(PREFIX[platform]) + VERSION, release.get('tag_name', ''))
         if match and not release.get('draft') and not release.get('prerelease'):
-            candidates.append((version(match[1]), release))
+            rank = version(match[1])
+            published = release.get('published_at') or release.get('created_at') or ''
+            if rank[0] and published[:10] < OFFICIAL_SINCE:
+                rank = (0,) + rank[1:]
+            candidates.append((rank, release))
     require(bool(candidates), f'No stable {platform} release was found')
     # A newer incomplete publication must fail verification, never downgrade the site.
     return max(candidates, key=lambda value: value[0])[1]
