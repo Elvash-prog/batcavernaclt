@@ -102,3 +102,4 @@
 .club-award-recent{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .club-award-recent li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center}
 .club-award-recent i{font-style:normal;text-align:center}.club-award-recent span{display:grid;min-width:0}.club-award-recent small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.clubs-page .club-progress-panel .club-replay-actions{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.club-replay-actions button{padding:4px 10px;font-size:12px;min-height:0}
