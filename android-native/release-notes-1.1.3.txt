@@ -1,0 +1,4 @@
+Caverna dos CLTs 1.1.3
+
+- Clube do mês: o jogo escolhido conta só o progresso feito depois da escolha. Quem já tinha zerado começa do zero no clube, com as horas jogadas a partir daí.
+- Novos botões "Zerei de novo" e "Platinei de novo" para registrar no clube quando terminar o jogo outra vez.

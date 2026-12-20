@@ -8,7 +8,7 @@
  /** Situação de um membro no jogo escolhido. */
  function stage(row){if(!row||!row.has)return 'missing';const s=fold(row.status);if(/platin|100/.test(s))return 'platinum';if(/zerad|finaliz|conclu|terminad/.test(s))return 'finished';if(/jogando|playing|andamento|progresso/.test(s))return 'playing';return 'library';}
  const STAGE_LABEL={platinum:'🏆 Platinou',finished:'✅ Zerou',playing:'🎮 Jogando',library:'📚 Na biblioteca',missing:'Ainda não tem'};
- function stageLabel(row){return STAGE_LABEL[stage(row)];}
+ function stageLabel(row){const st=stage(row);return row&&row.replay&&st==='playing'?'🔁 Rejogando':STAGE_LABEL[st];}
  /** Resumo do progresso coletivo. */
  function summary(progress){const rows=Array.isArray(progress)?progress:[];const out={total:rows.length,has:0,playing:0,done:0,hours:0};for(const r of rows){const s=stage(r);if(s!=='missing')out.has++;if(s==='playing')out.playing++;if(s==='finished'||s==='platinum')out.done++;const h=Number(r&&r.horas);if(Number.isFinite(h)&&h>0)out.hours+=h;}out.hours=Math.round(out.hours*10)/10;return out;}
  /** Sugestões ordenadas por votos (empate: ordem de chegada) e a líder atual. */
