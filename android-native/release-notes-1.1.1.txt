@@ -1,0 +1,3 @@
+Caverna dos CLTs 1.1.1
+
+- A escolha de idioma fica no topo de Configurações > Aparência e aparece na busca das configurações.

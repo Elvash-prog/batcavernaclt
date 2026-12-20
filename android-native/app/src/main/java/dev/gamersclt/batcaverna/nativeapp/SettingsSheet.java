@@ -18,11 +18,12 @@ final class SettingsSheet {
    SettingsUi.row(c,session,"↪","Sair da conta",null,null,true,()->{sheet.dialog.dismiss();((MainActivity)c).logout();});
    SettingsUi.row(c,session,"🚫","Excluir conta","Apaga a conta, a biblioteca, as listas e as conversas.",null,true,()->confirmDelete(c,sheet)).setTag("settings-delete-account");}
   if(tab==1){SettingsUi.header(c,panel,"Aparência","Tema, letras e como as capas aparecem.");
+   // Idioma (neste aparelho) no topo de Aparência; o app recarrega e as descrições dos jogos continuam em português.
+   LinearLayout langCard=SettingsUi.card(c,panel,"Idioma · Language");
+   android.view.View language=SettingsUi.row(c,langCard,"🌐","Idioma · Language","O app reinicia para aplicar. As descrições dos jogos continuam em português.",I18n.english(c)?"English":"Português (Brasil)",false,()->{I18n.set(c,!I18n.english(c));sheet.dialog.dismiss();if(c instanceof android.app.Activity)((android.app.Activity)c).recreate();});language.setTag("settings-language");
    panel.addView(themeStrip(c,panel,sheet));
    LinearLayout look=SettingsUi.card(c,panel,"Visual");
    android.view.View themes=SettingsUi.row(c,look,"🎨","Tema",null,NativeTheme.LABELS[NativeTheme.index(c)],false,()->render(c,panel,8,sheet));themes.setTag("settings-themes-link");
-   // Idioma (neste aparelho): o app recarrega a tela; descrições dos jogos continuam em português.
-   android.view.View language=SettingsUi.row(c,look,"🌐","Idioma","O app reinicia para aplicar. As descrições dos jogos continuam em português.",I18n.english(c)?"English":"Português (Brasil)",false,()->{I18n.set(c,!I18n.english(c));sheet.dialog.dismiss();if(c instanceof android.app.Activity)((android.app.Activity)c).recreate();});language.setTag("settings-language");
    Switch scene=new Switch(c);scene.setTag("settings-theme-scene");scene.setChecked(ThemeScene.enabled(c));scene.setOnCheckedChangeListener((b,on)->{if(on==ThemeScene.enabled(c))return;p.edit().putBoolean(ThemeScene.PREF,on).apply();sheet.dialog.dismiss();if(c instanceof MainActivity)((MainActivity)c).applyTheme();});
    SettingsUi.switchRow(c,look,"🏞","Paisagem do tema","Um desenho de fundo que muda com cada tema.",scene);
    FontPreferences.controls(c,SettingsUi.content(c,look));

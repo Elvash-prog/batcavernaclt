@@ -4202,5 +4202,10 @@
  "{}, {} de setembro": "{}, September {}",
  "{}, {} de outubro": "{}, October {}",
  "{}, {} de novembro": "{}, November {}",
- "{}, {} de dezembro": "{}, December {}"
+ "{}, {} de dezembro": "{}, December {}",
+ "Idioma, tema, cores, capas e tamanho da interface.": "Language, theme, colors, covers and interface size.",
+ "Idioma, tema, cores, fonte, capas e tamanho da interface": "Language, theme, colors, font, covers and interface size",
+ "Idioma, tema, fontes, capas e imagens do perfil.": "Language, theme, fonts, covers and profile images.",
+ "Idioma · Language": "Idioma · Language",
+ "IDIOMA · LANGUAGE": "IDIOMA · LANGUAGE"
 }
