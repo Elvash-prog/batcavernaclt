@@ -32,11 +32,11 @@ final class CollectionBackup {
   if(f.length()>0||!row.isEmpty()){row.add(f.toString());rows.add(row);}
   List<List<String>> out=new ArrayList<>();for(List<String> r:rows){boolean any=false;for(String v:r)if(!v.trim().isEmpty())any=true;if(any)out.add(r);}return out;
  }
- /** Lê um backup .json do BatCaverna ou a planilha .csv exportada por ele. */
+ /** Lê um backup .json da Caverna dos CLTs ou a planilha .csv exportada por ele. */
  static JSONArray parse(String text,String name)throws IOException{
   String t=text==null?"":text.trim();if(t.startsWith("\uFEFF"))t=t.substring(1);JSONArray src=new JSONArray();
   try{
-   if(name.toLowerCase(Locale.ROOT).endsWith(".json")||t.startsWith("{")||t.startsWith("[")){Object v=new JSONTokener(t).nextValue();if(v instanceof JSONArray)src=(JSONArray)v;else if(v instanceof JSONObject&&((JSONObject)v).optJSONArray("items")!=null)src=((JSONObject)v).optJSONArray("items");else throw new IOException("Este arquivo não é um backup do BatCaverna.");}
+   if(name.toLowerCase(Locale.ROOT).endsWith(".json")||t.startsWith("{")||t.startsWith("[")){Object v=new JSONTokener(t).nextValue();if(v instanceof JSONArray)src=(JSONArray)v;else if(v instanceof JSONObject&&((JSONObject)v).optJSONArray("items")!=null)src=((JSONObject)v).optJSONArray("items");else throw new IOException("Este arquivo não é um backup da Caverna dos CLTs.");}
    else{List<List<String>> rows=parseCsv(t);if(rows.size()<2)throw new IOException("A planilha está vazia.");Map<String,String> byHeader=new HashMap<>();for(int i=0;i<FIELDS.length;i++){byHeader.put(norm(HEADERS[i]),FIELDS[i]);byHeader.put(FIELDS[i],FIELDS[i]);}
     List<String> keys=new ArrayList<>();for(String h:rows.get(0)){String k=byHeader.get(norm(h));keys.add(k==null?"":k);}if(!keys.contains("nome")||!keys.contains("categoria"))throw new IOException("A planilha precisa das colunas Categoria e Nome.");
     for(int r=1;r<rows.size();r++){JSONObject o=new JSONObject();List<String> row=rows.get(r);for(int i=0;i<keys.size()&&i<row.size();i++)if(!keys.get(i).isEmpty()&&!row.get(i).isEmpty())o.put(keys.get(i),row.get(i));src.put(o);}}
@@ -68,7 +68,7 @@ final class CollectionBackup {
  private static void enable(Button[] all,boolean on){for(Button b:all)b.setEnabled(on);}
  private static void export(MainActivity a,boolean json,TextView status,Button[] all){
   String stamp=new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",Locale.ROOT).format(new Date());
-  a.chooseBackupDestination(json?"application/json":"text/csv","BatCaverna-Colecao-"+stamp+(json?".json":".csv"),uri->{enable(all,false);status.setText("Preparando sua coleção…");
+  a.chooseBackupDestination(json?"application/json":"text/csv","Caverna-dos-CLTs-Colecao-"+stamp+(json?".json":".csv"),uri->{enable(all,false);status.setText("Preparando sua coleção…");
    new AccountRepository(a).exportLibrary((rows,error)->{if(error!=null){enable(all,true);status.setText(error);return;}
     new Thread(()->{String msg;try{String iso=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ",Locale.ROOT).format(new Date());byte[] body=(json?toJson(rows,iso):"\uFEFF"+toCsv(rows)).getBytes(StandardCharsets.UTF_8);
       try(OutputStream o=a.getContentResolver().openOutputStream(uri)){if(o==null)throw new IOException("sem destino");o.write(body);}msg=rows.length()+" títulos exportados.";}

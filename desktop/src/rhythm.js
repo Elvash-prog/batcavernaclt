@@ -78,7 +78,7 @@
   const weeks=Array.isArray(data?.weeks)?data.weeks:[],total=data?.years?.[String(year)]?.hours||0,any=weeks.some(w=>Number(w.hours)>0)||total>0;
   return `<article class="rhythm-card rhythm-hours"><header><small>HORAS NO PC</small><b>${esc(fmt(total))}</b><span>em ${year}</span></header>
    ${weeks.length?chart(weeks):''}
-   ${any?'':'<p class="rhythm-hint">Abra seus jogos de PC com o BatCaverna aberto: o tempo é registrado sozinho.</p>'}</article>`;
+   ${any?'':'<p class="rhythm-hint">Abra seus jogos de PC com a Caverna dos CLTs aberta: o tempo é registrado sozinho.</p>'}</article>`;
  }
  function turnCard(t){
   const goalLine=t.prevGoal?(t.hit?`Meta de ${t.prevGoal} batida! 🎉`:`A meta era ${t.prevGoal}.`):'';

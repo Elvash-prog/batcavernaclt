@@ -69,6 +69,11 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
    let target=safe_id(ident)?;let details:String=input["details"].as_str().unwrap_or("").trim().chars().take(500).collect();
    rpc(&state.client,"clt_report",json!({"p_kind":kind,"p_target":target,"p_reason":reason,"p_details":if details.is_empty(){Value::Null}else{Value::String(details)}}),token).await
  },
+ "rules"=>{
+   let action=input["action"].as_str().unwrap_or("status");
+   if !matches!(action,"status"|"accept"){return Err("Ação inválida.".into());}
+   rpc(&state.client,"clt_rules",json!({"p_action":action}),token).await
+ },
  "reports_admin"=>{
    let action=input["action"].as_str().unwrap_or("");
    if !matches!(action,"is_admin"|"list"|"set_status"|"remove_content"){return Err("Operação de denúncias não permitida.".into());}

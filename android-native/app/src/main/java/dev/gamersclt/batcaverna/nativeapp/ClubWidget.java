@@ -11,7 +11,7 @@ public final class ClubWidget extends SocialWidgets.Base {
  static void draw(Context c){
   int[] ids=SocialWidgets.ids(c,ClubWidget.class);if(ids.length==0)return;AppWidgetManager manager=AppWidgetManager.getInstance(c);
   JSONObject s=SocialWidgets.cached(c);SocialWidgets.Line l;
-  if(s==null){l=new SocialWidgets.Line();l.label="CLUBE DO MÊS";l.title="BatCaverna";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.club(s,java.util.Calendar.getInstance());
+  if(s==null){l=new SocialWidgets.Line();l.label="CLUBE DO MÊS";l.title="Caverna dos CLTs";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.club(s,java.util.Calendar.getInstance());
   Bitmap cover=s==null?null:SocialWidgets.cover(c,"club");
   for(int id:ids)manager.updateAppWidget(id,view(c,id,l,cover));
  }

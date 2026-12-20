@@ -27,7 +27,7 @@ final class ContentReport {
   if(!canReport(kind,target,ownerId,me)){Toast.makeText(c,"Não dá para denunciar este conteúdo.",Toast.LENGTH_LONG).show();return;}
   String who=ownerName==null||ownerName.trim().isEmpty()?"esta pessoa":ownerName.trim();
   NativeSheet sheet=new NativeSheet(c,title(kind));
-  TextView intro=NativeSheet.text(c,"A denúncia é anônima: "+who+" não fica sabendo quem denunciou. A equipe da BatCaverna analisa e pode remover o conteúdo ou a conta.",13,NativeTheme.muted(c));sheet.body.addView(intro);
+  TextView intro=NativeSheet.text(c,"A denúncia é anônima: "+who+" não fica sabendo quem denunciou. A equipe da Caverna dos CLTs analisa e pode remover o conteúdo ou a conta.",13,NativeTheme.muted(c));sheet.body.addView(intro);
   RadioGroup reasons=new RadioGroup(c);reasons.setTag("report-reasons");int pad=NativeSheet.dp(c,4);reasons.setPadding(0,pad*2,0,pad*2);
   for(int i=0;i<LABELS.length;i++){RadioButton r=new RadioButton(c);r.setId(android.view.View.generateViewId());r.setText(LABELS[i]);r.setTextColor(NativeTheme.text(c));r.setTextSize(15);r.setPadding(pad,pad*2,pad,pad*2);reasons.addView(r);}
   sheet.body.addView(reasons);

@@ -8,7 +8,7 @@ window.BatUpdateProgress = {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'updateProgressTitle');
   dialog.tabIndex = -1;
-  dialog.querySelector('.update-version').textContent = `BatCaverna ${version}`;
+  dialog.querySelector('.update-version').textContent = `Caverna dos CLTs ${version}`;
   const bar = dialog.querySelector('progress'), transfer = dialog.querySelector('[data-transfer]'), status = dialog.querySelector('[data-update-stage]');
   const dismiss = dialog.querySelector('[data-dismiss]'), retry = dialog.querySelector('[data-retry]');
   const close = () => { overlay.remove(); if (previous?.isConnected) previous.focus(); };

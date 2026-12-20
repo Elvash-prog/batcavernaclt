@@ -1,6 +1,6 @@
 # Post para Discord
 
-**BatCaverna dos CLTs: a biblioteca da turma, no PC e no Android**
+**Caverna dos CLTs: a biblioteca da turma, no PC e no Android**
 
 Fiz um app para guardar tudo o que a gente joga e assiste num lugar só. Jogos, filmes, séries e animes ficam na mesma biblioteca, com status, nota, horas e o episódio onde você parou.
 

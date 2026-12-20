@@ -2,7 +2,7 @@
 
 # Manual de manutenção
 
-Este guia é para você mexer no BatCaverna sozinho: achar onde fica cada coisa, fazer mudanças pequenas com segurança e publicar versões novas. Não precisa ler tudo de uma vez. Use o índice e volte quando precisar.
+Este guia é para você mexer na Caverna dos CLTs sozinho: achar onde fica cada coisa, fazer mudanças pequenas com segurança e publicar versões novas. Não precisa ler tudo de uma vez. Use o índice e volte quando precisar.
 
 1. [Como o projeto funciona](#1-como-o-projeto-funciona)
 2. [Programas para instalar](#2-programas-para-instalar)
@@ -18,7 +18,7 @@ Este guia é para você mexer no BatCaverna sozinho: achar onde fica cada coisa,
 
 ## 1. Como o projeto funciona
 
-O BatCaverna tem quatro partes. Elas vivem neste mesmo repositório do GitHub.
+A Caverna dos CLTs tem quatro partes. Elas vivem neste mesmo repositório do GitHub.
 
 | Parte | Pasta | Feita com | Onde roda |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ npm ci          # instala as dependências (só na primeira vez ou quando mudare
 npm run dev     # abre o programa em modo de desenvolvimento
 ```
 
-O `npm run dev` abre o BatCaverna de verdade, ligado à sua conta. Quando você salva um arquivo `.js` ou `.css`, a tela se atualiza sozinha. Mudanças nos arquivos `.rs` (Rust) recompilam o programa, o que demora um pouco mais.
+O `npm run dev` abre a Caverna dos CLTs de verdade, ligado à sua conta. Quando você salva um arquivo `.js` ou `.css`, a tela se atualiza sozinha. Mudanças nos arquivos `.rs` (Rust) recompilam o programa, o que demora um pouco mais.
 
 > `npm run dev:web` abre só as telas no navegador, sem a parte em Rust. Serve para mexer em visual, mas os dados da conta não carregam.
 

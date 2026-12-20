@@ -1,4 +1,4 @@
-# BatCaverna 1.2.0
+# Caverna dos CLTs 1.2.0
 
 ## Ativação
 

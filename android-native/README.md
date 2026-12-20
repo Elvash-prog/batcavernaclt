@@ -1,4 +1,4 @@
-# BatCaverna Android 1.7.25
+# Caverna dos CLTs Android 1.7.25
 
 Atualização do aplicativo Android nativo, separado da TWA. [Notas da atualização](PATCH_NOTES.md).
 
@@ -58,7 +58,7 @@ Testes: `npm install --prefix tests` e, da raiz do repositório, `node tests/jou
 
 ---
 
-# BatCaverna 1.1.0
+# Caverna dos CLTs 1.1.0
 
 Listas personalizadas, indicações de títulos entre amigos e preferências de notificações usam o mesmo RPC `clt_features` no site e no APK.
 
@@ -86,14 +86,14 @@ Não precisa republicar a Edge Function de push: o filtro atua antes da inserç�
 
 ---
 
-# BatCaverna 1.0.2 — avisos de novas publicações
+# Caverna dos CLTs 1.0.2 — avisos de novas publicações
 
 - social_post abre o feed social. Se referencia_id existe, abre o post exato. Avisos antigos sem referência abrem as publicações do autor, preservando paginação e regras de acesso; não se tenta adivinhar qual post originou o aviso.
 - Atualizar mantém a publicação ou o autor selecionado. Corrigido o carregamento inicial do feed que deixava Atualizar desabilitado após abrir uma notificação.
 - Comentários abrem somente para social_comment/social_reply. Publicações novas e curtidas abrem o cartão sem janela automática de comentários.
 - Versão 1.0.2, código 36, pacote e assinatura preservados. Compilação/lint e testes de roteamento; sem teste em aparelho ou conta autenticada. Não exige alteração no site, SQL ou push.
 
-# BatCaverna 1.0.1 — notificações interativas
+# Caverna dos CLTs 1.0.1 — notificações interativas
 
 - Toque no cartão da central ou no alerta Android abre o destino, após consultar a notificação da conta atual.
 - Mensagem privada abre a conversa do remetente; mensagem de grupo abre o grupo autorizado; convite abre Amigos ou Grupos; amizade aceita abre o perfil do amigo.
@@ -102,13 +102,13 @@ Não precisa republicar a Edge Function de push: o filtro atua antes da inserç�
 - Versão 1.0.1, código 35, mesmo pacote e assinatura da 1.0.0. Nenhuma mudança no site ou no servidor de push.
 - Validação: testes de roteamento, compilação e lint Android. Sem aparelho/emulador ou conta autenticada para testar toques e integrações ponta a ponta.
 
-# BatCaverna 1.0.0 — Versão Definitiva
+# Caverna dos CLTs 1.0.0 — Versão Definitiva
 
 Versão 1.0.0, código Android 34. Semana prepara os três objetivos automaticamente antes de consultar: adicionar 3 jogos (80 XP), adicionar 3 filmes/séries (70 XP), adicionar 2 jogos (50 XP). O terceiro reutiliza o catálogo V2; no servidor legado usa adicionar 1 jogo (25 XP). Não reinicia missões existentes nem recompensas recebidas. O progresso e resgate continuam calculados pelo servidor compartilhado com o site.
 
 Respostas de uma aba de missões anterior são descartadas ao alternar Hoje/Semana. Mesma assinatura e pacote da 0.33.0. Sem teste em aparelho ou conta autenticada.
 
-# BatCaverna Native 0.33.0 — capa e acesso aos amigos
+# Caverna dos CLTs Native 0.33.0 — capa e acesso aos amigos
 
 - Capa do perfil e sua sombra ocupam toda a altura do cabeçalho (220 dp), eliminando a faixa inferior causada pela imagem de 180 dp. Mantém posicionamento e zoom salvos no site.
 - Na lista de amigos, nome, avatar e card abrem o perfil com suas bibliotecas. Removido o botão adicional. Na lista de conversas, o card continua abrindo o chat; nome/avatar abrem o perfil.
@@ -116,7 +116,7 @@ Respostas de uma aba de missões anterior são descartadas ao alternar Hoje/Sema
 
 Validação: assembleDebug/lintDebug e verificações de lógica existentes. Mesmo pacote e assinatura para atualizar a instalação. Sem aparelho/emulador ou sessão autenticada para validar visualmente no celular. Nenhuma alteração no site, SQL ou Firebase.
 
-# BatCaverna Native 0.32.0 — edição completa e perfis dos amigos
+# Caverna dos CLTs Native 0.32.0 — edição completa e perfis dos amigos
 
 - Sair da conta removido do perfil e disponível em Configurações > Conta. Mantém revogação do push, limpeza da sessão e retorno ao login.
 - Editor unificado para jogos e mídia: plataformas múltiplas, loja, prioridade, tipo, status, nota, gêneros e onde assistir com seletores. Mantém escolhas antigas que não pertencem às opções padrão; nomes equivalentes de plataformas/serviços são normalizados para evitar duplicação por emojis.
@@ -129,7 +129,7 @@ Validação: assembleDebug/lintDebug e verificações de lógica existentes. Mes
 
 Validação: 323 verificações de lógica, incluindo 10 de edição de capa/isolamento de dono. assembleDebug/lintDebug, mesmo pacote e assinatura da versão 0.31. Sem aparelho ou contas autenticadas para validar envio moderado, salvamento e acesso a perfil de amigo ponta a ponta. Testar: loja/plataformas/gêneros no jogo; onde assistir/tipo/duração no filme; trocar a capa pelo celular e salvar, depois conferir no site; alterar dois dispositivos para confirmar proteção por updated_at; abrir perfil de amigo e suas quatro abas; conferir negação após remover amizade/bloquear; sair em Configurações. Nenhuma alteração no site, SQL, Worker ou Firebase.
 
-# BatCaverna Native 0.31.0 — listas por nomes, telas adaptáveis e capas
+# Caverna dos CLTs Native 0.31.0 — listas por nomes, telas adaptáveis e capas
 
 - Função separada “Adicionar vários por nomes” nas bibliotecas de jogos e filmes/séries/animes. Aceita até 50 nomes, um por linha ou separados por ponto e vírgula; elimina nomes repetidos sem separar títulos que contêm vírgulas.
 - Busca todos os nomes sequencialmente, com progresso e miniaturas. Correspondências exatas (ignorando acentos/caixa/espaços repetidos) são selecionadas. Para resultados ambíguos, escolha no seletor; nomes não encontrados só são cadastrados manualmente se a pessoa selecionar essa opção.
@@ -141,7 +141,7 @@ Validação: 323 verificações de lógica, incluindo 10 de edição de capa/iso
 
 Validação: 313 verificações de lógica, incluindo listas, limites, acentos, telas estreitas, fontes ampliadas e imagens durante renovação/troca de conta; assembleDebug/lintDebug. Mesma assinatura e pacote, versão 0.31.0/código 31. Sem aparelhos/emulador ou conta autenticada para verificar catálogo, salvamento e capas ponta a ponta. Testar no aparelho: colar Hades/Celeste/Elden Ring em linhas separadas; escolher resultados e adicionar; repetir para filmes; nomes ambíguos e indisponíveis; ampliar a fonte; abrir bibliotecas e perfil em telas estreitas/largas; repetir o carregamento de capas que falhava. Nenhuma mudança em SQL, site, Worker, Firebase ou publicação Realtime.
 
-# BatCaverna Native 0.30.0 — catálogo completo e adição múltipla
+# Caverna dos CLTs Native 0.30.0 — catálogo completo e adição múltipla
 
 - Jogos e filmes/séries/animes usam uma seleção com capas e até 20 títulos por lote. A seleção permanece ao buscar outro nome ou outro tipo de mídia. Revisão individual antes do salvamento; status padrão para novas seleções e ação para aplicar o status a todos os selecionados.
 - Jogos: catálogo RAWG fornece capa, ano, gêneros, sinopse e playtime quando disponíveis. Playtime é uma estimativa do catálogo, não horas jogadas pelo usuário. A mesma função steamInfo do site tenta completar o identificador Steam, a loja e o preço, sem impedir o cadastro quando indisponível.
@@ -153,7 +153,7 @@ Validação: 313 verificações de lógica, incluindo listas, limites, acentos, 
 
 Validação: 271 verificações de lógica, incluindo 16 para datas inválidas, anos, conclusão anterior ao início e limites. assembleDebug/lintDebug; mesma assinatura/pacote da versão 0.29. Sem aparelho ou conta autenticada para testar os catálogos e as gravações ponta a ponta. Conferir no aparelho: selecionar dois jogos, revisar e aplicar status, salvar; repetir com filme e série; comparar detalhes no site; verificar título duplicado e falha de conexão. Esta compilação não é rotulada como estável sem essa validação.
 
-# BatCaverna Native 0.29.0 — mensagens e avisos em tempo real
+# Caverna dos CLTs Native 0.29.0 — mensagens e avisos em tempo real
 
 - Conexão WebSocket autenticada Supabase/Phoenix 1.0.0, com canais independentes para mensagens, reações, grupos, leituras, convites e notificações. IDs confirmados nas respostas de assinatura validam os eventos; uma conexão TCP aberta não basta.
 - Eventos invalidam a tela e consultam novamente os dados autorizados pela conta. O aplicativo não exibe texto/autores diretamente do evento de banco. Exclusões só removem de imediato IDs já carregados naquela conversa; os demais eventos geram consultas autorizadas.
@@ -170,7 +170,7 @@ Validação: 255 verificações de lógica (incluindo 18 de assinatura/retentati
 Protocolo consultado: https://supabase.com/docs/guides/realtime/protocol e https://supabase.com/docs/guides/realtime/postgres-changes.
 Versão 0.29.0, código 29; pacote e assinatura compatíveis com 0.28. Código do site/Worker/Firebase não foi alterado.
 
-# BatCaverna Native 0.28.0 — capas e seções por status
+# Caverna dos CLTs Native 0.28.0 — capas e seções por status
 
 - Jogando agora: a altura do card acompanha a proporção da imagem decodificada. A capa preenche a área sem faixas geradas pela altura fixa, preservando a imagem completa com FIT_CENTER.
 - Seções da biblioteca: ícones, contadores em badges, gradiente e borda na cor do status. Zerados verde; Platinados ciano; Em progresso azul; Jogando agora laranja; Backlog roxo; Wishlist rosa; Pausados amarelo; Abandonados vermelho. O mesmo tratamento inclui status de filmes/séries sem modificar critérios ou itens.
@@ -178,7 +178,7 @@ Versão 0.29.0, código 29; pacote e assinatura compatíveis com 0.28. Código d
 
 Validação: compilação assembleDebug e lintDebug. Esta mudança é visual; a lógica de status e sincronização permanece a anterior. Não houve validação em aparelho/emulador. Conferir no aparelho a proporção de capas horizontais/verticais e os cabeçalhos de biblioteca.
 
-# BatCaverna Native 0.27.0 — bibliotecas, avisos e mensagens não lidas
+# Caverna dos CLTs Native 0.27.0 — bibliotecas, avisos e mensagens não lidas
 
 - Central de avisos compacta: ícones vetoriais por categoria, cores, ações de ler/apagar com descrição acessível, controles gerais menores.
 - Bibliotecas gamer e audiovisual: cartões de estatísticas com gradientes, cores e ícones. Ranking resumido aos três primeiros e posição/XP próprios; classificação completa em janela.
@@ -191,7 +191,7 @@ Validação: assembleDebug/lintDebug aprovados, 237 verificações de lógica ap
 
 Versão 0.27.0, código 27. Não modifica o código do site, Worker, Firebase ou políticas SQL. Usa os campos de leitura que o site já utiliza.
 
-# BatCaverna Native 0.26.0 — grupos e interface compacta
+# Caverna dos CLTs Native 0.26.0 — grupos e interface compacta
 
 - Chat dividido em Conversas e Grupos, com linhas menores, pesquisa e atualização discreta.
 - Grupos: criar com convites, aceitar/recusar, trocar nome/foto, ver participantes, convidar amigos, promover/rebaixar administradores, remover membros e sair. O criador não recebe controles de remoção/rebaixamento no cliente; o servidor continua validando permissões.
@@ -207,7 +207,7 @@ Validação: 226 verificações de lógica/validação aprovadas, assembleDebug 
 
 Pacote e assinatura iguais à 0.25, permitindo instalação como atualização. Versão 0.26.0, código 26; não rotulada como estável antes da validação integrada no aparelho.
 
-# BatCaverna Native 0.25.0 — chat, feed e destaques
+# Caverna dos CLTs Native 0.25.0 — chat, feed e destaques
 
 ## Mudanças da 0.25
 
@@ -219,7 +219,7 @@ Pacote e assinatura iguais à 0.25, permitindo instalação como atualização. 
 - Verificação: 204 testes Java passaram; compilação Android concluída e lint sem erros. Não houve teste visual em emulador/aparelho nem autenticação com conta real nesta entrega.
 - Não exige migração de SQL, Firebase ou publicação do site. Mesma assinatura/pacote da 0.24. Compilação e testes não substituem a validação visual no aparelho, nem comprovam exclusão com RLS em uma conta real.
 
-# BatCaverna Native 0.24.0 — login por usuário
+# Caverna dos CLTs Native 0.24.0 — login por usuário
 
 ## Mudanças da 0.24
 
@@ -230,9 +230,9 @@ Pacote e assinatura iguais à 0.25, permitindo instalação como atualização. 
 - Mesma assinatura e pacote da 0.23, com versão 0.24.0/código 24. Não modifica o site nem exige SQL ou Firebase novo.
 - Verificação: 204 testes Java passaram, build Android concluído e lint com zero erros. Validar login, cadastro, fundo e teclado no celular; não houve teste visual ou autenticação com conta real nesta entrega.
 
-# BatCaverna Native 0.23.0 — navegação e notificações
+# Caverna dos CLTs Native 0.23.0 — navegação e notificações
 
-Aplicativo Android nativo separado do site, com as mesmas contas e dados Supabase. A 0.23 mantém o identificador .preview e a assinatura instalada para permitir atualização direta; o nome exibido passa a BatCaverna dos CLTs. Não exige novo cadastro Firebase. O usuário concluiu o servidor FCM e confirmou a entrega na 0.22. Esta atualização não altera site, SQL nem Edge Functions. Validar novas telas e avisos no aparelho antes de oficializar como estável.
+Aplicativo Android nativo separado do site, com as mesmas contas e dados Supabase. A 0.23 mantém o identificador .preview e a assinatura instalada para permitir atualização direta; o nome exibido passa a Caverna dos CLTs. Não exige novo cadastro Firebase. O usuário concluiu o servidor FCM e confirmou a entrega na 0.22. Esta atualização não altera site, SQL nem Edge Functions. Validar novas telas e avisos no aparelho antes de oficializar como estável.
 
 ## Mudanças da 0.23
 
@@ -273,7 +273,7 @@ Mantidos: bibliotecas em grade, recomendações diárias paginadas, chat com res
 
 ## Instalação
 
-Pacote: `dev.gamersclt.batcaverna.nativeapp.preview`, nome **BatCaverna dos CLTs**, versão 0.29.0, código 29. Mesma chave debug da 0.20, permitindo atualizar essa prévia sem desinstalar. A assinatura mais antiga do aplicativo anterior não estava no projeto recuperado; por isso esta prévia continua separada dele. Alterações na conta e conteúdo sincronizado afetam os mesmos dados do site.
+Pacote: `dev.gamersclt.batcaverna.nativeapp.preview`, nome **Caverna dos CLTs**, versão 0.29.0, código 29. Mesma chave debug da 0.20, permitindo atualizar essa prévia sem desinstalar. A assinatura mais antiga do aplicativo anterior não estava no projeto recuperado; por isso esta prévia continua separada dele. Alterações na conta e conteúdo sincronizado afetam os mesmos dados do site.
 
 A chave de desenvolvimento da prévia foi guardada separadamente em BatCaverna-Native-Preview-Debug.keystore. Usa credenciais padrão de desenvolvimento e não é uma chave de produção. Não está neste ZIP; restaure a mesma chave debug antes de reconstruir atualizações compatíveis.
 

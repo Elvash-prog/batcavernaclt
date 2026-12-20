@@ -75,7 +75,7 @@ public final class RhythmWidget extends AppWidgetProvider {
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
    if(s==null||s.length()==0){
     v.setTextViewText(R.id.widget_title,"SEU RITMO");SocialWidgets.text(v,R.id.widget_hours,"");v.setViewVisibility(R.id.widget_big,View.GONE);
-    v.setTextViewText(R.id.widget_goal,user.isEmpty()?"Entre no BatCaverna":"Abra o app para atualizar");SocialWidgets.text(v,R.id.widget_badge,"");
+    v.setTextViewText(R.id.widget_goal,user.isEmpty()?"Entre na Caverna dos CLTs":"Abra o app para atualizar");SocialWidgets.text(v,R.id.widget_badge,"");
     v.setViewVisibility(R.id.widget_meter,View.GONE);v.setTextViewText(R.id.widget_queue,user.isEmpty()?"Sua meta, sua fila e seus desafios aparecem aqui.":"Carregando seu ritmo…");v.setViewVisibility(R.id.widget_challenge,View.GONE);
    }else{
     Lines l=lines(s);v.setTextViewText(R.id.widget_title,l.title);SocialWidgets.text(v,R.id.widget_hours,l.hours);

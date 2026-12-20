@@ -189,7 +189,7 @@ final class Retrospective {
   float fy=Math.max(y,H-230);for(int i=0;i<facts.size();i++){float cx=80+i*310;t.setColor(muted);t.setTextSize(24);t.setTypeface(Typeface.DEFAULT);x.drawText(facts.get(i)[0],cx,fy,t);t.setColor(text);t.setTextSize(32);t.setTypeface(bold);x.drawText(ellipsize(t,facts.get(i)[1],290),cx,fy+42,t);}
   String friends=socialLine(s.social);
   if(!friends.isEmpty()&&fy+110<H-80){t.setColor(accent);t.setTextSize(22);t.setTypeface(bold);x.drawText("COM OS AMIGOS",80,fy+110,t);t.setColor(text);t.setTextSize(30);x.drawText(ellipsize(t,friends,W-160),80,fy+150,t);}
-  t.setColor(muted);t.setTextSize(22);t.setTypeface(bold);x.drawText("BatCaverna CLT",80,H-60,t);
+  t.setColor(muted);t.setTextSize(22);t.setTypeface(bold);x.drawText("Caverna dos CLTs",80,H-60,t);
   return out;
  }
  private static void poster(Canvas x,ImageView view,float px,float py,float cw,float ch,float r,int accent){
@@ -199,12 +199,12 @@ final class Retrospective {
  }
  private static String ellipsize(Paint p,String value,float width){String t=value==null?"":value;if(p.measureText(t)<=width)return t;while(t.length()>1&&p.measureText(t+"…")>width)t=t.substring(0,t.length()-1);return t+"…";}
 
- /** Grava o PNG em Imagens/BatCaverna (Android 10+) ou na pasta de imagens do app. */
+ /** Grava o PNG em Imagens/Caverna dos CLTs (Android 10+) ou na pasta de imagens do app. */
  static String saveImage(Context c,Bitmap bitmap,int year)throws java.io.IOException{
   String name="BatCaverna-Retrospectiva-"+year+"-"+System.currentTimeMillis()+".png";
-  if(android.os.Build.VERSION.SDK_INT>=29){android.content.ContentValues v=new android.content.ContentValues();v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,name);v.put(android.provider.MediaStore.Images.Media.MIME_TYPE,"image/png");v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,"Pictures/BatCaverna");v.put(android.provider.MediaStore.Images.Media.IS_PENDING,1);
+  if(android.os.Build.VERSION.SDK_INT>=29){android.content.ContentValues v=new android.content.ContentValues();v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME,name);v.put(android.provider.MediaStore.Images.Media.MIME_TYPE,"image/png");v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH,"Pictures/Caverna dos CLTs");v.put(android.provider.MediaStore.Images.Media.IS_PENDING,1);
    android.content.ContentResolver r=c.getContentResolver();android.net.Uri uri=r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);if(uri==null)throw new java.io.IOException("sem destino");
-   try(java.io.OutputStream o=r.openOutputStream(uri)){if(o==null||!bitmap.compress(Bitmap.CompressFormat.PNG,100,o))throw new java.io.IOException("falha");}v.clear();v.put(android.provider.MediaStore.Images.Media.IS_PENDING,0);r.update(uri,v,null,null);return "Imagens › BatCaverna";}
+   try(java.io.OutputStream o=r.openOutputStream(uri)){if(o==null||!bitmap.compress(Bitmap.CompressFormat.PNG,100,o))throw new java.io.IOException("falha");}v.clear();v.put(android.provider.MediaStore.Images.Media.IS_PENDING,0);r.update(uri,v,null,null);return "Imagens › Caverna dos CLTs";}
   java.io.File dir=c.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);if(dir==null)dir=c.getFilesDir();java.io.File file=new java.io.File(dir,name);try(java.io.FileOutputStream o=new java.io.FileOutputStream(file)){if(!bitmap.compress(Bitmap.CompressFormat.PNG,100,o))throw new java.io.IOException("falha");}return file.getAbsolutePath();
  }
 }

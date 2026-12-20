@@ -10,7 +10,7 @@ export function message({kind='empty',title,description='',actionLabel='',onActi
 export function loading({library=false,refresh=false,title=''}={}){
  const root=document.createElement('section');root.className='screen-loading'+(library?' library-loading':'');root.setAttribute('role','status');
  const mark=document.createElement('span');mark.className='screen-loading-mark';mark.setAttribute('aria-hidden','true');
- const label=document.createElement('span');label.className='screen-loading-label';label.textContent=title||(library?'Abrindo sua coleção…':refresh?'Atualizando…':'Preparando sua BatCaverna…');
+ const label=document.createElement('span');label.className='screen-loading-label';label.textContent=title||(library?'Abrindo sua coleção…':refresh?'Atualizando…':'Preparando sua Caverna dos CLTs…');
  root.append(mark,label);return root;
 }
 window.BatFeedback={message,loading};

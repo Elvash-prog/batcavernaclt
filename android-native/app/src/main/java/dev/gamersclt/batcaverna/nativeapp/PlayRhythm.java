@@ -101,7 +101,7 @@ final class PlayRhythm {
   TextView big=NativeSheet.text(c,fmt(total)+"  em "+year,24,0xfff3f4f8);big.setTypeface(null,Typeface.BOLD);box.addView(big);
   double[] values=new double[weeks==null?0:weeks.length()];boolean any=total>0;for(int i=0;i<values.length;i++){values[i]=weeks.optJSONObject(i)==null?0:weeks.optJSONObject(i).optDouble("hours",0);if(values[i]>0)any=true;}
   if(values.length>0){box.addView(new Bars(c,values),new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,84)));box.addView(NativeSheet.text(c,"Últimas "+values.length+" semanas · esta semana "+fmt(values[values.length-1]),12,0xff9ca9b8));}
-  if(!any)box.addView(NativeSheet.text(c,"Jogue no PC com o BatCaverna aberto no Windows: o tempo é registrado sozinho.",13,0xff9ca9b8));
+  if(!any)box.addView(NativeSheet.text(c,"Jogue no PC com a Caverna dos CLTs aberta no Windows: o tempo é registrado sozinho.",13,0xff9ca9b8));
   return box;
  }
  private static View turnCard(Context c,LinearLayout root,Turn t,JSONObject goals){

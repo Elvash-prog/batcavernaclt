@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 const desktop=path.resolve('desktop');
 const version=JSON.parse(fs.readFileSync(path.join(desktop,'package.json'),'utf8')).version;
 const dataUrl=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(file).toString('base64');
-const fallback=dataUrl(path.join(desktop,'src/brand.jpg'),'image/jpeg');
+const fallback=dataUrl(path.join(desktop,'src/icon.png'),'image/png');
 const wallpaper=dataUrl(path.join(desktop,'src/login-cave.jpg'),'image/jpeg');
 const specs=[
  [1145360,'Hades','🎮 Em Progresso',24,'Ação • Roguelike'],

@@ -20,7 +20,7 @@ final class DashboardView extends ScrollView {
 
 
  DashboardView(Context c,Runnable games,Runnable media,Runnable steam,Runnable retro,NativePresence live){super(c);presence=live;gamesTab=games;mediaTab=media;steamTab=steam;retroTab=retro;setFillViewport(true);setVerticalScrollBarEnabled(false);body=new LinearLayout(c);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(18),dp(16),dp(18),dp(24));addView(body);
-  state=text("Preparando sua BatCaverna…",13,0xff9ca9b8);body.addView(state);feedback=new LinearLayout(c);feedback.setOrientation(LinearLayout.VERTICAL);body.addView(feedback);heroContent=new LinearLayout(c);heroContent.setOrientation(LinearLayout.VERTICAL);body.addView(heroContent);content=new LinearLayout(c);content.setOrientation(LinearLayout.VERTICAL);online=new LinearLayout(c);online.setOrientation(LinearLayout.VERTICAL);body.addView(content);body.addView(online);
+  state=text("Preparando sua Caverna dos CLTs…",13,0xff9ca9b8);body.addView(state);feedback=new LinearLayout(c);feedback.setOrientation(LinearLayout.VERTICAL);body.addView(feedback);heroContent=new LinearLayout(c);heroContent.setOrientation(LinearLayout.VERTICAL);body.addView(heroContent);content=new LinearLayout(c);content.setOrientation(LinearLayout.VERTICAL);online=new LinearLayout(c);online.setOrientation(LinearLayout.VERTICAL);body.addView(content);body.addView(online);
   refresh=ConceptUi.pill(c,"Atualizar início",false);refresh.setOnClickListener(v->load());LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(-2,-2);rl.gravity=android.view.Gravity.CENTER_HORIZONTAL;rl.setMargins(0,dp(16),0,0);body.addView(refresh,rl);load();
  }
  private String cacheKey(){return "home_cache_v3_"+SessionPreferences.get(getContext()).getString("user_id","");}

@@ -9,7 +9,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 import org.json.JSONObject;
-/** Peças visuais do conceito BatCaverna 3.0: barras finas, capas arredondadas, cartões e títulos. */
+/** Peças visuais do conceito Caverna 3.0: barras finas, capas arredondadas, cartões e títulos. */
 final class ConceptUi {
  private ConceptUi(){}
  static final int GOLD=0xfffacc15,PINK=0xfff472b6,VIOLET_BG=0xff1a1530,VIOLET_LINE=0xff3b2f63,VIOLET_TEXT=0xffb8b0d6;

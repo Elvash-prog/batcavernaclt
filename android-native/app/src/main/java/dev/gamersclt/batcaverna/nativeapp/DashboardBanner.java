@@ -24,7 +24,7 @@ final class DashboardBanner extends FrameLayout {
   row.addView(avatar,new LinearLayout.LayoutParams(46*dp,46*dp));
   LinearLayout names=new LinearLayout(c);names.setOrientation(LinearLayout.VERTICAL);names.setPadding(12*dp,0,8*dp,0);
   TextView hello=ConceptUi.muted(c,greeting(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)),13);hello.setTag("dashboard-greeting");names.addView(hello);
-  TextView title=ConceptUi.heading(c,name.isEmpty()?"Bem-vindo à BatCaverna":name,20);title.setTag("dashboard-name");title.setPadding(0,3*dp,0,0);names.addView(title);
+  TextView title=ConceptUi.heading(c,name.isEmpty()?"Bem-vindo à Caverna dos CLTs":name,20);title.setTag("dashboard-name");title.setPadding(0,3*dp,0,0);names.addView(title);
   level=NativeSheet.text(c,"",11,NativeTheme.accent(c));level.setVisibility(GONE);level.setPadding(0,3*dp,0,0);names.addView(level);
   progress=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setVisibility(GONE);
   row.addView(names,new LinearLayout.LayoutParams(0,-2,1));

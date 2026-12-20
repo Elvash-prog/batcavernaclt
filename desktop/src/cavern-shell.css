@@ -1,4 +1,4 @@
-/* BatCaverna — layout principal: sidebar, conteúdo e painel de amigos */
+/* Caverna dos CLTs — layout principal: sidebar, conteúdo e painel de amigos */
 @media (min-width: 821px) {
   .reference-ui { --sidebar: 248px; }
 }
@@ -499,7 +499,7 @@ body[data-screen="discover"] .retro-recent > button { flex: 0 0 240px; }
 .reference-ui .app-shell > .cavern-rail { grid-column: 3; grid-row: 1; }
 .reference-ui body.rail-off .app-shell > .cavern-rail { display: none !important; }
 
-/* 0.17.35 — linguagem visual unificada dos conceitos BatCaverna */
+/* 0.17.35 — linguagem visual unificada dos conceitos Caverna dos CLTs */
 :root {
   --cavern-ink: #050910;
   --cavern-surface: #09111d;

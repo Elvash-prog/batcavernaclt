@@ -18,7 +18,7 @@ public static class BatCavernaWindowProbe {
       if(owner==processId && IsWindowVisible(handle)) {
         var title=new StringBuilder(512); GetWindowText(handle,title,title.Capacity);
         Console.WriteLine("VISIBLE_WINDOW: " + title.ToString());
-        if(title.ToString()=="BatCaverna CLT") found=true;
+        if(title.ToString()=="Caverna dos CLTs") found=true;
       }
       return true;
     }, IntPtr.Zero);

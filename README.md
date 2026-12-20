@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/marketing/brand.jpg" width="112" alt="Logo do BatCaverna dos CLTs">
+  <img src="public/marketing/icon.png" width="112" alt="Logo da Caverna dos CLTs">
 </p>
 
-<h1 align="center">BatCaverna dos CLTs</h1>
+<h1 align="center">Caverna dos CLTs</h1>
 
 <p align="center">
   Bateu o ponto? Agora o expediente é outro.<br>
@@ -16,7 +16,7 @@
   <a href="https://batcavernaclt.gamersclt.workers.dev/">Visitar o site</a>
 </p>
 
-![Tela inicial do BatCaverna com dados de demonstração, jogo em progresso e atalhos da coleção](docs/images/inicio.webp)
+![Tela inicial da Caverna dos CLTs com dados de demonstração, jogo em progresso e atalhos da coleção](docs/images/inicio.webp)
 
 <p align="center"><sub>Interface atual com dados de demonstração.</sub></p>
 
@@ -24,7 +24,7 @@
 
 ## Baixar
 
-O BatCaverna é gratuito e não tem anúncios. Os downloads abaixo levam aos arquivos oficiais usados no site do projeto.
+A Caverna dos CLTs é gratuita e não tem anúncios. Os downloads abaixo levam aos arquivos oficiais usados no site do projeto.
 
 | Plataforma | Disponibilidade | Download |
 | --- | --- | --- |
@@ -49,12 +49,12 @@ Também estão disponíveis os [arquivos e notas de versão no GitHub](https://g
 
 Alguns recursos são de uma plataforma só:
 
-- **Só no Windows:** registrar o tempo de jogos vinculados a executáveis enquanto o BatCaverna estiver aberto, e um widget opcional na área de trabalho com o que você está jogando agora e a meta do ano.
+- **Só no Windows:** registrar o tempo de jogos vinculados a executáveis enquanto a Caverna dos CLTs estiver aberta, e um widget opcional na área de trabalho com o que você está jogando agora e a meta do ano.
 - **Só no Android:** a última cópia da biblioteca fica salva no celular e abre mesmo sem internet.
 
 Conquistas e dados das integrações dependem da compatibilidade, da privacidade do perfil e do que cada serviço disponibiliza.
 
-## Por dentro do BatCaverna
+## Por dentro da Caverna dos CLTs
 
 As imagens mostram a interface do aplicativo em um ambiente de demonstração, com uma coleção ilustrativa. Não expõem dados de contas reais.
 
@@ -62,13 +62,13 @@ As imagens mostram a interface do aplicativo em um ambiente de demonstração, c
 
 Encontre seus jogos, alterne entre categorias e consulte o que já concluiu ou pretende começar. O painel lateral, com plataforma, gênero, ordenação e o sorteio do backlog, acompanha a rolagem.
 
-![Biblioteca de jogos do BatCaverna organizada por status, com capas e resumos da coleção](docs/images/biblioteca.webp)
+![Biblioteca de jogos da Caverna dos CLTs organizada por status, com capas e resumos da coleção](docs/images/biblioteca.webp)
 
 ### Um espaço com o seu visual
 
 Temas, cores, fundos e formatos de cards permitem ajustar a apresentação da coleção. As preferências de layout são associadas à conta.
 
-![Configurações de aparência do BatCaverna, com temas, cores e opções de formato dos cards](docs/images/personalizacao.webp)
+![Configurações de aparência da Caverna dos CLTs, com temas, cores e opções de formato dos cards](docs/images/personalizacao.webp)
 
 ## Começar a usar
 
@@ -79,9 +79,9 @@ Temas, cores, fundos e formatos de cards permitem ajustar a apresentação da co
 
 ## Catálogos e serviços
 
-O BatCaverna integra informações de [IGDB](https://www.igdb.com), [TMDB](https://www.themoviedb.org), [AniList](https://anilist.co), [Steam](https://store.steampowered.com) e [RetroAchievements](https://retroachievements.org). As traduções automáticas, quando disponíveis, são identificadas com crédito ao [DeepL.com](https://www.deepl.com).
+A Caverna dos CLTs integra informações de [IGDB](https://www.igdb.com), [TMDB](https://www.themoviedb.org), [AniList](https://anilist.co), [Steam](https://store.steampowered.com) e [RetroAchievements](https://retroachievements.org). As traduções automáticas, quando disponíveis, são identificadas com crédito ao [DeepL.com](https://www.deepl.com).
 
-O aplicativo mantém os créditos dos fornecedores nas interfaces. As marcas e obras pertencem aos respectivos titulares; o BatCaverna é um projeto independente. Consulte os [créditos e condições das integrações](docs/API-COMMERCIAL.md) para saber mais.
+O aplicativo mantém os créditos dos fornecedores nas interfaces. As marcas e obras pertencem aos respectivos titulares; a Caverna dos CLTs é um projeto independente. Consulte os [créditos e condições das integrações](docs/API-COMMERCIAL.md) para saber mais.
 
 ## Desenvolvimento e documentação
 

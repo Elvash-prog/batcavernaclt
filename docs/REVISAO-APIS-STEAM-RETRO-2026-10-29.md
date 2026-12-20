@@ -79,7 +79,7 @@ Ação: confirmar as regiões efetivas de banco, backups e demais destinos que a
 - Endpoints usados pelo backend: `API_GetGameList`, `API_GetUserProfile`, `API_GetUserCompletionProgress`, `API_GetUserRecentlyPlayedGames` e `API_GetGameInfoAndUserProgress`.
 - `bright-api/index.ts:469` monta uma lista explícita de campos: ID, nome, descrição, pontos, desbloqueio, hardcore, data e ícone. Não repassa o objeto completo de conquistas ao cliente.
 - O cache de busca `raSystemCache` guarda listas de jogos por sistema durante 24 horas na instância; a consulta usa `h:0`, e não é uma busca de patches para emuladores.
-- O desktop mantém respostas de perfil, jogos e conquistas em memória por dois minutos, separadas pela conta do BatCaverna (`desktop/src/app.js:8` e `:25`).
+- O desktop mantém respostas de perfil, jogos e conquistas em memória por dois minutos, separadas pela conta da Caverna dos CLTs (`desktop/src/app.js:8` e `:25`).
 - A coleção persistida guarda capa, IDs e estados de acompanhamento conforme suas tabelas e operações; não foi encontrado armazenamento de lógica de conquistas nesse caminho.
 - A chave RA permanece no servidor. A autenticação e o limitador são executados antes do provedor.
 - O cache de busca é por instância, sem coordenação entre instâncias. Uma busca sem console pode consultar até 24 sistemas, com quatro trabalhadores. Acrescentar cache compartilhado/coalescência ajudaria a respeitar o limite dinâmico descrito por RAAdmin.

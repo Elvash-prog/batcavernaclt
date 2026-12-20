@@ -203,7 +203,7 @@ test('desktop mostra atualizações e detalhes do Retro em diálogos próprios e
   assert.match(css,/#toast\{z-index:250\}/);
 });
 
-test('instalador NSIS usa identidade BatCaverna e atalhos por usuário em português', () => {
+test('instalador NSIS usa identidade BatCaverna (nome técnico) e atalhos por usuário em português', () => {
   const config=JSON.parse(read('src-tauri/tauri.conf.json')),nsis=config.bundle.windows.nsis;
   assert.equal(nsis.installMode,'currentUser');
   assert.equal(nsis.languages[0],'PortugueseBR');

@@ -79,7 +79,7 @@
    <div class="challenge-form-actions"><button type="submit" class="primary">Enviar desafio</button><button type="button" class="secondary" data-close>Cancelar</button></div><p class="rhythm-status" role="status"></p></form>`,'challenge-modal');
   const form=o.querySelector('form'),kind=form.elements.kind,target=form.elements.target,rule=form.querySelector('[data-challenge-rule]'),label=form.querySelector('[data-target-label]');
   const sync=()=>{const hours=kind.value==='hours';label.textContent=hours?'Quantas horas':'Quantos jogos';target.max=hours?500:100;if(hours&&Number(target.value)<5)target.value=10;if(!hours&&Number(target.value)>100)target.value=3;
-   rule.textContent=(hours?'Conta o tempo registrado pelo BatCaverna no PC durante o prazo.':'Conta os jogos com data de conclusão dentro do prazo.')+' Vence quem tiver mais quando o prazo acabar ou quem bater a meta primeiro.'};
+   rule.textContent=(hours?'Conta o tempo registrado pela Caverna dos CLTs no PC durante o prazo.':'Conta os jogos com data de conclusão dentro do prazo.')+' Vence quem tiver mais quando o prazo acabar ou quem bater a meta primeiro.'};
   kind.onchange=sync;sync();
   form.onsubmit=async e=>{e.preventDefault();const status=form.querySelector('.rhythm-status'),btn=form.querySelector('[type=submit]');btn.disabled=true;status.textContent='Enviando…';
    try{await call('create_challenge',{input:{friend:String(friendId),kind:kind.value,target:Number(target.value),days:Number(form.elements.days.value)}});status.textContent='Desafio enviado! Ele aparece no seu Início.';list=null;setTimeout(()=>o.remove?.(),900)}

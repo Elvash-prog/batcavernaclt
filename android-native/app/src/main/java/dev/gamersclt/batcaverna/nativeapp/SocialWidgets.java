@@ -144,7 +144,7 @@ final class SocialWidgets {
   else v.setImageViewBitmap(R.id.widget_cover,WidgetArt.placeholder(c,coverW,coverH,14,k.dark?0x26ffffff:0x14000000));
   WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[]{title},new int[]{detail},new int[0],new int[]{extra},meter);
  }
- static String signedOut(Context c){return SessionPreferences.get(c).getString("user_id","").isEmpty()?"Entre no BatCaverna para ver aqui.":"Abra o app para atualizar.";}
+ static String signedOut(Context c){return SessionPreferences.get(c).getString("user_id","").isEmpty()?"Entre na Caverna dos CLTs para ver aqui.":"Abra o app para atualizar.";}
  static void text(RemoteViews v,int id,String value){v.setTextViewText(id,value==null?"":value);v.setViewVisibility(id,value==null||value.isEmpty()?View.GONE:View.VISIBLE);}
 
  /** Base dos três widgets: ao atualizar, desenha o que há em cache e busca dados novos. */

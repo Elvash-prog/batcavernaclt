@@ -12,7 +12,7 @@ A seleção para enviar indicações tem categorias Jogo, Filme, Série e Anime 
 
 Os clientes percorrem lotes de até cinco títulos Steam por minuto. O backend obtém a Steam vinculada à conta autenticada e atualiza exclusivamente os itens Steam salvos dessa conta, pelo App ID. Horas usam o maior total conhecido e conquistas usam o percentual confirmado; progresso privado ou desconhecido não vira zero. Nota, status e comentários são preservados. Os dados dependem da visibilidade e atualização da Steam.
 
-No Windows, jogos de outras lojas detectados pelo executável registram horas enquanto o BatCaverna está aberto. É possível desativar esse registro em Configurações. Uma tabela com RLS e função SECURITY INVOKER registra intervalos cumulativos de forma idempotente e evita contar duas instâncias simultaneamente. Não registra caminhos, títulos de janelas nem histórico de processos. Conquistas de executáveis sem API não são inferidas: dependem de Steam/RetroAchievements ou integração específica.
+No Windows, jogos de outras lojas detectados pelo executável registram horas enquanto a Caverna dos CLTs está aberta. É possível desativar esse registro em Configurações. Uma tabela com RLS e função SECURITY INVOKER registra intervalos cumulativos de forma idempotente e evita contar duas instâncias simultaneamente. Não registra caminhos, títulos de janelas nem histórico de processos. Conquistas de executáveis sem API não são inferidas: dependem de Steam/RetroAchievements ou integração específica.
 
 ## Site de apresentação
 

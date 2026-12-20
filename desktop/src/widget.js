@@ -23,13 +23,13 @@ function paint(){
  $('[data-ring]').style.setProperty('--pct',g.empty?0:g.pct);$('[data-ring-label]').textContent=g.empty?'—':g.pct+'%';
 }
 async function load(force=false){
- if(!invoke){failed='Abra pelo programa BatCaverna.';paint();return}
+ if(!invoke){failed='Abra pelo programa Caverna dos CLTs.';paint();return}
  if(!force&&Date.now()-loadedAt<5*60000){paint();return}
  try{
   const [rows,summary]=await Promise.all([invoke('library',{category:'jogos'}),invoke('play_summary').catch(()=>null)]);
   games=Array.isArray(rows)?rows:[];goals=summary&&summary.goals||null;loadedAt=Date.now();failed='';
  }catch(error){
-  const text=String(error?.message||error||'');failed=/sess|entre|login|autentic/i.test(text)?'Entre no BatCaverna para ver seu resumo.':'Sem conexão agora. Tentando de novo em instantes.';
+  const text=String(error?.message||error||'');failed=/sess|entre|login|autentic/i.test(text)?'Entre na Caverna dos CLTs para ver seu resumo.':'Sem conexão agora. Tentando de novo em instantes.';
   loadedAt=Date.now()-4*60000;
  }
  paint();
