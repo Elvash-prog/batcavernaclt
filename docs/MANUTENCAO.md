@@ -247,6 +247,29 @@ Exemplo indo de 2.3.14 para 2.3.15.
 
 > O `versionCode` sempre precisa aumentar. O Android recusa atualizar para um número igual ou menor.
 
+### Como escrever as notas da versão
+
+O texto do `release-notes-X.txt` aparece para quem usa o app (aviso de atualização e página de downloads). Regras:
+
+- Primeira linha: `Caverna dos CLTs X.Y.Z`. Depois, só as seções que tiverem itens, nesta ordem: **Novidades**, **Mudanças**, **Correções**.
+- Um item por linha, começando com `- `, em uma frase curta e objetiva. Diga o que mudou e onde, sem explicar como foi feito.
+- Só o que a pessoa percebe ao usar o app. Fica de fora: testes, ajustes internos, ferramentas só da equipe (como a central de denúncias), nomes de arquivos, tabelas e serviços.
+- Sem exclamações, emojis, "agora você pode" ou adjetivos ("incrível", "muito mais rápido"). Use a voz neutra: "A busca aceita filtros por plataforma." em vez de "Agora você pode filtrar…".
+- Correções no formato "Corrigido: <o problema que a pessoa via>."
+- Se a versão só tiver ajustes internos, escreva uma linha: `- Correções e melhorias de estabilidade.`
+
+Exemplo:
+
+```
+Caverna dos CLTs 2.3.20
+
+Novidades
+- O aplicativo passa a se chamar Caverna dos CLTs. Conta, biblioteca e configurações continuam as mesmas.
+
+Correções
+- Corrigido: a janela de denúncia mostrava os motivos desalinhados.
+```
+
 ### Atualizar o site
 
 1. Edite `public/index.html` ou `public/marketing/site.css`.
