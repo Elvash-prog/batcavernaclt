@@ -41,6 +41,8 @@ final class I18nTranslator {
     private String word(String s){String hit=exact.get(s);return hit!=null?hit:exact.get(s.replaceAll("\\s+"," "));}
     private String core(String text,int depth,boolean whole){
         String hit=word(text);if(hit!=null)return hit;
+        // Rótulo em MAIÚSCULAS ("PLATAFORMA"): procura "Plataforma"/"plataforma" e devolve em maiúsculas.
+        if(text.length()>2&&text.equals(text.toUpperCase(java.util.Locale.ROOT))&&!text.equals(text.toLowerCase(java.util.Locale.ROOT))){String low=text.toLowerCase(java.util.Locale.ROOT);String up=word(low.substring(0,1).toUpperCase(java.util.Locale.ROOT)+low.substring(1));if(up==null)up=word(low);if(up!=null)return up.toUpperCase(java.util.Locale.ROOT);}
         if(depth>2||whole)return null;
         for(Rule r:rules){
             if(!r.hint.isEmpty()&&!text.contains(r.hint))continue;

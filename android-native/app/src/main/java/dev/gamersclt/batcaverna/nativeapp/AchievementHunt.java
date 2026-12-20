@@ -23,7 +23,7 @@ final class AchievementHunt {
   Collections.sort(out.done,(a,b)->{int c=b.optString("updated_at").compareTo(a.optString("updated_at"));return c!=0?c:a.optString("nome").compareToIgnoreCase(b.optString("nome"));});
   out.average=out.tracked==0?0:(int)Math.round(sum/out.tracked);return out;
  }
- static String label(double p){return p>=100?"100%":(Math.round(p*10)/10.0+"%").replace(".0%","%").replace('.',',');}
+ static String label(double p){return p>=100?"100%":(Math.round(p*10)/10.0+"%").replace(".0%","%").replace('.',I18n.english()?'.':',');}
  /** Cartão do Início: média, completos e o jogo mais perto de 100%. */
  static View card(Context c,JSONArray games){
   Groups g=group(games);if(g.tracked==0)return null;
