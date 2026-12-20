@@ -85,7 +85,7 @@
 .club-ranking-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .club-ranking-row{display:grid;grid-template-columns:36px 36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
 .club-ranking-row.first{background:color-mix(in srgb,var(--accent) 16%,transparent)}
-.club-ranking-row .club-rank{font-weight:800;text-align:center;opacity:.85}
+.club-ranking-row .club-rank{position:static;display:block;min-width:0;height:auto;padding:0;border:0;background:none;font-size:14px;font-weight:800;text-align:center;opacity:.85}
 .club-ranking-row .club-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .club-ranking-row>span{display:grid;min-width:0}.club-ranking-row b{overflow-wrap:anywhere}
 .club-ranking-row small{font-size:12px;color:var(--muted);letter-spacing:0}
