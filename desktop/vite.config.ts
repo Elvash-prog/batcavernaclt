@@ -20,7 +20,7 @@ export default defineConfig({
     }
   ],
   define:{__APP_VERSION__:JSON.stringify(pkg.version)},
-  server:{strictPort:true},
+  server:{strictPort:true,fs:{allow:['..']}},
   // Duas páginas: o programa (index.html) e o widget da área de trabalho (widget.html).
   build:{target:'es2021',emptyOutDir:true,assetsInlineLimit:0,rollupOptions:{input:{main:resolve('index.html'),widget:resolve('widget.html')}}},
   clearScreen:false

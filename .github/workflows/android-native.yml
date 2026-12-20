@@ -2,9 +2,9 @@ name: Android nativo
 on:
   push:
     branches: [main]
-    paths: ['android-native/**', '.github/workflows/android-native.yml']
+    paths: ['android-native/**', 'i18n/**', '.github/workflows/android-native.yml']
   pull_request:
-    paths: ['android-native/**', '.github/workflows/android-native.yml']
+    paths: ['android-native/**', 'i18n/**', '.github/workflows/android-native.yml']
   workflow_dispatch:
 permissions:
   contents: write

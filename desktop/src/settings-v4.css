@@ -31,3 +31,4 @@
 .settings-v4-public-url input{flex:1 1 260px;min-width:0;height:34px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
 .settings-v4-public [data-public-status]:empty{display:none}
 .settings-v4-public [data-public-status]{display:block;margin-top:6px}
+.login-language{align-self:center;margin-top:4px;font-size:12px;opacity:.85}.settings-v4-language select{width:auto;min-width:190px}

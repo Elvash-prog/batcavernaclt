@@ -36,7 +36,7 @@ final class SettingsMenu extends LinearLayout {
   String email=SessionPreferences.get(c).getString("user_email","");
   LinearLayout card=new LinearLayout(c);card.setTag("settings-account-card");card.setOrientation(HORIZONTAL);card.setGravity(android.view.Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,14);card.setPadding(pad,pad,pad,pad);
   android.graphics.drawable.GradientDrawable glow=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),NativeTheme.accent(c),.24f),NativeTheme.panelDark(c)});glow.setCornerRadius(NativeSheet.dp(c,20));glow.setStroke(NativeSheet.dp(c,1),NativeTheme.blend(NativeTheme.panelDark(c),NativeTheme.accent(c),.4f));card.setBackground(glow);
-  TextView avatar=NativeSheet.text(c,email.isEmpty()?"?":email.substring(0,1).toUpperCase(new Locale("pt","BR")),20,NativeTheme.onAccent(c));avatar.setGravity(android.view.Gravity.CENTER);avatar.setTypeface(null,Typeface.BOLD);avatar.setBackground(AppStyle.shape(avatar,NativeTheme.accent(c),16));card.addView(avatar,new LayoutParams(NativeSheet.dp(c,52),NativeSheet.dp(c,52)));
+  TextView avatar=NativeSheet.text(c,email.isEmpty()?"?":email.substring(0,1).toUpperCase(I18n.locale()),20,NativeTheme.onAccent(c));avatar.setGravity(android.view.Gravity.CENTER);avatar.setTypeface(null,Typeface.BOLD);avatar.setBackground(AppStyle.shape(avatar,NativeTheme.accent(c),16));card.addView(avatar,new LayoutParams(NativeSheet.dp(c,52),NativeSheet.dp(c,52)));
   LinearLayout text=new LinearLayout(c);text.setOrientation(VERTICAL);LayoutParams tp=new LayoutParams(0,-2,1);tp.setMargins(NativeSheet.dp(c,12),0,NativeSheet.dp(c,8),0);card.addView(text,tp);
   TextView title=NativeSheet.text(c,"Sua conta",16,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);text.addView(title);
   TextView mail=NativeSheet.text(c,email.isEmpty()?"Conectado neste aparelho":email,12,NativeTheme.muted(c));mail.setSingleLine(true);mail.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);text.addView(mail);
@@ -55,7 +55,7 @@ final class SettingsMenu extends LinearLayout {
   TextView detail=NativeSheet.text(c,"Sem anúncios e sem assinatura. Se curte o app, um café pelo Ko-fi ajuda a manter tudo no ar.",12,NativeTheme.muted(c));detail.setPadding(0,NativeSheet.dp(c,3),0,0);text.addView(detail);
   TextView open=NativeSheet.text(c,"Ko-fi ›",13,NativeTheme.light(c)?0xffc0263d:kofi);open.setTypeface(null,Typeface.BOLD);card.addView(open);
   card.setFocusable(true);card.setClickable(true);card.setContentDescription("Apoie a Caverna dos CLTs pelo Ko-fi. Abre o navegador.");
-  card.setOnClickListener(v->{try{c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(KOFI)).addFlags(c instanceof android.app.Activity?0:android.content.Intent.FLAG_ACTIVITY_NEW_TASK));}catch(android.content.ActivityNotFoundException e){Toast.makeText(c,"Nenhum navegador encontrado. Acesse ko-fi.com/elvash",Toast.LENGTH_LONG).show();}});
+  card.setOnClickListener(v->{try{c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(KOFI)).addFlags(c instanceof android.app.Activity?0:android.content.Intent.FLAG_ACTIVITY_NEW_TASK));}catch(android.content.ActivityNotFoundException e){I18n.toast(c,"Nenhum navegador encontrado. Acesse ko-fi.com/elvash",Toast.LENGTH_LONG).show();}});
   LayoutParams lp=new LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,12));card.setLayoutParams(lp);return card;
  }
  /** Atalhos rápidos 2×2: tema, layout dos cards, conversas e versão. */
@@ -81,5 +81,5 @@ final class SettingsMenu extends LinearLayout {
   LinearLayout t=tileBase(c,eyebrow,label);t.setTag("settings-quick-"+key);Switch s=new Switch(c);s.setChecked(SessionPreferences.get(c).getBoolean(key,def));s.setContentDescription(label);s.setOnCheckedChangeListener((b,on)->SessionPreferences.get(c).edit().putBoolean(key,on).apply());
   LayoutParams sp=new LayoutParams(-2,-2);sp.gravity=android.view.Gravity.END;t.addView(s,0,sp);t.setClickable(true);t.setOnClickListener(v->s.toggle());return t;
  }
- private String fold(String text){return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(new Locale("pt","BR")).trim();}
+ private String fold(String text){return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(I18n.locale()).trim();}
 }

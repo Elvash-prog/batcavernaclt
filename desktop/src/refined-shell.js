@@ -54,7 +54,7 @@
  // Minha Steam sem perfil conectado: botão que abre direto a seção Integrações.
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{
-  const empty=[...content.querySelectorAll(':scope > div > .empty, :scope > .empty')].find(e=>/Conecte seu perfil Steam/.test(e.textContent));
+  const empty=[...content.querySelectorAll(':scope > div > .empty, :scope > .empty')].find(e=>/Conecte seu perfil Steam/.test(window.batI18n.ptText(e)));
   if(!empty||empty.querySelector('.steam-connect'))return;
   empty.classList.add('steam-connect-empty');
   const go=document.createElement('button');go.type='button';go.className='primary steam-connect';go.textContent='Conectar Steam';

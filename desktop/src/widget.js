@@ -1,5 +1,6 @@
 // Widget da área de trabalho: jogo atual e meta do ano. Usa os comandos do programa (mesma sessão);
 // o "jogando agora" chega pelo localStorage, gravado pela janela principal quando detecta um jogo.
+import './i18n.js';
 import './widget.css';
 import {nowPlaying,goal,coverUrl,hours,plain} from './widget-model.js';
 const invoke=window.__TAURI__?.core?.invoke;

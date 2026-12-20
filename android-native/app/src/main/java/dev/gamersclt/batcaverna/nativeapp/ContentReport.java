@@ -24,7 +24,7 @@ final class ContentReport {
 
  static void open(Context c,String kind,String target,String ownerId,String ownerName){
   String me=SessionPreferences.get(c).getString("user_id","");
-  if(!canReport(kind,target,ownerId,me)){Toast.makeText(c,"Não dá para denunciar este conteúdo.",Toast.LENGTH_LONG).show();return;}
+  if(!canReport(kind,target,ownerId,me)){I18n.toast(c,"Não dá para denunciar este conteúdo.",Toast.LENGTH_LONG).show();return;}
   String who=ownerName==null||ownerName.trim().isEmpty()?"esta pessoa":ownerName.trim();
   NativeSheet sheet=new NativeSheet(c,title(kind));
   TextView intro=NativeSheet.text(c,"A denúncia é anônima: "+who+" não fica sabendo quem denunciou. A equipe da Caverna dos CLTs analisa e pode remover o conteúdo ou a conta.",13,NativeTheme.muted(c));sheet.body.addView(intro);
@@ -39,13 +39,13 @@ final class ContentReport {
    send.setEnabled(false);sheet.busy(true);state.setText("Enviando…");AccountRepository repo=new AccountRepository(c);
    repo.report(kind,target,REASONS[chosen],details.getText().toString().trim(),(rows,error)->{
     if(error!=null){sheet.busy(false);send.setEnabled(true);state.setText(error);return;}
-    if(!block.isChecked()){sheet.busy(false);sheet.dialog.dismiss();Toast.makeText(c,"Denúncia enviada. Obrigado por avisar.",Toast.LENGTH_LONG).show();return;}
-    repo.block(ownerId,(r,e)->{sheet.busy(false);sheet.dialog.dismiss();Toast.makeText(c,e==null?"Denúncia enviada e "+who+" foi bloqueado.":"Denúncia enviada, mas não deu para bloquear: "+e,Toast.LENGTH_LONG).show();});});});
+    if(!block.isChecked()){sheet.busy(false);sheet.dialog.dismiss();I18n.toast(c,"Denúncia enviada. Obrigado por avisar.",Toast.LENGTH_LONG).show();return;}
+    repo.block(ownerId,(r,e)->{sheet.busy(false);sheet.dialog.dismiss();I18n.toast(c,e==null?"Denúncia enviada e "+who+" foi bloqueado.":"Denúncia enviada, mas não deu para bloquear: "+e,Toast.LENGTH_LONG).show();});});});
   sheet.show();}
 
  /** Bloqueio direto (sem denúncia), com confirmação. */
  static void confirmBlock(Context c,String ownerId,String ownerName,Runnable after){
   if(!ItemEditInput.validId(ownerId))return;String who=ownerName==null||ownerName.trim().isEmpty()?"esta pessoa":ownerName.trim();
-  new android.app.AlertDialog.Builder(c).setTitle("Bloquear "+who+"?").setMessage(who+" deixa de ser seu amigo, não pode mais falar com você e não vê suas atividades. Dá para desbloquear em Configurações › Privacidade.")
-   .setNegativeButton("Cancelar",null).setPositiveButton("Bloquear",(d,w)->new AccountRepository(c).block(ownerId,(r,e)->{Toast.makeText(c,e==null?who+" foi bloqueado.":e,Toast.LENGTH_LONG).show();if(e==null&&after!=null)after.run();})).show();}
+  new I18n.Alert(c).setTitle("Bloquear "+who+"?").setMessage(who+" deixa de ser seu amigo, não pode mais falar com você e não vê suas atividades. Dá para desbloquear em Configurações › Privacidade.")
+   .setNegativeButton("Cancelar",null).setPositiveButton("Bloquear",(d,w)->new AccountRepository(c).block(ownerId,(r,e)->{I18n.toast(c,e==null?who+" foi bloqueado.":e,Toast.LENGTH_LONG).show();if(e==null&&after!=null)after.run();})).show();}
 }

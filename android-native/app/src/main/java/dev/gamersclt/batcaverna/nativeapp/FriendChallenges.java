@@ -71,9 +71,9 @@ final class FriendChallenges {
   LinearLayout foot=new LinearLayout(c);foot.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);foot.setPadding(0,NativeSheet.dp(c,8),0,0);
   String id=ch.optString("id");
   for(String a:d.actions){Button b=ConceptUi.pill(c,"accept".equals(a)?"Aceitar":"decline".equals(a)?"Recusar":"cancel".equals(a)?"Cancelar":"Desistir","accept".equals(a));b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(NativeSheet.dp(c,48));b.setMinimumHeight(NativeSheet.dp(c,48));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);bp.setMargins(NativeSheet.dp(c,8),0,0,0);foot.addView(b,bp);
-   b.setOnClickListener(v->{Runnable go=()->{b.setEnabled(false);AccountRepository.Callback done=(rows,error)->{if(error!=null){b.setEnabled(true);Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}reload.run();RhythmWidget.refresh(c);};
+   b.setOnClickListener(v->{Runnable go=()->{b.setEnabled(false);AccountRepository.Callback done=(rows,error)->{if(error!=null){b.setEnabled(true);I18n.toast(c,error,Toast.LENGTH_LONG).show();return;}reload.run();RhythmWidget.refresh(c);};
      if("accept".equals(a)||"decline".equals(a))new AccountRepository(c).respondChallenge(id,"accept".equals(a),done);else new AccountRepository(c).cancelChallenge(id,done);};
-    if("giveup".equals(a)||"cancel".equals(a))new AlertDialog.Builder(c).setMessage("giveup".equals(a)?"Desistir deste desafio?":"Cancelar este desafio?").setNegativeButton("Voltar",null).setPositiveButton("Confirmar",(dlg,w)->go.run()).show();else go.run();});}
+    if("giveup".equals(a)||"cancel".equals(a))new I18n.Alert(c).setMessage("giveup".equals(a)?"Desistir deste desafio?":"Cancelar este desafio?").setNegativeButton("Voltar",null).setPositiveButton("Confirmar",(dlg,w)->go.run()).show();else go.run();});}
   if(foot.getChildCount()>0)row.addView(foot);return row;
  }
  /** Todos os desafios (aberto pela notificação). */
@@ -88,8 +88,8 @@ final class FriendChallenges {
   TextView rule=NativeSheet.text(c,"",12,0xff9ca9b8);rule.setPadding(0,NativeSheet.dp(c,8),0,0);form.addView(rule);
   Segmented.Listener update=pos->{boolean hours=pos==2;target.setHint(hours?"Quantas horas":"Quantos jogos");if(hours&&number(target.getText().toString())<5)target.setText("10");if(!hours&&number(target.getText().toString())>100)target.setText("3");
     rule.setText((hours?"Conta o tempo registrado pela Caverna dos CLTs no PC durante o prazo.":"Conta os jogos com data de conclusão dentro do prazo.")+" Vence quem tiver mais quando o prazo acabar ou quem bater a meta primeiro.");};kind.setListener(update);update.selected(0);
-  new AlertDialog.Builder(c).setTitle("Desafiar "+name).setView(form).setNegativeButton("Cancelar",null).setPositiveButton("Enviar desafio",(d,w)->{
-   new AccountRepository(c).createChallenge(friend,KINDS[kind.getSelectedItemPosition()],number(target.getText().toString()),DAYS[days.getSelectedItemPosition()],(rows,error)->Toast.makeText(c,error!=null?error:"Desafio enviado! Ele aparece no seu Início.",Toast.LENGTH_LONG).show());}).show();
+  new I18n.Alert(c).setTitle("Desafiar "+name).setView(form).setNegativeButton("Cancelar",null).setPositiveButton("Enviar desafio",(d,w)->{
+   new AccountRepository(c).createChallenge(friend,KINDS[kind.getSelectedItemPosition()],number(target.getText().toString()),DAYS[days.getSelectedItemPosition()],(rows,error)->I18n.toast(c,error!=null?error:"Desafio enviado! Ele aparece no seu Início.",Toast.LENGTH_LONG).show());}).show();
  }
  private static int number(String v){try{return Integer.parseInt(v.trim());}catch(NumberFormatException e){return 0;}}
 }

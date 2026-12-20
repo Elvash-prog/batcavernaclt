@@ -87,11 +87,12 @@ pub fn start_minimized(app: &tauri::AppHandle) -> bool {
 }
 fn show_notification(app: &tauri::AppHandle, body: &str) -> Result<(), String> {
     let sound=app.state::<DesktopState>().inner().0.lock().map(|p| p.sound).unwrap_or(false);
+    let body=crate::i18n::t(body);
     let mut notice=app.notification().builder().title("Caverna dos CLTs").body(body);
     // notify-rust maps the Windows sound enum name "Default" to the OS toast sound.
     // Omitting sound produces a silent Windows toast. No extra player avoids double audio.
     if sound { notice=notice.sound("Default"); }
-    notice.show().map_err(|_|"O Windows não exibiu a notificação. Confira as permissões do aplicativo.".into())
+    notice.show().map_err(|_|crate::i18n::t("O Windows não exibiu a notificação. Confira as permissões do aplicativo."))
 }
 pub fn background_enabled(app: &tauri::AppHandle) -> bool {
     app.state::<DesktopState>().inner().0.lock().map(|p| p.background).unwrap_or(true)

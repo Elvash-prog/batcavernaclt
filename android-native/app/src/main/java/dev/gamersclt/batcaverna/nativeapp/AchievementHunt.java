@@ -64,7 +64,7 @@ final class AchievementHunt {
   info.addView(ConceptUi.bar(c,p,done?ConceptUi.GOLD:NativeTheme.accent(c)),ConceptUi.barParams(c,4,8));
   row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
   row.setContentDescription(g.optString("nome")+", "+label(p)+" das conquistas");
-  row.setOnClickListener(v->new AccountRepository(c).details(g,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){Toast.makeText(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
+  row.setOnClickListener(v->new AccountRepository(c).details(g,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){I18n.toast(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
   return row;
  }
  static LinearLayout panel(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);int p=NativeSheet.dp(c,14);v.setPadding(p,NativeSheet.dp(c,12),p,NativeSheet.dp(c,12));v.setBackground(AppStyle.surface(v,NativeTheme.panelDark(c),20));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,NativeSheet.dp(c,6),0,NativeSheet.dp(c,6));v.setLayoutParams(lp);return v;}

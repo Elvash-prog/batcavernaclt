@@ -13,7 +13,7 @@ final class DashboardBanner extends FrameLayout {
  final ProgressBar progress;
  /** "Bom dia", "Boa tarde" ou "Boa noite" conforme a hora local. */
  static String greeting(int hour){return hour>=5&&hour<12?"Bom dia":hour>=12&&hour<18?"Boa tarde":"Boa noite";}
- static String initial(String name){String n=name==null?"":name.trim();return n.isEmpty()?"B":n.substring(0,n.offsetByCodePoints(0,1)).toUpperCase(new java.util.Locale("pt","BR"));}
+ static String initial(String name){String n=name==null?"":name.trim();return n.isEmpty()?"B":n.substring(0,n.offsetByCodePoints(0,1)).toUpperCase(I18n.locale());}
  DashboardBanner(Context c,JSONObject profile,Runnable browse){
   super(c);setTag("dashboard-banner");int dp=NativeSheet.dp(c,1);
   String name=profile==null||profile.isNull("nome")?"":profile.optString("nome").trim();

@@ -57,7 +57,7 @@ final class AchievementsView extends ScrollView {
   info.addView(new ConceptUi.Bar(c,p,ConceptUi.GOLD,light?NativeTheme.blend(NativeTheme.panel(c),ThemeTone.of(getContext(),0xffa78bfa),.25f):ThemeTone.of(getContext(),0xff2c2448)),ConceptUi.barParams(c,6,8));
   TextView left=NativeSheet.text(c,"Faltam "+AchievementHunt.label(Math.max(0,100-p))+" · "+AchievementHunt.label(p),12,light?NativeTheme.muted(c):ConceptUi.VIOLET_TEXT);left.setPadding(0,dp(8),0,0);info.addView(left);
   card.addView(info,new LinearLayout.LayoutParams(0,-2,1));card.setContentDescription("Próxima platina: "+game.optString("nome")+", "+AchievementHunt.label(p));
-  card.setOnClickListener(v->new AccountRepository(c).details(game,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){Toast.makeText(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
+  card.setOnClickListener(v->new AccountRepository(c).details(game,(rows,error)->{if(error!=null||rows==null||rows.optJSONObject(0)==null){I18n.toast(c,error==null?"Não foi possível abrir o jogo.":error,Toast.LENGTH_LONG).show();return;}TitleDetailsDialog.show(c,rows.optJSONObject(0),false,(u,d)->{});}));
   wrap.addView(card,new LinearLayout.LayoutParams(-1,-2));
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(4),0,dp(2));wrap.setLayoutParams(lp);return wrap;
  }

@@ -6,12 +6,12 @@ import java.util.*;
 final class LibraryQuery {
  private static final java.util.regex.Pattern ACCENTS=java.util.regex.Pattern.compile("[\\u0300-\\u036f]"),SPACES=java.util.regex.Pattern.compile("\\s+"),NUMBER=java.util.regex.Pattern.compile("[-+]?\\d+(?:[.,]\\d+)?"),FRACTION=java.util.regex.Pattern.compile("\\.(\\d+)(?=Z|[+-])");
  static String clean(Object value){return value==null||value==JSONObject.NULL||"null".equals(String.valueOf(value))?"":String.valueOf(value).trim();}
- static String fold(Object value){return SPACES.matcher(ACCENTS.matcher(Normalizer.normalize(clean(value),Normalizer.Form.NFD)).replaceAll("").toLowerCase(new Locale("pt","BR"))).replaceAll(" ");}
+ static String fold(Object value){return SPACES.matcher(ACCENTS.matcher(Normalizer.normalize(clean(value),Normalizer.Form.NFD)).replaceAll("").toLowerCase(I18n.locale())).replaceAll(" ");}
  static List<String> tags(Object value){List<String> out=new ArrayList<>();if(value instanceof JSONArray){JSONArray array=(JSONArray)value;for(int i=0;i<array.length();i++){String tag=clean(array.opt(i));if(!tag.isEmpty())out.add(tag);}}else for(String part:clean(value).split("[•,|]")){String tag=clean(part);if(!tag.isEmpty())out.add(tag);}return out;}
  static List<String> platforms(JSONObject row){if(!row.optString("categoria").isEmpty()&&!row.optString("categoria").equals("jogos"))return tags(row.opt("onde"));String value=clean(row.opt("plataforma"));return tags(value.isEmpty()?row.opt("onde"):value);}
  private static final Map<JSONObject,SearchEntry> SEARCH=new WeakHashMap<>();
  private static final Map<JSONObject,SortEntry> SORT=new WeakHashMap<>();
- private static final Collator NAMES=Collator.getInstance(new Locale("pt","BR"));
+ private static final Collator NAMES=Collator.getInstance(I18n.locale());
  private static Filter lastFilter;
  private static List<String> folded(List<String> source){List<String> out=new ArrayList<>();for(String value:source)out.add(fold(value));return out;}
  private static final class SearchEntry {
@@ -32,7 +32,7 @@ final class LibraryQuery {
  static boolean matches(JSONObject row,String query,String genre,String platform){return filter(query,genre,platform).matches(row);}
  static double numeric(Object value){if(value instanceof Number){double n=((Number)value).doubleValue();return Double.isNaN(n)||Double.isInfinite(n)?0:n;}java.util.regex.Matcher match=NUMBER.matcher(clean(value));if(!match.find())return 0;try{return Double.parseDouble(match.group().replace(',','.'));}catch(NumberFormatException e){return 0;}}
  static double rating(Object value){String s=fold(value);if(s.isEmpty()||s.contains("sem avaliacao")||s.contains("a considerar"))return -1;String[] labels={"goty","lenda","obra-prima","obra prima","excelente","muito bom","bom","ok","fraco","ruim"};double[] ranks={11,11,10,10,9,8,7,6,4,2};for(int i=0;i<labels.length;i++)if(s.contains(labels[i]))return ranks[i];int stars=0;for(int i=0;i<s.length();i++)if(s.charAt(i)=='⭐')stars++;if(stars>0)return stars*2+(s.contains("½")?1:0);return s.matches(".*\\d.*")?numeric(s)*(s.matches(".*?/\\s*5\\b.*")?2:1):-1;}
- static List<String> choices(JSONArray rows,boolean genres,String selected){Map<String,String> values=new LinkedHashMap<>();for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null)continue;for(String value:genres?tags(row.opt("generos")):platforms(row))values.put(fold(value),value);}if(!selected.isEmpty())values.put(fold(selected),selected);List<String> out=new ArrayList<>(values.values());Collections.sort(out,Collator.getInstance(new Locale("pt","BR")));return out;}
+ static List<String> choices(JSONArray rows,boolean genres,String selected){Map<String,String> values=new LinkedHashMap<>();for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null)continue;for(String value:genres?tags(row.opt("generos")):platforms(row))values.put(fold(value),value);}if(!selected.isEmpty())values.put(fold(selected),selected);List<String> out=new ArrayList<>(values.values());Collections.sort(out,Collator.getInstance(I18n.locale()));return out;}
  private static long epoch(String value){long seconds=MessageTime.epoch(value);java.util.regex.Matcher m=FRACTION.matcher(value);if(seconds!=0&&m.find()){String digits=(m.group(1)+"000").substring(0,3);return seconds+Integer.parseInt(digits);}return seconds;}
  private static final class SortEntry {
   final String name,id,note,hours,updated;final Object rawHours;final CollationKey title;Double ratingValue,hourValue;Long timestamp;

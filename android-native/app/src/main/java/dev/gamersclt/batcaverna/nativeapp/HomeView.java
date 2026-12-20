@@ -36,7 +36,7 @@ public final class HomeView extends LinearLayout {
    case "friendProfile":select(2);if(ItemEditInput.validId(actor)){try{new FriendProfileSheet(getContext(),new org.json.JSONObject().put("id",actor));}catch(org.json.JSONException ignored){}}break;
    case "post":select(7);if(ItemEditInput.validId(id))((CommunityView)page.getChildAt(0)).openNotificationPost(id,NotificationRoute.opensComments(type));else if(ItemEditInput.validId(actor))((CommunityView)page.getChildAt(0)).openAuthorPosts(actor);break;
    case "profile":case "missions":case "achievements":select(4);((NativeProfileView)page.getChildAt(0)).notificationSection(route);break;
-   default:select(8);android.widget.Toast.makeText(getContext(),row.optString("mensagem","Notificação"),android.widget.Toast.LENGTH_LONG).show();
+   default:select(8);I18n.toast(getContext(),row.optString("mensagem","Notificação"),android.widget.Toast.LENGTH_LONG).show();
   }
  }
  public void navigate(int destination){if(destination>=0&&destination<=15)select(destination);}

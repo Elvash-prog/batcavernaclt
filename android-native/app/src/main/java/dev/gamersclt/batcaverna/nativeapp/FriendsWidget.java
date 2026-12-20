@@ -30,7 +30,7 @@ public final class FriendsWidget extends SocialWidgets.Base {
     SocialWidgets.Friend f=rows.get(i);v.setViewVisibility(TILE[i],View.VISIBLE);
     Bitmap b=covers.of(f.item);
     v.setImageViewBitmap(COVER[i],b!=null?WidgetArt.cover(c,b,tileW,tileH,14):WidgetArt.placeholder(c,tileW,tileH,14,k.dark?0x33ffffff:0x1a000000));
-    v.setTextViewText(BADGE[i],f.icon);v.setTextViewText(NAME[i],f.who);v.setTextViewText(ACTION[i],f.verb+" "+f.game);
+    v.setTextViewText(BADGE[i],f.icon);v.setTextViewText(NAME[i],f.who);v.setTextViewText(ACTION[i],I18n.t(f.verb+" "+f.game));
     v.setContentDescription(TILE[i],f.who+" "+f.verb+" "+f.game);
     v.setTextColor(NAME[i],k.title);v.setTextColor(ACTION[i],k.muted);
    }

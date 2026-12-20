@@ -74,14 +74,14 @@ public final class RhythmWidget extends AppWidgetProvider {
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_rhythm);int[] size=WidgetArt.size(c,id,320,170);
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
    if(s==null||s.length()==0){
-    v.setTextViewText(R.id.widget_title,"SEU RITMO");SocialWidgets.text(v,R.id.widget_hours,"");v.setViewVisibility(R.id.widget_big,View.GONE);
-    v.setTextViewText(R.id.widget_goal,user.isEmpty()?"Entre na Caverna dos CLTs":"Abra o app para atualizar");SocialWidgets.text(v,R.id.widget_badge,"");
-    v.setViewVisibility(R.id.widget_meter,View.GONE);v.setTextViewText(R.id.widget_queue,user.isEmpty()?"Sua meta, sua fila e seus desafios aparecem aqui.":"Carregando seu ritmo…");v.setViewVisibility(R.id.widget_challenge,View.GONE);
+    v.setTextViewText(R.id.widget_title,I18n.t("SEU RITMO"));SocialWidgets.text(v,R.id.widget_hours,"");v.setViewVisibility(R.id.widget_big,View.GONE);
+    v.setTextViewText(R.id.widget_goal,I18n.t(user.isEmpty()?"Entre na Caverna dos CLTs":"Abra o app para atualizar"));SocialWidgets.text(v,R.id.widget_badge,"");
+    v.setViewVisibility(R.id.widget_meter,View.GONE);v.setTextViewText(R.id.widget_queue,I18n.t(user.isEmpty()?"Sua meta, sua fila e seus desafios aparecem aqui.":"Carregando seu ritmo…"));v.setViewVisibility(R.id.widget_challenge,View.GONE);
    }else{
-    Lines l=lines(s);v.setTextViewText(R.id.widget_title,l.title);SocialWidgets.text(v,R.id.widget_hours,l.hours);
-    v.setViewVisibility(R.id.widget_big,View.VISIBLE);v.setTextViewText(R.id.widget_big,l.big);v.setTextViewText(R.id.widget_goal,l.unit);SocialWidgets.text(v,R.id.widget_badge,l.badge);
+    Lines l=lines(s);v.setTextViewText(R.id.widget_title,I18n.t(l.title));SocialWidgets.text(v,R.id.widget_hours,l.hours);
+    v.setViewVisibility(R.id.widget_big,View.VISIBLE);v.setTextViewText(R.id.widget_big,I18n.t(l.big));v.setTextViewText(R.id.widget_goal,I18n.t(l.unit));SocialWidgets.text(v,R.id.widget_badge,l.badge);
     if(l.percent>=0){v.setViewVisibility(R.id.widget_meter,View.VISIBLE);v.setProgressBar(R.id.widget_meter,100,Math.max(3,l.percent),false);}else v.setViewVisibility(R.id.widget_meter,View.GONE);
-    v.setTextViewText(R.id.widget_queue,l.queue);SocialWidgets.text(v,R.id.widget_challenge,l.challenge);
+    v.setTextViewText(R.id.widget_queue,I18n.t(l.queue));SocialWidgets.text(v,R.id.widget_challenge,l.challenge);
    }
    WidgetTheme.apply(k,v,new int[]{R.id.widget_title},new int[]{R.id.widget_big,R.id.widget_goal},new int[]{R.id.widget_queue},new int[]{R.id.widget_hours},new int[]{R.id.widget_badge,R.id.widget_challenge},R.id.widget_meter);
    Intent open=new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
