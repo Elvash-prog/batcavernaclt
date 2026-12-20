@@ -535,12 +535,16 @@ try {
               window.testClubInvites??=[{club_id:'club2',nome:'Clube da Convidada',invited_by:'Amigo',members:3}];
               if(i.action==='mine')return structuredClone(window.testClubs);
               if(i.action==='invites')return structuredClone(window.testClubInvites);
+              if(i.action==='month_awards')return [{kind:'top',user_id:'friend',nome:'Amigo',total:1},{kind:'first',round:1,user_id:'friend',nome:'Amigo',titulo:{nome:'Hades'}}];
+              if(i.action==='awards')return {totals:{top:1,first:2,platinum:0},items:[{kind:'top',club:'Clube de teste',month:'2026-11',total:2},{kind:'first',club:'Clube de teste',month:'2026-11',round:1,titulo:{nome:'Hades'}}]};
               if(i.action==='accept'||i.action==='decline'){window.saved.push({c,p});const inv=window.testClubInvites.find(x=>x.club_id===i.data?.club_id);window.testClubInvites=window.testClubInvites.filter(x=>x!==inv);if(i.action==='accept'&&inv)window.testClubs.push({id:inv.club_id,nome:inv.nome,owner:false,month:'2026-12',deadline:'2026-12-08',open:true,members:[{id:'friend',nome:'Amigo',owner:true},{id:'test',nome:'Você'}],suggestions:[],history:[]});return [{ok:true,id:i.data?.club_id}]}
               if(i.action==='leave'&&i.data?.user_id){const k=window.testClubs.find(x=>x.id===i.data.club_id);k.members=k.members.filter(m=>m.id!==i.data.user_id);window.saved.push({c,p});return [{ok:true}]}
               if(i.action==='cancel_invite'){const k=window.testClubs.find(x=>x.id===i.data?.club_id);k.pending=(k.pending||[]).filter(x=>x.id!==i.data.user_id);window.saved.push({c,p});return [{ok:true}]}
               window.saved.push({c,p});const club=window.testClubs.find(x=>x.id===i.data?.club_id);
               if(i.action==='vote'){for(const s of club.suggestions){if(s.my_vote){s.my_vote=false;s.votes--}if(s.id===i.data.suggestion_id){s.my_vote=true;s.votes++}}}
-              if(i.action==='close_vote'){club.open=false;club.winner=club.suggestions.slice().sort((a,b)=>b.votes-a.votes)[0].titulo;club.progress=[{id:'test',nome:'Você',has:true,status:'🎮 Em Progresso',horas:4},{id:'friend',nome:'Amigo',has:false}]}
+              if(i.action==='close_vote'){club.open=false;club.winner=club.suggestions.slice().sort((a,b)=>b.votes-a.votes)[0].titulo;club.progress=[{id:'test',nome:'Você',has:true,status:'🎮 Em Progresso',horas:4},{id:'friend',nome:'Amigo',has:false}];club.games=[...(club.games||[]),{round:(club.games||[]).length+1,titulo:club.winner,progress:club.progress}];club.round=null;club.can_open_vote=true;club.ranking=[{id:'friend',nome:'Amigo',zerados:1,platinas:1,horas:30,pontos:5},{id:'test',nome:'Você',zerados:0,platinas:0,horas:4,pontos:0}]}
+              if(i.action==='open_vote'){club.open=true;club.round=club.games.length+1;club.can_open_vote=false;club.suggestions=[{id:'sug3',user_name:'Amigo',titulo:{nome:'Celeste'},votes:0,my_vote:false}]}
+              if(i.action==='cancel_vote'){club.open=false;club.round=null;club.can_open_vote=true}
               return [{ok:true}];
             }
             if (i.op === "features") {
@@ -1482,6 +1486,20 @@ try {
   await page.locator('.club-winner').waitFor();
   assert.equal(await page.locator('.club-winner h3').innerText(),'Hades');
   assert.equal(await page.locator('.club-progress-row[data-stage="playing"]').count(),1);
+  // Vários jogos no mês: depois do primeiro, abre-se a votação do próximo; o ranking soma os jogos zerados.
+  assert.equal(await page.locator('.club-ranking-row').count(),2);
+  assert.match(await page.locator('.club-ranking-row').first().innerText(),/Amigo[\s\S]*5 pontos/);
+  assert.match(await page.locator('.club-members span').innerText(),/2 de 30 membros/);
+  assert.equal(await page.locator('.club-award').count(),2);
+  assert.match(await page.locator('.club-awards').innerText(),/Lidera o mês[\s\S]*Primeiro a zerar/);
+  await page.screenshot({path:'preview/club-month.png',fullPage:true,animations:'disabled'});
+  await page.locator('[data-club-open-vote]').click();await page.locator('.clubs-overlay [data-confirm]').click();
+  await page.locator('.club-vote h3').waitFor();
+  assert.equal(await page.locator('.club-vote h3').innerText(),'Qual será o próximo jogo?');
+  assert.equal(await page.locator('.club-month-games .club-history-item').count(),1);
+  await page.locator('[data-club-cancel-vote]').click();await page.locator('.clubs-overlay [data-confirm]').click();
+  await page.locator('.club-winner').waitFor();
+  assert.equal(await page.locator('.club-winner h3').innerText(),'Hades');
   // Convite de clube: a pessoa convidada só entra depois de aceitar; o dono vê quem ainda não respondeu.
   assert.equal(await page.locator('.club-pending-chip').count(),1);
   assert.match(await page.locator('.club-invite-card').innerText(),/Amigo convidou você para o clube “Clube da Convidada”/);
@@ -2384,6 +2402,9 @@ try {
   assert.equal(await page.locator('#navigationProgress .library-loading').count(),1);
   await page.evaluate(async()=>{window.holdLibraryPreparation=false;window.releaseLibraryPreparation();await window.newLibraryNavigation;await navigate('profile');});
   await page.locator('#profile-featured').waitFor();
+  await page.locator('#profileOverview .club-awards-card').waitFor();
+  assert.match(await page.locator('.club-awards-card').innerText(),/Prêmios do Clube do mês[\s\S]*Mais zerados do mês/);
+  await page.locator('.club-awards-card').screenshot({path:'preview/profile-club-awards.png',animations:'disabled'});
   assert.equal(await page.locator("#appShell").evaluate((n) => n.classList.contains("profile-background-active")), false);
   assert.notEqual(
     await page.locator(".complete-profile").evaluate(
@@ -2649,29 +2670,11 @@ try {
   await page.evaluate(()=>{window.batcavernaConfirm('Excluir teste?').then(value=>window.confirmResult=value)});
   await page.locator('.app-confirm-dialog [data-cancel]').click();
   await page.waitForFunction(()=>window.confirmResult===false);
-  await page.evaluate(async()=>{window.testGroups=[{id:'group-test',nome:'Grupo de teste',criado_por:'test'}];window.testGroupMembers=[{user_id:'test',admin:true},{user_id:'member-2',nome:'Luna',admin:false}];window.testGroupMessages=[{id:'g-author',remetente_id:'member-2',texto:'Vamos jogar?',created_at:new Date().toISOString()}];await navigate('friends');await window.batcavernaFriendsDrawer.refreshGroups()});
-  await page.locator('[data-rail-group="group-test"]').click();
-  await page.locator('[data-message="g-author"] .message-author').waitFor();
-  assert.equal(await page.locator('[data-message="g-author"] .message-author').innerText(),'Luna');
-  await page.locator('#liveChatText').fill('Mensagem de grupo sem duplicação');
-  await page.evaluate(()=>{const form=document.querySelector('#liveMessageForm');form.requestSubmit();form.requestSubmit();});
-  await page.waitForFunction(()=>document.querySelector('#liveChatText').value==='');
-  assert.equal(await page.evaluate(()=>window.saved.filter(x=>x.c==='group_send'&&x.p.text==='Mensagem de grupo sem duplicação').length),1);
-  await page.waitForFunction(()=>document.querySelector('#liveMessageForm').dataset.sending!=='true'&&[...document.querySelectorAll('#liveMessages [data-message]')].some(row=>row.querySelector('p')?.textContent==='Mensagem de grupo sem duplicação'&&!row.querySelector('time').dataset.delivery));
-  for(const size of [{width:980,height:760},{width:1920,height:1080}]){await page.setViewportSize(size);const composer=await page.locator('#liveMessageForm').boundingBox(),content=await page.locator('#content').boundingBox();assert.ok(composer.x>=content.x&&composer.x+composer.width<=content.x+content.width+1);assert.ok(composer.y+composer.height<=size.height);}
-
-
-  await page.evaluate(()=>{window.testGroupMessages=Array.from({length:80},(_,i)=>({id:'unread-'+i,remetente_id:'member-2',texto:'Mensagem de histórico '+i+' · '.repeat(30),created_at:new Date(Date.UTC(2026,9,12,10,i)).toISOString()}));window.saved=window.saved.filter(x=>x.c!=='read_group');return renderChat()});
-  await page.locator('[data-chat-unread]').waitFor();assert.equal(await page.locator('#chatUnreadJump').isVisible(),true);
-  assert.equal(await page.evaluate(()=>window.saved.filter(x=>x.c==='read_group').length),0);
-  await page.evaluate(()=>{window.testGroupMessages.push({id:'latest-unread',remetente_id:'member-2',texto:'Chegou enquanto você lê',created_at:'2026-10-12T13:00:00Z'});window.listeners['desktop-change']({payload:{userId:'test',data:{table:'clt_chat_group_messages'}}})});
-  await page.locator('[data-message="latest-unread"]').waitFor();assert.equal(await page.evaluate(()=>window.saved.filter(x=>x.c==='read_group').length),0);
-  await page.screenshot({path:'preview/chat-unread-check.png'});await page.locator('#chatUnreadJump').click();await page.waitForFunction(()=>window.saved.some(x=>x.c==='read_group'&&x.p.through==='2026-10-12T13:00:00Z')).catch(async error=>{console.error('Unread diagnostics',await page.evaluate(()=>{const box=document.querySelector('#liveMessages');return {focused:document.hasFocus(),hidden:document.hidden,current:state.current,scroll:[box.scrollTop,box.scrollHeight,box.clientHeight],read:window.saved.filter(x=>x.c==='read_group'),last:[...box.querySelectorAll('[data-message]')].slice(-3).map(n=>n.dataset.message)};}));throw error;});
-  await page.getByRole('button',{name:'Configurações do grupo'}).click();
-  await page.locator('.group-settings-dialog [data-photo]').waitFor({state:'attached'});
-  assert.equal(await page.locator('.group-settings-dialog [data-remove="member-2"]').count(),1);
-  await page.screenshot({path:'preview/group-settings-check.png'});
-  await page.locator('.group-settings-dialog [data-close]').click();
+  // Conversas em grupo saíram do app: nada de seção de grupos no painel lateral nem na tela de conversas.
+  await page.evaluate(()=>{window.testGroups=[{id:'group-test',nome:'Grupo de teste',criado_por:'test'}];window.batcavernaFriendsDrawer.open()});
+  assert.equal(await page.locator('.rail-groups,[data-rail-group],[data-rail-create-group]').count(),0);
+  await page.evaluate(async()=>{window.batcavernaFriendsDrawer.close();await navigate('chat')});
+  assert.equal(await page.locator('[data-create-group],.chat-group-list,[data-group]').count(),0);
   await page.evaluate(async()=>{window.largeLibrary=true;state.libraryCategory='jogos';state.libraryStatus='all';state.libraryQuery='';state.cavernFilter='all';await navigate('library')});
   assert.equal(await page.locator('#libraryGroups .cinema-card').count(),48,'Only first 24 cards per status should be mounted');
   assert.match(await page.locator('.collection-result-count').innerText(),/1200/);

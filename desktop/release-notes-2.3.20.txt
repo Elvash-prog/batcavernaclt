@@ -1,5 +1,0 @@
-Caverna dos CLTs 2.3.20
-
-- Novo nome: o app agora se chama Caverna dos CLTs. Sua conta, sua biblioteca e suas configurações continuam iguais.
-- Regras da comunidade: antes de usar o Social, as conversas, os clubes e as listas compartilhadas, leia e aceite as regras (é só uma vez). As regras completas estão em batcavernaclt.gamersclt.workers.dev/regras.
-- Contato oficial do app: batcavernaclts@gmail.com.

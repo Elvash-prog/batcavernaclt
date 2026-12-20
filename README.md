@@ -42,7 +42,8 @@ Também estão disponíveis os [arquivos e notas de versão no GitHub](https://g
 | **Filmes, séries e animes** | Separar o que está assistindo, o que já terminou e o que ficou para depois; acompanhar episódios de séries compatíveis. |
 | **Steam** | Consultar a biblioteca vinculada e acompanhar as horas e conquistas disponibilizadas pelo serviço. |
 | **Meu Retrô** | Vincular o RetroAchievements, consultar conquistas, pontos e progresso e organizar a coleção por status. |
-| **Amigos e indicações** | Trocar recomendações, conversar por mensagens privadas ou em grupos e visitar os perfis de amigos. |
+| **Amigos e indicações** | Trocar recomendações, conversar por mensagens privadas e visitar os perfis de amigos. |
+| **Clube do mês** | Clubes de até 30 amigos votam nos jogos do mês; quando alguém zera, abre-se a votação do próximo. Ranking entre os membros e prêmios no perfil (mais zerados do mês, primeiro a zerar, zerou e platinou). |
 | **Sorteio do backlog** | Sortear o próximo jogo da fila, filtrando por gênero, plataforma e duração. |
 | **Link público da coleção** | Se quiser, gerar um link para mostrar sua coleção a quem não usa o app. Fica desligado até você ligar, e dá para trocar o código ou desligar quando quiser. |
 | **Personalização** | Escolher temas vivos, fundos, formatos de capa e dimensões dos cards para montar seu próprio espaço. |

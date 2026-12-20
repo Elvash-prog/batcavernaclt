@@ -9,7 +9,8 @@ import org.json.*;
 import java.text.Normalizer;
 import java.util.*;
 
-/** Clube do jogo do mês: amigos sugerem um jogo, votam até o dia 7 e acompanham o progresso juntos. */
+/** Clube do jogo do mês: amigos sugerem jogos, votam e acompanham o progresso juntos. Quando alguém zera o jogo da vez,
+ * pode abrir a votação do próximo; o ranking e os prêmios contam os jogos do clube zerados por membro. */
 final class FriendClubs {
  interface Rows{void render(JSONArray rows);}
  private final Context c;private final AccountRepository repo;private final NativeSheet sheet;private final String owner;
@@ -31,6 +32,13 @@ final class FriendClubs {
  /** Resumo do progresso coletivo: {pessoas, têm o jogo, jogando, terminaram}. */
  static int[] summary(JSONArray progress){int[] out=new int[4];if(progress==null)return out;for(int i=0;i<progress.length();i++){JSONObject r=progress.optJSONObject(i);if(r==null)continue;out[0]++;String s=stage(r);if(!"missing".equals(s))out[1]++;if("playing".equals(s))out[2]++;if("finished".equals(s)||"platinum".equals(s))out[3]++;}return out;}
 
+ /** Jogos já escolhidos neste mês (apps antigos do servidor só mandam "winner"). */
+ static List<JSONObject> games(JSONObject k){List<JSONObject> out=new ArrayList<>();JSONArray g=k.optJSONArray("games");if(g!=null)for(int i=0;i<g.length();i++){JSONObject x=g.optJSONObject(i);if(x!=null)out.add(x);}
+  if(out.isEmpty()&&k.optJSONObject("winner")!=null){try{out.add(new JSONObject().put("round",1).put("titulo",k.optJSONObject("winner")).put("progress",k.optJSONArray("progress")==null?new JSONArray():k.optJSONArray("progress")));}catch(JSONException ignored){}}return out;}
+ static String awardLabel(String kind){switch(kind==null?"":kind){case "first":return "Primeiro a zerar";case "platinum":return "Zerou e platinou";case "top":return "Mais zerados do mês";default:return "Prêmio";}}
+ static String awardIcon(String kind){switch(kind==null?"":kind){case "first":return "🥇";case "platinum":return "🏆";case "top":return "👑";default:return "🎖️";}}
+ static String plural(int n,String one,String many){return n+" "+(n==1?one:many);}
+
  // ---- Interface ----
  private boolean active(){return sheet.dialog.isShowing()&&owner.equals(SessionPreferences.get(c).getString("user_id",""));}
  private int reset(String message){generation++;sheet.body.removeAllViews();state=NativeSheet.status(c,message,13,0xffd7cbe7);sheet.body.addView(state);return generation;}
@@ -44,7 +52,7 @@ final class FriendClubs {
   JSONObject chosen=null;for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k!=null&&k.optString("id").equals(focus))chosen=k;}
   if(chosen==null&&rows.length()==1&&invitations.length()==0)chosen=rows.optJSONObject(0);
   if(chosen!=null){club(chosen,rows.length()>1||invitations.length()>0);return;}
-  TextView title=text("Clube do jogo do mês",22);title.setTypeface(null,Typeface.BOLD);text("Cada mês, cada pessoa sugere um jogo, o clube vota até o dia 7 e todo mundo joga junto.",13);
+  TextView title=text("Clube do jogo do mês",22);title.setTypeface(null,Typeface.BOLD);text("Cada mês, cada pessoa sugere um jogo, o clube vota até o dia 7 e todo mundo joga junto. Quando alguém zerar, abre-se a votação do próximo.",13);
   for(int i=0;i<invitations.length();i++){JSONObject v=invitations.optJSONObject(i);if(v!=null)inviteCard(v);}
   if(rows.length()==0)text("Você ainda não participa de nenhum clube. Crie um e convide seus amigos.",14);
   for(int i=0;i<rows.length();i++){JSONObject k=rows.optJSONObject(i);if(k==null)continue;boolean pending=k.optBoolean("open")&&!voted(k);button(k.optString("nome")+(pending?"  •  vote!":k.optBoolean("open")?"  •  votação aberta":"  •  "+(k.optJSONObject("winner")==null?"jogo escolhido":k.optJSONObject("winner").optString("nome","jogo escolhido"))),false,()->{focus=k.optString("id");club(k,true);});}
@@ -69,31 +77,46 @@ final class FriendClubs {
  private void club(JSONObject k,boolean many){int g=reset("");String id=k.optString("id");boolean mine=k.optBoolean("owner");
   TextView title=text(k.optString("nome"),22);title.setTypeface(null,Typeface.BOLD);
   JSONArray members=k.optJSONArray("members");StringBuilder names=new StringBuilder();int count=members==null?0:members.length();for(int i=0;i<Math.min(count,4);i++){if(i>0)names.append(", ");names.append(members.optJSONObject(i).optString("nome","Amigo"));}if(count>4)names.append(" e mais ").append(count-4);
-  text("👥 "+count+(count==1?" membro: ":" membros: ")+names,12);
+  text("👥 "+count+" de "+k.optInt("max_members",30)+" membros: "+names,12);
   if(mine)button("👥 Membros do clube",false,()->members(k));else button("Sair do clube",false,()->confirm("Sair deste clube?","Você deixa de votar e de aparecer no progresso.",()->request("leave",data("club_id",id),r->{focus="";load();})));
   JSONArray waiting=k.optJSONArray("pending");if(mine&&waiting!=null&&waiting.length()>0){text("Convites aguardando resposta:",12);for(int i=0;i<waiting.length();i++){JSONObject p=waiting.optJSONObject(i);if(p==null)continue;String pid=p.optString("id");button("✕ Cancelar convite de "+p.optString("nome","Amigo"),false,()->request("cancel_invite",data("club_id",id,"user_id",pid),r->load()));}}
   String month=monthLabel(k.optString("month"));
   if(k.optBoolean("open")){
    List<JSONObject> rows=ranked(k.optJSONArray("suggestions"));int total=0;boolean suggested=false;for(JSONObject s:rows){total+=s.optInt("votes",0);if(s.optBoolean("mine"))suggested=true;}
-   TextView head=text("Votação de "+month,17);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,dp(14),0,dp(2));
+   boolean extra=k.optInt("round",1)>1;TextView head=text(extra?"Votação do próximo jogo":"Votação de "+month,17);head.setTypeface(null,Typeface.BOLD);head.setPadding(0,dp(14),0,dp(2));
    text(rows.isEmpty()?"Ninguém sugeriu ainda.":rows.size()+(rows.size()==1?" sugestão":" sugestões")+" · "+total+(total==1?" voto":" votos"),12);
    String left=deadlineText(k.optString("deadline"),java.util.Calendar.getInstance());if(!left.isEmpty()){TextView d=text("⏳ "+left+" · fecha "+shortDate(k.optString("deadline")),12);d.setTextColor(0xfff2c46d);d.setTypeface(null,Typeface.BOLD);}
    if(rows.isEmpty()){TextView e=text("Seja o primeiro a sugerir um jogo para "+month.toLowerCase(new Locale("pt","BR"))+".",13);e.setGravity(Gravity.CENTER);e.setPadding(dp(12),dp(18),dp(12),dp(18));e.setBackground(AppStyle.shape(e,NativeTheme.panel(c),12));}
    for(int i=0;i<rows.size();i++)sheet.body.addView(suggestion(k,rows.get(i),total,rankLabel(rows,i)));
    button(suggested?"Trocar minha sugestão":"+ Sugerir jogo",true,()->suggest(k));
    if(mine&&!rows.isEmpty())button("Encerrar votação",false,()->confirm("Encerrar a votação?","A sugestão mais votada vira o jogo do mês e todos recebem um aviso.",()->request("close_vote",data("club_id",id),r->load())));
-  }else{
-   JSONObject w=k.optJSONObject("winner");if(w==null)w=new JSONObject();
+   if(mine&&extra)button("Cancelar votação",false,()->confirm("Cancelar esta votação?","As sugestões desta votação serão apagadas.",()->request("cancel_vote",data("club_id",id),r->load())));
+  }
+  List<JSONObject> played=games(k);
+  if(!k.optBoolean("open")&&!played.isEmpty()){
+   JSONObject game=played.get(played.size()-1);JSONObject w=game.optJSONObject("titulo");if(w==null)w=new JSONObject();JSONArray gameProgress=game.optJSONArray("progress");
    LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.HORIZONTAL);hero.setPadding(0,dp(14),0,dp(8));hero.setGravity(Gravity.CENTER_VERTICAL);
    hero.addView(cover(w),new LinearLayout.LayoutParams(dp(96),dp(128)));
    LinearLayout info=new LinearLayout(c);info.setOrientation(LinearLayout.VERTICAL);info.setPadding(dp(14),0,0,0);
-   info.addView(NativeSheet.text(c,"JOGO DE "+month.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c)));TextView n=NativeSheet.text(c,w.optString("nome","Jogo do mês"),20,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setPadding(0,dp(4),0,dp(4));info.addView(n);
-   int[] sum=summary(k.optJSONArray("progress"));info.addView(NativeSheet.text(c,sum[1]+" de "+sum[0]+" têm o jogo · "+sum[2]+" jogando · "+sum[3]+(sum[3]==1?" terminou":" terminaram"),12,NativeTheme.muted(c)));
+   info.addView(NativeSheet.text(c,(played.size()>1?game.optInt("round",1)+"º ":"")+"JOGO DE "+month.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c)));TextView n=NativeSheet.text(c,w.optString("nome","Jogo do mês"),20,NativeTheme.text(c));n.setTypeface(null,Typeface.BOLD);n.setPadding(0,dp(4),0,dp(4));info.addView(n);
+   int[] sum=summary(gameProgress);info.addView(NativeSheet.text(c,sum[1]+" de "+sum[0]+" têm o jogo · "+sum[2]+" jogando · "+sum[3]+(sum[3]==1?" terminou":" terminaram"),12,NativeTheme.muted(c)));
    if(sum[0]>0){ProgressBar meter=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);meter.setMax(sum[0]);meter.setProgress(sum[3]);meter.setSecondaryProgress(sum[2]+sum[3]);meter.setContentDescription(sum[3]+" de "+sum[0]+" terminaram");LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,dp(8));mp.setMargins(0,dp(8),0,0);info.addView(meter,mp);}
    hero.addView(info,new LinearLayout.LayoutParams(0,-2,1));sheet.body.addView(hero);
-   JSONArray progress=k.optJSONArray("progress");if(progress!=null)for(int i=0;i<progress.length();i++){JSONObject p=progress.optJSONObject(i);if(p==null)continue;double h=p.optDouble("horas",0);progressRow(p,h);}
+   if(gameProgress!=null)for(int i=0;i<gameProgress.length();i++){JSONObject p=gameProgress.optJSONObject(i);if(p==null)continue;double h=p.optDouble("horas",0);progressRow(p,h);}
+   if(k.optBoolean("can_open_vote"))button("Votar no próximo jogo",true,()->confirm("Votar no próximo jogo?","Todos poderão sugerir e votar no próximo jogo do clube. A votação fica aberta por 3 dias.",()->request("open_vote",data("club_id",id),r->load())));
+   else text("Quando alguém zerar "+w.optString("nome","o jogo")+", poderá abrir a votação do próximo jogo.",12);
   }
-  JSONArray history=k.optJSONArray("history");if(history!=null&&history.length()>0){TextView h=text("Meses anteriores",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));for(int i=0;i<history.length();i++){JSONObject x=history.optJSONObject(i);if(x!=null)text("• "+monthLabel(x.optString("month"))+": "+(x.optJSONObject("titulo")==null?"":x.optJSONObject("titulo").optString("nome")),13);}}
+  List<JSONObject> earlier=k.optBoolean("open")?played:played.subList(0,Math.max(0,played.size()-1));
+  if(!earlier.isEmpty()){TextView h=text(k.optBoolean("open")?"Jogos deste mês":"Jogos anteriores deste mês",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));for(int i=earlier.size()-1;i>=0;i--){JSONObject x=earlier.get(i);int[] sum=summary(x.optJSONArray("progress"));JSONObject t=x.optJSONObject("titulo");text("• "+x.optInt("round",1)+"º jogo: "+(t==null?"":t.optString("nome"))+" · "+sum[3]+" de "+sum[0]+(sum[3]==1?" terminou":" terminaram"),13);}}
+  LinearLayout awards=new LinearLayout(c);awards.setOrientation(LinearLayout.VERTICAL);sheet.body.addView(awards);
+  repo.clubMonthAwards(id,(list,error)->{if(!active()||g!=generation||error!=null||list==null||list.length()==0)return;TextView h=NativeSheet.text(c,"Destaques de "+month,15,NativeTheme.text(c));h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));awards.addView(h);
+   for(int i=0;i<list.length();i++){JSONObject a=list.optJSONObject(i);if(a==null)continue;String kind=a.optString("kind");JSONObject t=a.optJSONObject("titulo");int n=a.optInt("total",0);
+    awards.addView(NativeSheet.text(c,awardIcon(kind)+" "+("top".equals(kind)?"Lidera o mês":awardLabel(kind))+": "+a.optString("nome","Amigo")+" · "+("top".equals(kind)?plural(n,"jogo zerado","jogos zerados"):t==null?"":t.optString("nome")),13,NativeTheme.text(c)));}
+   awards.addView(NativeSheet.text(c,"Os prêmios aparecem no perfil de cada membro. O de mais zerados é confirmado quando o mês termina.",11,NativeTheme.muted(c)));});
+  JSONArray ranking=k.optJSONArray("ranking");if(ranking!=null&&ranking.length()>0){TextView h=text("Ranking do clube",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));text("3 pontos por jogo zerado e mais 2 pela platina.",11);
+   int place=0;double lastPoints=-1,lastHours=-1;for(int i=0;i<ranking.length();i++){JSONObject r=ranking.optJSONObject(i);if(r==null)continue;int pts=r.optInt("pontos",0);double hrs=r.optDouble("horas",0);if(pts!=lastPoints||hrs!=lastHours)place=i+1;lastPoints=pts;lastHours=hrs;int z=r.optInt("zerados",0),pl=r.optInt("platinas",0);
+    TextView row=text(place+"º  "+r.optString("nome","Amigo")+" · "+plural(pts,"ponto","pontos")+" ("+plural(z,"zerado","zerados")+", "+plural(pl,"platina","platinas")+")",13);if(place==1&&pts>0){row.setTypeface(null,Typeface.BOLD);row.setTextColor(NativeTheme.accent(c));}}}
+  JSONArray history=k.optJSONArray("history");if(history!=null&&history.length()>0){TextView h=text("Meses anteriores",15);h.setTypeface(null,Typeface.BOLD);h.setPadding(0,dp(14),0,dp(2));for(int i=0;i<history.length();i++){JSONObject x=history.optJSONObject(i);if(x!=null)text("• "+monthLabel(x.optString("month"))+(x.optInt("round",1)>1?" ("+x.optInt("round",1)+"º jogo)":"")+": "+(x.optJSONObject("titulo")==null?"":x.optJSONObject("titulo").optString("nome")),13);}}
   TextView gap=text("",6);gap.setPadding(0,dp(8),0,0);
   if(mine){button("+ Convidar amigo",false,()->invite(k,0));button("Renomear",false,()->name(k));button("Excluir clube",false,()->confirm("Excluir este clube?","O clube, as sugestões e o histórico serão apagados para todos.",()->request("leave",data("club_id",id),r->{focus="";load();})));}
   if(many)button("← Todos os clubes",false,()->{focus="";load();});

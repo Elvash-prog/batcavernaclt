@@ -78,3 +78,27 @@
 .club-member-row img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .club-member-row span{display:grid;min-width:0}.club-member-row b{overflow-wrap:anywhere}.club-member-row small{color:var(--muted);font-size:12px}
 .clubs-overlay .list-invite-rows .club-member-row button{display:inline-flex;grid-template-columns:none;width:auto;padding:8px 14px;border-radius:10px}
+
+/* Vários jogos no mês e ranking do clube. */
+.club-next-hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.club-winner-actions{display:flex;flex-wrap:wrap;gap:8px}
+.club-ranking-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.club-ranking-row{display:grid;grid-template-columns:36px 36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.club-ranking-row.first{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.club-ranking-row .club-rank{position:static;display:block;min-width:0;height:auto;padding:0;border:0;background:none;font-size:14px;font-weight:800;text-align:center;opacity:.85}
+.club-ranking-row .club-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.club-ranking-row>span{display:grid;min-width:0}.club-ranking-row b{overflow-wrap:anywhere}
+.club-ranking-row small{font-size:12px;color:var(--muted);letter-spacing:0}
+.club-ranking-row strong{font-size:14px;white-space:nowrap}
+.club-award-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.club-award{display:grid;grid-template-columns:28px 36px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.club-award-icon{font-size:20px;text-align:center}
+.club-award .club-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.club-award>span:last-child{display:grid;min-width:0}.club-award b{font-size:14px}.club-award small{font-size:12px;color:var(--muted);letter-spacing:0;overflow-wrap:anywhere}
+.club-awards-card .club-award-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.club-award-total{display:grid;justify-items:center;gap:2px;padding:12px 8px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);text-align:center}
+.club-award-total.empty{background:color-mix(in srgb,var(--text) 4%,transparent);opacity:.7}
+.club-award-total i{font-style:normal;font-size:22px}.club-award-total b{font-size:20px}.club-award-total small{font-size:12px;color:var(--muted)}
+.club-award-recent{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.club-award-recent li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center}
+.club-award-recent i{font-style:normal;text-align:center}.club-award-recent span{display:grid;min-width:0}.club-award-recent small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}

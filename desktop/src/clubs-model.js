@@ -17,5 +17,14 @@
  /** Texto do prazo da votação ("Faltam 3 dias", "Termina hoje"). */
  function hoursText(value){const h=Number(value);if(!Number.isFinite(h)||h<=0)return '';const total=Math.round(h*60);if(total<60)return `${Math.max(1,total)}min`;const hh=Math.floor(total/60),mm=total%60;return hh>=100||!mm?`${hh.toLocaleString('pt-BR')}h`:`${hh}h ${mm}min`;}
  function deadlineText(value,now=new Date()){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||''));if(!m)return '';const end=Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),days=Math.round((end-today)/86400000);if(days<=0)return 'Termina hoje';return days===1?'Falta 1 dia':`Faltam ${days} dias`;}
- (typeof window!=='undefined'?window:globalThis).BatClubs={monthLabel,shortDate,stage,stageLabel,summary,ranked,leader,deadlineText,hoursText};
+ /** Linhas do ranking com a posição (empates em pontos e horas dividem a posição). */
+ function rankingRows(list){const rows=(Array.isArray(list)?list:[]).map(r=>({...r,pontos:Math.max(0,Math.floor(Number(r&&r.pontos)||0)),zerados:Math.max(0,Math.floor(Number(r&&r.zerados)||0)),platinas:Math.max(0,Math.floor(Number(r&&r.platinas)||0)),horas:Math.max(0,Number(r&&r.horas)||0)})).sort((a,b)=>b.pontos-a.pontos||b.horas-a.horas);
+  rows.forEach((r,i)=>{const prev=rows[i-1];r.place=prev&&prev.pontos===r.pontos&&prev.horas===r.horas?prev.place:i+1});return rows;}
+ /** Prêmios do clube: nome e ícone de cada tipo. */
+ const AWARD={first:{icon:'🥇',label:'Primeiro a zerar'},platinum:{icon:'🏆',label:'Zerou e platinou'},top:{icon:'👑',label:'Mais zerados do mês'}};
+ function awardLabel(kind){return (AWARD[kind]||{label:'Prêmio'}).label;}
+ function awardIcon(kind){return (AWARD[kind]||{icon:'🎖️'}).icon;}
+ /** Totais por tipo, sempre na ordem mais zerados, primeiro a zerar, platina. */
+ function awardTotals(data){const t=data&&data.totals||{};return ['top','first','platinum'].map(kind=>({kind,label:awardLabel(kind),icon:awardIcon(kind),count:Math.max(0,Math.floor(Number(t[kind])||0))}));}
+ (typeof window!=='undefined'?window:globalThis).BatClubs={monthLabel,shortDate,stage,stageLabel,summary,ranked,leader,deadlineText,hoursText,rankingRows,awardLabel,awardIcon,awardTotals};
 })();

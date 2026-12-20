@@ -147,7 +147,8 @@ Os textos do Android ficam escritos dentro do próprio código Java; procure a f
 | Detalhes de um título | `TitleDetailsDialog.java`, `TitleDetailsHero.java` |
 | Editar um título | `ItemEditorDialog.java` |
 | Conquistas | `AchievementsView.java` |
-| Amigos, chat e grupos | `FriendsDataView.java`, `ChatHubView.java`, `GroupsView.java`, `FriendProfileSheet.java` |
+| Amigos e conversas | `FriendsDataView.java`, `ChatHubView.java`, `FriendProfileSheet.java` |
+| Clube do mês (votações, ranking, prêmios) | `FriendClubs.java`, `ClubAwardsCard.java`; PC: `clubs.js`, `clubs-model.js`; banco: `clt_clubs`, `clt_club_awards`, `clt_club_month_awards` |
 | Configurações | `SettingsSheet.java`, `SettingsMenu.java`, `PublicLinkCard.java` |
 | Cores dos temas | `NativeTheme.java` (lista `COLORS`) e `ThemeScene.java` (fundo animado) |
 | Comunicação com o servidor | `AccountRepository.java`, `NativeBackend.java`, `SupabaseAuthClient.java` |
@@ -246,6 +247,35 @@ Exemplo indo de 2.3.14 para 2.3.15.
    - o pacote `.aab` da Play Store.
 
 > O `versionCode` sempre precisa aumentar. O Android recusa atualizar para um número igual ou menor.
+
+### Numeração a partir da 1.0
+
+A versão oficial é a **1.0.0** (PC e Android). As próximas seguem 1.0.1, 1.0.2, 1.1.0… O `versionCode` do Android da 1.0.0 é 183 (o mesmo da antiga 2.3.17, para não pedir reinstalação); a próxima versão usa 184.
+
+Os PCs que ainda estão na antiga 2.3.20 não recebem versões 1.x pelo atualizador automático, porque ele só aceita número maior. Para entrar na linha 1.x, basta reinstalar pelo site; conta e biblioteca continuam as mesmas. O conferidor de downloads (`tools/releases/delivery.py`) considera a linha 1.x mais nova que as numerações antigas (0.x e 2.x).
+
+### Como escrever as notas da versão
+
+O texto do `release-notes-X.txt` aparece para quem usa o app (aviso de atualização e página de downloads). Regras:
+
+- Primeira linha: `Caverna dos CLTs X.Y.Z`. Depois, só as seções que tiverem itens, nesta ordem: **Novidades**, **Mudanças**, **Correções**.
+- Um item por linha, começando com `- `, em uma frase curta e objetiva. Diga o que mudou e onde, sem explicar como foi feito.
+- Só o que a pessoa percebe ao usar o app. Fica de fora: testes, ajustes internos, ferramentas só da equipe (como a central de denúncias), nomes de arquivos, tabelas e serviços.
+- Sem exclamações, emojis, "agora você pode" ou adjetivos ("incrível", "muito mais rápido"). Use a voz neutra: "A busca aceita filtros por plataforma." em vez de "Agora você pode filtrar…".
+- Correções no formato "Corrigido: <o problema que a pessoa via>."
+- Se a versão só tiver ajustes internos, escreva uma linha: `- Correções e melhorias de estabilidade.`
+
+Exemplo:
+
+```
+Caverna dos CLTs 1.0.1
+
+Novidades
+- O aplicativo passa a se chamar Caverna dos CLTs. Conta, biblioteca e configurações continuam as mesmas.
+
+Correções
+- Corrigido: a janela de denúncia mostrava os motivos desalinhados.
+```
 
 ### Atualizar o site
 

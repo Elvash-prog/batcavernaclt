@@ -16,6 +16,7 @@ import urllib.request
 
 SITE = 'https://batcavernaclt.gamersclt.workers.dev/'
 VERSION = r'(\d+\.\d+\.\d+)'
+OFFICIAL_MAJOR = 1
 PREFIX = {'windows': 'desktop-v', 'android': 'android-v'}
 
 
@@ -34,7 +35,10 @@ def require(condition, message):
 
 def version(value):
     require(isinstance(value, str) and re.fullmatch(VERSION, value), 'Invalid stable version')
-    return tuple(map(int, value.split('.')))
+    numbers = tuple(map(int, value.split('.')))
+    # 1.x is the official line (Caverna dos CLTs 1.0). It ranks above the older
+    # 0.x and 2.x numbering, so the site and the Windows channel follow it.
+    return (1 if numbers[0] == OFFICIAL_MAJOR else 0,) + numbers
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -282,8 +286,12 @@ def prepare(client, file_ids, document, expected=None):
         require('android-update.json' in assets, 'Previous Android feed is missing')
         url = f'https://github.com/{client.repository}/releases/download/{previous["tag_name"]}/android-update.json'
         previous_feed = json.loads(client.asset(assets['android-update.json'], url, 262_144))
+        # The first official release keeps the last legacy versionCode, so phones
+        # that already have it are not asked to reinstall the same app.
+        crossing = version(previous['tag_name'][9:])[0] < version(report['android']['version'])[0]
         require(type(previous_feed.get('versionCode')) is int
-                and report['android']['versionCode'] > previous_feed['versionCode'],
+                and (report['android']['versionCode'] > previous_feed['versionCode']
+                     or crossing and report['android']['versionCode'] == previous_feed['versionCode']),
                 'Android versionCode must increase between stable releases')
     latest = client.latest()
     if latest.get('tag_name') != report['windows']['tag']:

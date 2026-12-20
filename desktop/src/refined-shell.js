@@ -31,25 +31,12 @@
   if(open&&focus&&!rail.contains(document.activeElement))rail.querySelector('.rail-search input')?.focus({preventScroll:true});
  };
  button.addEventListener('click',()=>set(!isOpen(),true));
- // A tela de Amigos saiu: o painel lateral concentra amigos, "Adicionar amigo" e grupos.
+ // A tela de Amigos saiu: o painel lateral concentra amigos e "Adicionar amigo".
  const tools=document.createElement('div');tools.className='rail-tools';
  tools.innerHTML='<button type="button" id="railAddFriend" class="secondary">+ Adicionar amigo</button>';
  rail.querySelector('.rail-search')?.after(tools);
  tools.querySelector('#railAddFriend').addEventListener('click',()=>window.batcavernaOpenFriendSearch?.());
- const groups=document.createElement('section');groups.className='rail-groups';
- groups.innerHTML='<header><h4>Grupos</h4><button type="button" data-rail-create-group aria-label="Criar grupo" title="Criar grupo">+</button></header><div class="rail-group-list"><p>Carregando…</p></div>';
- rail.append(groups);
- groups.querySelector('[data-rail-create-group]').addEventListener('click',()=>Promise.resolve(window.batcavernaGroups?.create()).then(()=>loadGroups(true)).catch(e=>typeof toast==='function'&&toast(typeof failure==='function'?failure(e):String(e))));
- let groupsAt=0;
- async function loadGroups(force){
-  const api=window.batcavernaGroups;if(!api||(!force&&Date.now()-groupsAt<60000))return;groupsAt=Date.now();
-  const box=groups.querySelector('.rail-group-list');let rows=[];
-  try{rows=await api.list()||[]}catch{box.innerHTML='<p>Não foi possível carregar os grupos.</p>';groupsAt=0;return}
-  box.innerHTML=rows.map(g=>`<button type="button" data-rail-group="${esc(g.id)}"><i aria-hidden="true">👥</i><span><b>${esc(g.nome)}</b></span></button>`).join('')||'<p>Nenhum grupo ainda.</p>';
-  box.querySelectorAll('[data-rail-group]').forEach(b=>b.addEventListener('click',()=>api.open(b.dataset.railGroup)));
- }
- window.batcavernaFriendsDrawer={open(){set(true,true,false);void loadGroups()},close(){set(false,false,false)},refreshGroups:()=>loadGroups(true)};
- button.addEventListener('click',()=>{if(isOpen())void loadGroups()});
+ window.batcavernaFriendsDrawer={open(){set(true,true,false)},close(){set(false,false,false)},refreshGroups:()=>{}};
  // Quem pedia a tela de Amigos (ou a antiga Comunidade) agora abre o painel.
  if(typeof navigate==='function'){
   const baseNavigate=navigate;
@@ -63,7 +50,7 @@
   };
  }
  let initial=false;try{initial=localStorage.getItem(KEY)==='1'}catch{}
- set(initial,false);if(initial)setTimeout(()=>loadGroups(),0);
+ set(initial,false);
  // Minha Steam sem perfil conectado: botão que abre direto a seção Integrações.
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{
