@@ -524,6 +524,9 @@ try {
               if(i.action==='share'){window.gameFeedRows.unshift({...window.gameFeedRows[0],id:'9999',user_id:profile.id,meta:{acao:d.action},title:{...rows[0],nome:rows[0].nome},author:{nome:profile.nome}});return [{id:'9999'}]}
               if(i.action==='delete'){window.gameFeedRows=window.gameFeedRows.filter(x=>x.id!==d.id);return []}
             }
+            if(i.op==='reports_admin'){window.saved.push({c,p});if(i.action==='is_admin')return [{admin:true}];window.testReports??=[{id:7,kind:'feed',target_id:'8001',reason:'spam',details:'Propaganda',snapshot:'Aventura 1',status:'aberta',created_at:'2026-12-19T12:00:00Z',reported_user_id:'friend',reporter_name:'Fulano',reported_name:'Amigo CLT',against_user:3,same_target:1},{id:8,kind:'user',target_id:'friend2',reason:'ofensivo',details:null,snapshot:'Convidada',status:'aberta',created_at:'2026-12-19T11:00:00Z',reported_user_id:'friend2',reporter_name:'Fulano',reported_name:'Convidada',against_user:1,same_target:1}];const d=i.data||{};
+              if(i.action==='list')return structuredClone(window.testReports.filter(r=>d.status==='todas'||r.status===d.status));
+              const r=window.testReports.find(x=>x.id===d.id);if(i.action==='set_status')r.status=d.status;if(i.action==='remove_content')r.status='analisada';return [{ok:true,removed:true}]}
             if(['report','block','unblock','blocked'].includes(i.op)){window.saved.push({c,p});window.testBlocked??=[{id:'bad1',nome:'Perfil Chato'}];if(i.op==='blocked')return structuredClone(window.testBlocked);if(i.op==='unblock')window.testBlocked=window.testBlocked.filter(x=>x.id!==i.id);if(i.op==='block')window.testBlocked.push({id:i.id,nome:'Bloqueado'});return [{ok:true}]}
             if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
             if(i.op==='clubs'){
@@ -910,6 +913,23 @@ try {
   await page.locator('#settings-v4-privacy [data-blocked="bad1"]').waitFor();
   await page.locator('#settings-v4-privacy [data-unblock="bad1"]').click();
   await page.waitForFunction(()=>!document.querySelector('#settings-v4-privacy [data-blocked="bad1"]')&&/Ninguém bloqueado/.test(document.querySelector('#settings-v4-privacy [data-blocked-rows]')?.textContent||''));
+  await page.locator('#settings-v4-privacy [data-open-report-center]').click();
+  await page.locator('[data-report-center] [data-report-id="7"]').waitFor();
+  assert.equal(await page.locator('[data-report-center] .report-card').count(),2);
+  assert.match(await page.locator('[data-report-id="7"]').innerText(),/3 denúncias contra essa pessoa/);
+  assert.equal(await page.locator('[data-report-id="8"] [data-report-remove]').count(),0,'perfil não tem Remover conteúdo');
+  await page.screenshot({path:'preview/report-center.png',animations:'disabled'});
+  await page.locator('[data-report-id="8"] [data-report-status="descartada"]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-report-id="8"]'));
+  await page.locator('[data-report-id="7"] [data-report-remove]').click();
+  assert.match(await page.locator('[data-report-id="7"] [data-report-remove]').innerText(),/Confirmar remoção/);
+  assert.equal(await page.evaluate(()=>window.saved.some(s=>s.p?.input?.action==='remove_content')),false,'o primeiro clique só pede confirmação');
+  await page.locator('[data-report-id="7"] [data-report-remove]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('[data-report-center] .report-card').length===0);
+  await page.locator('[data-report-filter="todas"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('[data-report-center] .report-card').length===2);
+  assert.deepEqual(await page.evaluate(()=>window.saved.filter(s=>s.p?.input?.op==='reports_admin'&&s.p.input.action!=='list'&&s.p.input.action!=='is_admin').map(s=>s.p.input.action+':'+s.p.input.data.id)),['set_status:8','remove_content:7']);
+  await page.locator('[data-report-center] [data-close]').first().click();
   // Widget da área de trabalho (Neste PC): liga e desliga pela aba Aplicativo e lembra a escolha.
   await page.locator('[data-v4-link="app"]').click();
   const widgetToggle=page.locator('#settings-v4-app [data-widget-toggle]');

@@ -69,6 +69,12 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
    let target=safe_id(ident)?;let details:String=input["details"].as_str().unwrap_or("").trim().chars().take(500).collect();
    rpc(&state.client,"clt_report",json!({"p_kind":kind,"p_target":target,"p_reason":reason,"p_details":if details.is_empty(){Value::Null}else{Value::String(details)}}),token).await
  },
+ "reports_admin"=>{
+   let action=input["action"].as_str().unwrap_or("");
+   if !matches!(action,"is_admin"|"list"|"set_status"|"remove_content"){return Err("Operação de denúncias não permitida.".into());}
+   let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
+   rpc(&state.client,"clt_reports_admin",json!({"p_action":action,"p_data":data}),token).await
+ },
  "block"=>{let id=safe_id(ident)?;if id==me.as_str(){return Err("Você não pode bloquear a si mesmo.".into());}rpc(&state.client,"bloquear_usuario_clt",json!({"p_bloqueado_id":id}),token).await},
  "unblock"=>{let id=safe_id(ident)?;rpc(&state.client,"desbloquear_usuario_clt",json!({"p_bloqueado_id":id}),token).await},
  "blocked"=>{
