@@ -10,7 +10,7 @@ public final class NowPlayingWidget extends SocialWidgets.Base {
  static void draw(Context c){
   int[] ids=SocialWidgets.ids(c,NowPlayingWidget.class);if(ids.length==0)return;AppWidgetManager manager=AppWidgetManager.getInstance(c);
   JSONObject s=SocialWidgets.cached(c);SocialWidgets.Line l;
-  if(s==null){l=new SocialWidgets.Line();l.label="JOGANDO AGORA";l.title="BatCaverna";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.nowPlaying(s,System.currentTimeMillis());
+  if(s==null){l=new SocialWidgets.Line();l.label="JOGANDO AGORA";l.title="Caverna dos CLTs";l.detail=SocialWidgets.signedOut(c);}else l=SocialWidgets.nowPlaying(s,System.currentTimeMillis());
   Bitmap cover=s==null?null:SocialWidgets.cover(c,"now");
   for(int id:ids)manager.updateAppWidget(id,view(c,id,l,cover));
  }

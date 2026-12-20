@@ -71,14 +71,14 @@ final class AppUpdater {
    SessionPreferences.get(a).edit().putLong("update_checked",System.currentTimeMillis()).apply();JSONObject available=best;boolean changed=available!=null&&(availableUpdate==null||availableUpdate.optInt("versionCode")!=available.optInt("versionCode"));availableUpdate=available;checking=false;post(a,()->{attach(a);if(available!=null&&(!quiet||changed))offer(a,available);else if(!quiet)Toast.makeText(a,"Seu aplicativo está atualizado.",Toast.LENGTH_LONG).show();});
   }catch(Exception e){checking=false;post(a,()->{if(!quiet)Toast.makeText(a,"Não foi possível verificar atualizações. Confira a conexão e tente novamente.",Toast.LENGTH_LONG).show();});}},"app-update-check").start();
  }
- private static void offer(Activity a,JSONObject m){NativeSheet s=new NativeSheet(a,"Nova versão disponível");s.body.addView(NativeSheet.text(a,"BatCaverna "+m.optString("versionName"),22,0xfff3eafa));s.body.addView(NativeSheet.text(a,m.optString("notes","Melhorias e correções do aplicativo."),14,0xffb4a7c4));Button b=button(a,"Baixar e atualizar");s.body.addView(b);b.setOnClickListener(v->{s.dialog.dismiss();download(a,m);});s.show();}
+ private static void offer(Activity a,JSONObject m){NativeSheet s=new NativeSheet(a,"Nova versão disponível");s.body.addView(NativeSheet.text(a,"Caverna dos CLTs "+m.optString("versionName"),22,0xfff3eafa));s.body.addView(NativeSheet.text(a,m.optString("notes","Melhorias e correções do aplicativo."),14,0xffb4a7c4));Button b=button(a,"Baixar e atualizar");s.body.addView(b);b.setOnClickListener(v->{s.dialog.dismiss();download(a,m);});s.show();}
  private static void download(Activity a,JSONObject m){download(a,m,HTTP);}
  static void download(Activity a,JSONObject m,OkHttpClient http){
   if(a.isFinishing()||a.isDestroyed())return;
   if(!DOWNLOAD.begin()){
    Toast.makeText(a,"Uma atualização já está sendo baixada. Aguarde a conclusão.",Toast.LENGTH_LONG).show();return;
   }
-  NativeSheet s=new NativeSheet(a,"Atualizando BatCaverna");
+  NativeSheet s=new NativeSheet(a,"Atualizanda Caverna dos CLTs");
   s.body.addView(NativeSheet.text(a,"Versão "+m.optString("versionName"),18,0xfff3eafa));
   TextView status=NativeSheet.text(a,"Iniciando download…",14,0xffb4a7c4);s.body.addView(status);
   ProgressBar progress=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);

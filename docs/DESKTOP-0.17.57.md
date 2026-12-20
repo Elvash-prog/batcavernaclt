@@ -3,7 +3,7 @@
 Em Configurações → Aplicativo → Windows e segundo plano:
 
 - Som de notificação, ativado por padrão. Solicita o som padrão do Windows para as notificações em segundo plano; ao desligar, o toast fica silencioso. O modo Não incomodar, volume e permissões do Windows continuam valendo.
-- Iniciar com o Windows, desativado por padrão. Registra somente o usuário atual, sem administrador. Desativar remove a entrada da BatCaverna.
+- Iniciar com o Windows, desativado por padrão. Registra somente o usuário atual, sem administrador. Desativar remove a entrada da Caverna dos CLTs.
 - Iniciar minimizado na bandeja, desativado por padrão. A janela nasce oculta, sem piscar; o ícone da bandeja abre a janela. Abrir o aplicativo novamente manualmente também o traz à frente. Uma segunda chamada automática não rouba o foco.
 
 As escolhas são locais ao computador, preservadas entre sessões e atualizações. Não ativam inicialização automática em outros computadores da conta. Configurações antigas preservam as escolhas anteriores de notificações/segundo plano e recebem som habilitado, sem habilitar início automático ou minimizado.

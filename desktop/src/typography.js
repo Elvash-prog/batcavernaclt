@@ -15,7 +15,7 @@
   if(state.current!=='settings'||state.settingsTab!=='appearance')return;
   const panel=document.querySelector('#settingsPanel');if(!panel||panel.querySelector('[data-font-settings]'))return;
   const account=owner(),section=document.createElement('section');section.dataset.fontSettings='1';section.dataset.settingSection='typography';section.className='font-settings';
-  section.innerHTML='<h2>Fonte</h2><label>Fonte da interface<select data-interface-font aria-label="Fonte da interface"></select></label><p class="font-preview">BatCaverna · Jogos, pessoas e histórias</p>';
+  section.innerHTML='<h2>Fonte</h2><label>Fonte da interface<select data-interface-font aria-label="Fonte da interface"></select></label><p class="font-preview">Caverna dos CLTs · Jogos, pessoas e histórias</p>';
   const select=section.querySelector('select');for(const [value,label] of choices)select.add(new Option(label,value));select.value=read();
   select.onchange=()=>{if(account!==owner()||!section.isConnected)return;try{localStorage.setItem(key(),normalize(select.value));apply();}catch{select.value=read();toast('Não foi possível salvar a fonte.');}};
   panel.append(section);

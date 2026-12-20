@@ -61,9 +61,9 @@ pub fn diagnostic_export(app: tauri::AppHandle) -> Result<Value, String> {
     append_diagnostic(&app, "INFO", "DIAGNOSTIC_EXPORT", "Diagnóstico exportado pelo usuário")?;
     let source = diagnostic_path(&app)?; let downloads = app.path().download_dir().map_err(|_| "Pasta Downloads indisponível.")?;
     std::fs::create_dir_all(&downloads).map_err(|_| "Pasta Downloads indisponível.")?;
-    let name = format!("BatCaverna-Diagnostico-{}.txt", crate::clock::local_file_stamp()); let target = downloads.join(name);
+    let name = format!("Caverna-dos-CLTs-Diagnostico-{}.txt", crate::clock::local_file_stamp()); let target = downloads.join(name);
     let logs = std::fs::read_to_string(source).unwrap_or_else(|_| "Nenhum evento registrado.\n".to_string());
-    let report = format!("BatCaverna CLT {}\nSistema: {} {}\nGerado: {}\n\n{}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, crate::clock::local_rfc3339(), logs);
+    let report = format!("Caverna dos CLTs {}\nSistema: {} {}\nGerado: {}\n\n{}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH, crate::clock::local_rfc3339(), logs);
     std::fs::write(&target, report).map_err(|_| "Não foi possível exportar o diagnóstico.".to_string())?; let _ = open::that(&downloads);
     Ok(json!({"path":target.to_string_lossy()}))
 }
@@ -87,7 +87,7 @@ pub fn start_minimized(app: &tauri::AppHandle) -> bool {
 }
 fn show_notification(app: &tauri::AppHandle, body: &str) -> Result<(), String> {
     let sound=app.state::<DesktopState>().inner().0.lock().map(|p| p.sound).unwrap_or(false);
-    let mut notice=app.notification().builder().title("BatCaverna CLT").body(body);
+    let mut notice=app.notification().builder().title("Caverna dos CLTs").body(body);
     // notify-rust maps the Windows sound enum name "Default" to the OS toast sound.
     // Omitting sound produces a silent Windows toast. No extra player avoids double audio.
     if sound { notice=notice.sound("Default"); }
@@ -126,7 +126,7 @@ pub fn desktop_preferences(input: Option<DesktopPreferences>, app: tauri::AppHan
 }
 #[tauri::command]
 pub fn test_windows_notification(app: tauri::AppHandle) -> Result<(), String> {
-    show_notification(&app,"Teste de notificação da BatCaverna CLT.")
+    show_notification(&app,"Teste de notificação da Caverna dos CLTs.")
 }
 fn notice_id(n: &Value) -> Option<String> { match &n["id"] { Value::String(id) => Some(id.clone()), Value::Number(id) => Some(id.to_string()), _ => None } }
 fn notice_key(owner: &str, n: &Value) -> Option<String> { notice_id(n).map(|id| format!("{owner}:{id}")) }

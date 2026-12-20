@@ -20,7 +20,7 @@
   if(!canReport(kind,target,owner,state.userId)){toast('Não dá para denunciar este conteúdo.');return null}
   const person=who(name);
   const o=overlay(`<form class="journey-dialog-form safety-report" data-safety-report><header><div><small>DENÚNCIA ANÔNIMA</small><h2>${esc(title(kind))}</h2></div><button type="button" data-close aria-label="Fechar">×</button></header>
-   <p class="muted">${esc(person)} não fica sabendo quem denunciou. A equipe da BatCaverna analisa e pode remover o conteúdo ou a conta.</p>
+   <p class="muted">${esc(person)} não fica sabendo quem denunciou. A equipe da Caverna dos CLTs analisa e pode remover o conteúdo ou a conta.</p>
    <fieldset class="safety-reasons"><legend>Motivo</legend>${REASONS.map(([v,l])=>`<label><input type="radio" name="reason" value="${v}"> ${esc(l)}</label>`).join('')}</fieldset>
    <label>Detalhes (opcional)<textarea name="details" maxlength="500" rows="3"></textarea></label>
    <label class="safety-block"><input type="checkbox" name="block"> Bloquear ${esc(person)} também</label>
@@ -66,7 +66,7 @@
   ${r.snapshot?`<blockquote>${esc(r.snapshot)}</blockquote>`:''}${r.details?`<p class="report-details">“${esc(r.details)}”</p>`:''}
   <footer>${r.kind!=='user'?`<button type="button" class="danger" data-report-remove="${esc(r.id)}">Remover conteúdo</button>`:''}${r.reported_user_id&&String(r.reported_user_id)!==String(state.userId)?`<button type="button" class="secondary" data-report-block="${esc(r.id)}">Bloquear ${esc(r.reported_name)}</button>`:''}${r.status!=='analisada'?`<button type="button" class="secondary" data-report-status="analisada" data-id="${esc(r.id)}">Marcar analisada</button>`:''}${r.status!=='descartada'?`<button type="button" class="secondary" data-report-status="descartada" data-id="${esc(r.id)}">Descartar</button>`:''}${r.status!=='aberta'?`<button type="button" class="link-button" data-report-status="aberta" data-id="${esc(r.id)}">Reabrir</button>`:''}</footer></article>`}
  async function center(){
-  if(!await isAdmin()){toast('Só a equipe da BatCaverna acessa as denúncias.');return null}
+  if(!await isAdmin()){toast('Só a equipe da Caverna dos CLTs acessa as denúncias.');return null}
   const o=overlay(`<section class="journey-picker report-center" data-report-center><header><div><small>EQUIPE BATCAVERNA</small><h2>Central de denúncias</h2></div><button type="button" data-close aria-label="Fechar">×</button></header>
    <nav class="report-filters" role="tablist">${[['aberta','Abertas'],['analisada','Analisadas'],['descartada','Descartadas'],['todas','Todas']].map(([v,l],i)=>`<button type="button" role="tab" data-report-filter="${v}" aria-selected="${i===0}">${l}</button>`).join('')}</nav>
    <p role="status" data-report-state></p><div class="report-list" data-report-list></div></section>`);
@@ -88,5 +88,28 @@
   panel.prepend(row);row.querySelector('[data-open-report-center]').onclick=()=>void center();return row;
  }
  if(typeof routeNotification==='function'){const baseRoute=routeNotification;routeNotification=async function(n,...rest){if(String(n?.tipo||'')==='sistema_denuncia'){document.getElementById('notificationPopup')?.remove();try{await call('community',{input:{op:'read_notification',id:String(n.id)}})}catch{}if(typeof refreshNotifications==='function')refreshNotifications().catch(()=>{});await center();return}return baseRoute.call(this,n,...rest)};}
- window.BatSafety={report,block,blockedRow,center,adminRow};
+ // ---- Regras da comunidade: aceite antes de usar Social, conversas, clubes e listas ----
+ const RULES_URL='https://batcavernaclt.gamersclt.workers.dev/regras',RULES_VERSION=1;
+ let rulesNavSeq=0;
+ const RULED=new Set(['game-feed','social','friends','chat','clubs','lists']);
+ const rulesKey=()=>`bc-rules-v${RULES_VERSION}:${state.userId}`;
+ let rulesAsk=null;
+ function rulesDialog(){return new Promise(resolve=>{
+  const o=overlay(`<section class="journey-picker rules-gate" data-rules-gate><header><div><small>ANTES DE CONTINUAR</small><h2>Regras da comunidade</h2></div></header>
+   <p>Para usar o Social, as conversas, os clubes e as listas compartilhadas, aceite as regras da comunidade:</p>
+   <ul><li>Nada de ofensas, assédio, ameaças ou discurso de ódio.</li><li>Nada de nudez, conteúdo sexual ou violento.</li><li>Nada que envolva menores de idade de forma inadequada (tolerância zero).</li><li>Nada de golpes, spam, pirataria ou dados pessoais de outras pessoas.</li></ul>
+   <p class="muted">Conteúdo fora das regras pode ser removido e a conta pode ser suspensa. Use Denunciar e Bloquear quando precisar. <a href="${RULES_URL}" data-rules-link>Ler as regras completas</a></p>
+   <p role="status" data-rules-status></p><footer><button type="button" class="secondary" data-rules-decline>Agora não</button><button type="button" class="primary" data-rules-accept>Li e aceito</button></footer></section>`);
+  o.onclick=null;o.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopImmediatePropagation()},true);
+  o.querySelector('[data-rules-link]').onclick=e=>{e.preventDefault();try{if(typeof api!=='undefined'&&api.open)Promise.resolve(api.open(RULES_URL)).catch(()=>window.open(RULES_URL,'_blank','noopener'));else window.open(RULES_URL,'_blank','noopener')}catch{window.open(RULES_URL,'_blank','noopener')}};
+  o.querySelector('[data-rules-decline]').onclick=()=>{o.remove();resolve(false)};
+  const ok=o.querySelector('[data-rules-accept]');ok.onclick=async()=>{ok.disabled=true;try{await community({op:'rules',action:'accept'});localStorage.setItem(rulesKey(),'1');o.remove();resolve(true)}catch(err){ok.disabled=false;o.querySelector('[data-rules-status]').textContent=message(err)}};
+ })}
+ async function rulesAccepted(){
+  if(!state.userId||localStorage.getItem(rulesKey())==='1')return true;
+  try{const r=await community({op:'rules',action:'status'});if(r?.[0]?.accepted){localStorage.setItem(rulesKey(),'1');return true}}catch{return true}
+  rulesAsk??=rulesDialog().finally(()=>{rulesAsk=null});return rulesAsk;
+ }
+ if(typeof navigate==='function'){const baseNavigate=navigate;navigate=function(view,...rest){const seq=++rulesNavSeq;if(!RULED.has(view)||!state.userId||localStorage.getItem(rulesKey())==='1')return baseNavigate.call(this,view,...rest);return rulesAccepted().then(ok=>{if(seq!==rulesNavSeq)return;if(ok)return baseNavigate.call(this,view,...rest);if(state.current&&!RULED.has(state.current))return;return baseNavigate.call(this,'home');})};}
+ window.BatSafety={report,block,blockedRow,center,adminRow,rulesAccepted};
 })();

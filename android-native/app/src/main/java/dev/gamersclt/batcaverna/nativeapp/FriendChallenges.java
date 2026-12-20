@@ -87,7 +87,7 @@ final class FriendChallenges {
   String[] dayLabels=new String[DAYS.length];for(int i=0;i<DAYS.length;i++)dayLabels[i]=DAYS[i]+" dias";Segmented days=new Segmented(c,dayLabels,2,"challenge-days");LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,-2);dl.topMargin=NativeSheet.dp(c,8);form.addView(days,dl);
   TextView rule=NativeSheet.text(c,"",12,0xff9ca9b8);rule.setPadding(0,NativeSheet.dp(c,8),0,0);form.addView(rule);
   Segmented.Listener update=pos->{boolean hours=pos==2;target.setHint(hours?"Quantas horas":"Quantos jogos");if(hours&&number(target.getText().toString())<5)target.setText("10");if(!hours&&number(target.getText().toString())>100)target.setText("3");
-    rule.setText((hours?"Conta o tempo registrado pelo BatCaverna no PC durante o prazo.":"Conta os jogos com data de conclusão dentro do prazo.")+" Vence quem tiver mais quando o prazo acabar ou quem bater a meta primeiro.");};kind.setListener(update);update.selected(0);
+    rule.setText((hours?"Conta o tempo registrado pela Caverna dos CLTs no PC durante o prazo.":"Conta os jogos com data de conclusão dentro do prazo.")+" Vence quem tiver mais quando o prazo acabar ou quem bater a meta primeiro.");};kind.setListener(update);update.selected(0);
   new AlertDialog.Builder(c).setTitle("Desafiar "+name).setView(form).setNegativeButton("Cancelar",null).setPositiveButton("Enviar desafio",(d,w)->{
    new AccountRepository(c).createChallenge(friend,KINDS[kind.getSelectedItemPosition()],number(target.getText().toString()),DAYS[days.getSelectedItemPosition()],(rows,error)->Toast.makeText(c,error!=null?error:"Desafio enviado! Ele aparece no seu Início.",Toast.LENGTH_LONG).show());}).show();
  }

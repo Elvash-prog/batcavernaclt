@@ -9,7 +9,7 @@
   ['privacy','Privacidade e backup','Dados da conta, bloqueios e cópia da coleção'],
   ['integrations','Integrações','Contas de jogos e serviços que alimentam a coleção'],
   ['app','Aplicativo','Atualizações, Windows, jogos abertos e diagnóstico'],
-  ['support','Apoie a BatCaverna','Sem anúncios e sem assinatura: um café ajuda a manter tudo no ar'],
+  ['support','Apoie a Caverna dos CLTs','Sem anúncios e sem assinatura: um café ajuda a manter tudo no ar'],
   ['credits','Créditos e serviços','Fornecedores, atribuições e aviso de privacidade']
  ];
  const KOFI='https://ko-fi.com/elvash';
@@ -35,7 +35,7 @@
 
  function supportPanel(){
   const panel=document.createElement('div');panel.className='settings-v4-panel settings-v4-support';panel.dataset.v4Tab='support';
-  panel.innerHTML=`<div class="settings-v4-support-card"><p>A BatCaverna é gratuita e sem anúncios. Banco de dados, armazenamento e os serviços de catálogo custam todo mês. Se o app faz parte do seu dia, um café no Ko-fi ajuda a manter tudo no ar.</p><ul><li><b>Sem anúncios</b><small>nunca</small></li><li><b>Tudo liberado</b><small>para todos</small></li><li><b>Doação</b><small>opcional</small></li></ul><div class="settings-row"><div><strong>Apoiar no Ko-fi</strong><small>Abre no navegador. Nada muda no app se você não doar.</small></div><button type="button" class="primary settings-v4-kofi" data-kofi>Apoiar no Ko-fi</button></div></div>`;
+  panel.innerHTML=`<div class="settings-v4-support-card"><p>A Caverna dos CLTs é gratuita e sem anúncios. Banco de dados, armazenamento e os serviços de catálogo custam todo mês. Se o app faz parte do seu dia, um café no Ko-fi ajuda a manter tudo no ar.</p><ul><li><b>Sem anúncios</b><small>nunca</small></li><li><b>Tudo liberado</b><small>para todos</small></li><li><b>Doação</b><small>opcional</small></li></ul><div class="settings-row"><div><strong>Apoiar no Ko-fi</strong><small>Abre no navegador. Nada muda no app se você não doar.</small></div><button type="button" class="primary settings-v4-kofi" data-kofi>Apoiar no Ko-fi</button></div></div>`;
   return panel;
  }
  async function renderTab(tab){
@@ -144,7 +144,7 @@
  (()=>{
   const foot=document.querySelector('#appShell .sidebar-foot');if(!foot||document.querySelector('#sidebarSupport'))return;
   const card=document.createElement('button');card.type='button';card.id='sidebarSupport';card.className='sidebar-support';
-  card.setAttribute('aria-label','Apoiar a BatCaverna no Ko-fi (abre no navegador)');
+  card.setAttribute('aria-label','Apoiar a Caverna dos CLTs no Ko-fi (abre no navegador)');
   card.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M10.5 15.5s-2.5-1.4-2.5-3a1.3 1.3 0 0 1 2.5-.6 1.3 1.3 0 0 1 2.5.6c0 1.6-2.5 3-2.5 3z" fill="currentColor" stroke="none"/></svg><span><b>Apoiar o projeto</b><small>Sem anúncios. Um café no Ko-fi ajuda.</small></span>';
   card.addEventListener('click',openKofi);foot.before(card);
  })();

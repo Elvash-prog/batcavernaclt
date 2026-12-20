@@ -18,10 +18,10 @@
   if(field!==''||row.length){row.push(field);rows.push(row)}
   return rows.filter(r=>r.some(v=>String(v).trim()!==''));
  }
- /** Lê um backup .json do BatCaverna ou uma planilha .csv exportada por ele. */
+ /** Lê um backup .json da Caverna dos CLTs ou uma planilha .csv exportada por ele. */
  function parseBackup(text,name=''){
   const raw=String(text||'').trim();let items;
-  if(/\.json$/i.test(name)||raw.startsWith('{')||raw.startsWith('[')){const data=JSON.parse(raw);items=Array.isArray(data)?data:data?.items;if(!Array.isArray(items))throw new Error('Este arquivo não é um backup do BatCaverna.')}
+  if(/\.json$/i.test(name)||raw.startsWith('{')||raw.startsWith('[')){const data=JSON.parse(raw);items=Array.isArray(data)?data:data?.items;if(!Array.isArray(items))throw new Error('Este arquivo não é um backup da Caverna dos CLTs.')}
   else{const rows=parseCsv(raw);if(rows.length<2)throw new Error('A planilha está vazia.');const keys=rows[0].map(h=>BY_HEADER[norm(h)]||FIELDS.find(f=>f===norm(h))||'');if(!keys.includes('nome')||!keys.includes('categoria'))throw new Error('A planilha precisa das colunas Categoria e Nome.');
    items=rows.slice(1).map(r=>Object.fromEntries(keys.map((k,i)=>[k,r[i]]).filter(([k,v])=>k&&v!==undefined&&v!=='')))}
   return items.filter(it=>it&&typeof it==='object').map(it=>{const out={};for(const f of FIELDS){let v=it[f];if(v==null||v==='')continue;if(f==='generos')v=Array.isArray(v)?v.map(String):String(v).split(/\s*[•,|]\s*/).filter(Boolean);else if(f==='capa_adulta')v=v===true||/^(true|sim|1)$/i.test(String(v));else if(['horas','tempo_est','conquistas','preco','steam_appid','ano'].includes(f))v=String(v).replace(',','.').trim();else v=String(v);out[f]=v}

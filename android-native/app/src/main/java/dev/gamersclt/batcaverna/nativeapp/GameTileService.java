@@ -28,7 +28,7 @@ public final class GameTileService extends TileService {
  }
  private void draw(){
   Tile t=getQsTile();if(t==null)return;boolean signed=!SessionPreferences.get(this).getString("user_id","").isEmpty();
-  String[] x=signed?text(SocialWidgets.cached(this)):new String[]{"BatCaverna","Entre para ver seu jogo","0"};
+  String[] x=signed?text(SocialWidgets.cached(this)):new String[]{"Caverna dos CLTs","Entre para ver seu jogo","0"};
   t.setLabel(x[0]);if(Build.VERSION.SDK_INT>=29)t.setSubtitle(x[1]);else t.setContentDescription(x[0]+", "+x[1]);
   t.setIcon(Icon.createWithResource(this,R.drawable.shortcut_play));t.setState("1".equals(x[2])?Tile.STATE_ACTIVE:Tile.STATE_INACTIVE);t.updateTile();
  }

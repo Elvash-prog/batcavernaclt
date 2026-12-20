@@ -1,4 +1,0 @@
-BatCaverna 2.3.16
-
-- Central de denúncias (só para a equipe): em Configurações › Privacidade, veja o que foi denunciado e remova o conteúdo, bloqueie a pessoa, marque como analisada ou descarte.
-- Tocar no aviso de denúncia na aba de notificações abre a Central de denúncias.

@@ -1,4 +1,4 @@
-// BatCaverna presence determines visibility; activity samples expire independently of reconnects.
+// Caverna dos CLTs presence determines visibility; activity samples expire independently of reconnects.
 (()=>{'use strict';
  const timestamp=meta=>typeof meta?.online_at==='number'?meta.online_at:Date.parse(meta?.online_at||'')||0;
  const fresh=(meta,now)=>!timestamp(meta)||(timestamp(meta)<=now+300000&&now-timestamp(meta)<=90000);

@@ -149,7 +149,7 @@
   x.save();x.globalAlpha=.14;x.fillStyle=text;x.fillRect(80,fy-48,W-160,2);x.restore();
   facts.forEach(([l,v],i)=>{const cx=80+i*310;muted();x.fillStyle=text;x.font=font(500,24);x.fillText(l,cx,fy);solid();x.font=font(700,32);x.fillText(clip(x,v,290),cx,fy+42)});
   if(showFriends){x.fillStyle=accent;x.font=font(700,22);x.fillText('COM OS AMIGOS',80,fy+106);x.fillStyle=text;x.font=font(700,30);x.fillText(clip(x,friends,W-160),80,fy+146)}
-  muted();x.fillStyle=text;x.font=font(600,22);x.fillText('BatCaverna CLT',80,footer);x.textAlign='right';x.fillText(String(data.year),W-80,footer);x.textAlign='left';solid();
+  muted();x.fillStyle=text;x.font=font(600,22);x.fillText('Caverna dos CLTs',80,footer);x.textAlign='right';x.fillText(String(data.year),W-80,footer);x.textAlign='left';solid();
   return canvas.toDataURL('image/png');
  }
  const load=src=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=src});

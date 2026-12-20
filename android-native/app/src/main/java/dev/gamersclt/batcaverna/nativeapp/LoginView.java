@@ -35,8 +35,8 @@ public final class LoginView extends FrameLayout {
         // Topo: marca sobre a paisagem.
         LinearLayout hero=new LinearLayout(c);hero.setTag("login-hero");hero.setOrientation(LinearLayout.VERTICAL);hero.setGravity(Gravity.CENTER);hero.setPadding(dp(28),dp(36),dp(28),dp(28));hero.setMinimumHeight(Math.round(getResources().getDisplayMetrics().heightPixels*.30f));
         outside.addView(hero,new LinearLayout.LayoutParams(width,0,1));
-        ImageView logo=new ImageView(c);logo.setImageResource(R.drawable.app_logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setContentDescription("BatCaverna");hero.addView(logo,new LinearLayout.LayoutParams(dp(84),dp(84)));
-        TextView brandName=label("BatCaverna",32,NativeTheme.text(c),true);brandName.setGravity(Gravity.CENTER);hero.addView(brandName,params(-1,-2,0,16,0,6));
+        ImageView logo=new ImageView(c);logo.setImageResource(R.drawable.app_logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setContentDescription("Caverna dos CLTs");hero.addView(logo,new LinearLayout.LayoutParams(dp(84),dp(84)));
+        TextView brandName=label("Caverna dos CLTs",32,NativeTheme.text(c),true);brandName.setGravity(Gravity.CENTER);hero.addView(brandName,params(-1,-2,0,16,0,6));
         TextView tagline=label("Jogos, filmes, séries e animes, com os amigos.",15,NativeTheme.muted(c),false);tagline.setGravity(Gravity.CENTER);hero.addView(tagline,params(-1,-2,0,0,0,0));
         // Painel inferior com o formulário.
         LinearLayout panel=new LinearLayout(c);panel.setTag("login-panel");panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(24),dp(22),dp(24),dp(28));

@@ -6,7 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 
 final class NativeTheme {
  static final String[] KEYS={"caverna","oceano","esmeralda","rubi","ambar","aurora","claro","meia-noite","grafite","sakura","lavanda","neon","floresta","vulcao","gelo","cafe","vinho","oliva","cobalto","perola","menta","batcaverna"};
- static final String[] LABELS={"Caverna","Oceano","Esmeralda","Rubi","Âmbar","Aurora","Claro","Meia-noite","Grafite","Sakura","Lavanda","Neon","Floresta","Vulcão","Gelo","Café","Vinho","Oliva","Cobalto","Pérola","Menta","BatCaverna 3.0"};
+ static final String[] LABELS={"Caverna","Oceano","Esmeralda","Rubi","Âmbar","Aurora","Claro","Meia-noite","Grafite","Sakura","Lavanda","Neon","Floresta","Vulcão","Gelo","Café","Vinho","Oliva","Cobalto","Pérola","Menta","Caverna 3.0"};
  private static final int[][] COLORS={
   {0xff9869f4,0xff6e44c8,0xff181225,0xff0d1019,0xff2c263c},
   {0xff39bff5,0xff2379c9,0xff071923,0xff09111b,0xff17313e},

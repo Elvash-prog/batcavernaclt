@@ -58,7 +58,7 @@ public final class ChallengeWidget extends AppWidgetProvider {
   int[] ids=ids(c);if(ids.length==0)return;AppWidgetManager manager=AppWidgetManager.getInstance(c);
   SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
   JSONArray list=null;if(!user.isEmpty()&&user.equals(p.getString("user","")))try{list=new JSONArray(p.getString("list","[]"));}catch(Exception ignored){}
-  Lines l;if(list==null){l=new Lines();l.title="BatCaverna";l.footer=SocialWidgets.signedOut(c);}else l=lines(list,System.currentTimeMillis());
+  Lines l;if(list==null){l=new Lines();l.title="Caverna dos CLTs";l.footer=SocialWidgets.signedOut(c);}else l=lines(list,System.currentTimeMillis());
   for(int id:ids)manager.updateAppWidget(id,view(c,id,l));
  }
  /** Monta o widget (também usado pelas capturas de tela do CI). */

@@ -45,16 +45,16 @@ final class SettingsMenu extends LinearLayout {
   LayoutParams lp=new LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,12));card.setLayoutParams(lp);return card;
  }
  static final String KOFI="https://ko-fi.com/elvash";
- /** Apoio pelo Ko-fi: a BatCaverna não tem anúncios nem assinatura. */
+ /** Apoio pelo Ko-fi: a Caverna dos CLTs não tem anúncios nem assinatura. */
  private static LinearLayout support(Context c){
   LinearLayout card=new LinearLayout(c);card.setTag("settings-kofi");card.setOrientation(HORIZONTAL);card.setGravity(android.view.Gravity.CENTER_VERTICAL);int pad=NativeSheet.dp(c,14);card.setPadding(pad,pad,pad,pad);
   int kofi=0xffff5e5b;android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{NativeTheme.blend(NativeTheme.panelDark(c),kofi,NativeTheme.light(c)?.08f:.16f),NativeTheme.panelDark(c)});bg.setCornerRadius(NativeSheet.dp(c,20));bg.setStroke(NativeSheet.dp(c,1),NativeTheme.blend(NativeTheme.panelDark(c),kofi,.35f));card.setBackground(bg);
   TextView cup=new TextView(c);int cupPad=NativeSheet.dp(c,11);cup.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{AppStyle.shape(cup,NativeTheme.blend(NativeTheme.panelDark(c),kofi,.25f),14),new android.graphics.drawable.InsetDrawable(new LineIcon(LineIcon.CUP,NativeTheme.light(c)?0xffc0263d:kofi),cupPad)}));cup.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(cup,new LayoutParams(NativeSheet.dp(c,46),NativeSheet.dp(c,46)));
   LinearLayout text=new LinearLayout(c);text.setOrientation(VERTICAL);LayoutParams tp=new LayoutParams(0,-2,1);tp.setMargins(NativeSheet.dp(c,12),0,NativeSheet.dp(c,8),0);card.addView(text,tp);
-  TextView title=NativeSheet.text(c,"Apoie a BatCaverna",15,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);text.addView(title);
+  TextView title=NativeSheet.text(c,"Apoie a Caverna dos CLTs",15,NativeTheme.text(c));title.setTypeface(null,Typeface.BOLD);text.addView(title);
   TextView detail=NativeSheet.text(c,"Sem anúncios e sem assinatura. Se curte o app, um café pelo Ko-fi ajuda a manter tudo no ar.",12,NativeTheme.muted(c));detail.setPadding(0,NativeSheet.dp(c,3),0,0);text.addView(detail);
   TextView open=NativeSheet.text(c,"Ko-fi ›",13,NativeTheme.light(c)?0xffc0263d:kofi);open.setTypeface(null,Typeface.BOLD);card.addView(open);
-  card.setFocusable(true);card.setClickable(true);card.setContentDescription("Apoie a BatCaverna pelo Ko-fi. Abre o navegador.");
+  card.setFocusable(true);card.setClickable(true);card.setContentDescription("Apoie a Caverna dos CLTs pelo Ko-fi. Abre o navegador.");
   card.setOnClickListener(v->{try{c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(KOFI)).addFlags(c instanceof android.app.Activity?0:android.content.Intent.FLAG_ACTIVITY_NEW_TASK));}catch(android.content.ActivityNotFoundException e){Toast.makeText(c,"Nenhum navegador encontrado. Acesse ko-fi.com/elvash",Toast.LENGTH_LONG).show();}});
   LayoutParams lp=new LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,12));card.setLayoutParams(lp);return card;
  }

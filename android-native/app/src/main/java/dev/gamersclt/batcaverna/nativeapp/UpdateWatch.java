@@ -75,7 +75,7 @@ public final class UpdateWatch extends JobService {
   PendingIntent action=PendingIntent.getActivity(c,JOB_ID,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   String text="A versão "+version+" já está disponível. Toque para abrir o app e atualizar.";
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"updates"):new Notification.Builder(c);
-  b.setSmallIcon(R.drawable.ic_notification).setContentTitle("Nova versão do BatCaverna").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(action).setAutoCancel(true);
+  b.setSmallIcon(R.drawable.ic_notification).setContentTitle("Nova versão da Caverna dos CLTs").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(action).setAutoCancel(true);
   manager.notify(JOB_ID,b.build());return true;
  }
 }

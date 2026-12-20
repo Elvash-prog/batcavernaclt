@@ -1,4 +1,4 @@
-# BatCaverna 1.1.0
+# Caverna dos CLTs 1.1.0
 
 Listas personalizadas, indicações de títulos entre amigos e preferências de notificações usam o mesmo RPC `clt_features` no site e no APK.
 

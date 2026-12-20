@@ -63,7 +63,7 @@ final class SettingsSheet {
    SettingsUi.note(c,panel,"As contas são conectadas e gerenciadas pelo seu perfil.");}
   if(tab==8)ThemeGallery.show(c,panel,()->{sheet.dialog.dismiss();((MainActivity)c).applyTheme();});
   if(tab==6)ProviderCredits.show(c,panel);
-  TextView version=NativeSheet.text(c,"BatCaverna CLT • versão "+BuildConfig.VERSION_NAME,11,NativeTheme.muted(c));version.setGravity(android.view.Gravity.CENTER);version.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));panel.addView(version,new LinearLayout.LayoutParams(-1,-2));
+  TextView version=NativeSheet.text(c,"Caverna dos CLTs • versão "+BuildConfig.VERSION_NAME,11,NativeTheme.muted(c));version.setGravity(android.view.Gravity.CENTER);version.setPadding(0,NativeSheet.dp(c,22),0,NativeSheet.dp(c,8));panel.addView(version,new LinearLayout.LayoutParams(-1,-2));
  }
  /** Exclusão da conta: pede para digitar EXCLUIR, apaga no servidor e sai do aplicativo. */
  private static void confirmDelete(Context c,NativeSheet sheet){

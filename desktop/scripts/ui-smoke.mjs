@@ -281,7 +281,7 @@ try {
           if (c === "diagnostic_status") return { size: 2048 };
           if (c === "diagnostic_export") {
             window.saved.push({ c, p });
-            return { path: "C:\\Downloads\\BatCaverna-Diagnostico.txt" };
+            return { path: "C:\\Downloads\\Caverna-dos-CLTs-Diagnostico.txt" };
           }
           if (c === "diagnostic_clear") {
             window.saved.push({ c, p });
@@ -505,7 +505,7 @@ try {
             };
           if(c==='chat_messages'){const target=String(p.friendId),rows=structuredClone(window.testMessagesByTarget?.[target]||window.testPrivateMessages||messages);if(window.holdChatReads?.[target])await new Promise(resolve=>{((window.pendingChatReads||={})[target]||=[]).push(resolve);});return rows;}
           if(c==='upload_chat_image'){window.saved.push({c,p});return {path:p.group?'test/group-photo.png':'test/photo.png'};}
-          if(c==='save_chat_image'){window.saved.push({c,p});return {name:'BatCaverna-imagem.png'};}
+          if(c==='save_chat_image'){window.saved.push({c,p});return {name:'Caverna-dos-CLTs-imagem.png'};}
           if (c === "send_message") {
             if(window.holdChatSend)await new Promise(resolve=>{(window.pendingChatSends||=[]).push(resolve);});
             window.saved.push({c,p});await new Promise(r=>setTimeout(r,100));
@@ -527,6 +527,7 @@ try {
             if(i.op==='reports_admin'){window.saved.push({c,p});if(i.action==='is_admin')return [{admin:true}];window.testReports??=[{id:7,kind:'feed',target_id:'8001',reason:'spam',details:'Propaganda',snapshot:'Aventura 1',status:'aberta',created_at:'2026-12-19T12:00:00Z',reported_user_id:'friend',reporter_name:'Fulano',reported_name:'Amigo CLT',against_user:3,same_target:1},{id:8,kind:'user',target_id:'friend2',reason:'ofensivo',details:null,snapshot:'Convidada',status:'aberta',created_at:'2026-12-19T11:00:00Z',reported_user_id:'friend2',reporter_name:'Fulano',reported_name:'Convidada',against_user:1,same_target:1}];const d=i.data||{};
               if(i.action==='list')return structuredClone(window.testReports.filter(r=>d.status==='todas'||r.status===d.status));
               const r=window.testReports.find(x=>x.id===d.id);if(i.action==='set_status')r.status=d.status;if(i.action==='remove_content')r.status='analisada';return [{ok:true,removed:true}]}
+            if(i.op==='rules'){window.saved.push({c,p});if(i.action==='accept')window.rulesPending=false;return [{version:1,accepted:!window.rulesPending}]}
             if(['report','block','unblock','blocked'].includes(i.op)){window.saved.push({c,p});window.testBlocked??=[{id:'bad1',nome:'Perfil Chato'}];if(i.op==='blocked')return structuredClone(window.testBlocked);if(i.op==='unblock')window.testBlocked=window.testBlocked.filter(x=>x.id!==i.id);if(i.op==='block')window.testBlocked.push({id:i.id,nome:'Bloqueado'});return [{ok:true}]}
             if(i.op==='list_collab'){window.saved.push({c,p});if(i.action==='members')return [{id:'test',nome:'Você',owner:true},{id:'friend',nome:'Amigo',owner:false}];return [{ok:true}]}
             if(i.op==='clubs'){
@@ -1500,6 +1501,18 @@ try {
   assert.equal(await page.locator('.club-panel [data-club-leave]').count(),1,'quem não é dono vê "Sair do clube"');
   await page.locator('[data-club-tab="club1"]').click();await page.locator('.club-winner').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  // Regras da comunidade: sem aceite, o Social pede as regras; "Agora não" volta, "Li e aceito" salva e segue.
+  await page.evaluate(()=>{window.rulesPending=true;for(const k of Object.keys(localStorage))if(k.startsWith('bc-rules-'))localStorage.removeItem(k)});
+  await page.locator('#mainNav [data-view="game-feed"]').click();
+  await page.locator('[data-rules-gate]').waitFor();
+  await page.screenshot({path:'preview/rules-gate.png',animations:'disabled'});
+  await page.locator('[data-rules-decline]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-rules-gate]'));
+  assert.equal(await page.locator('.game-feed-card').count(),0,'recusar não abre o Social');
+  await page.locator('#mainNav [data-view="game-feed"]').click();
+  await page.locator('[data-rules-accept]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-rules-gate]'));
+  assert.ok(await page.evaluate(()=>window.saved.some(s=>s.p?.input?.op==='rules'&&s.p.input.action==='accept')));
   await page.locator('#mainNav [data-view="game-feed"]').click();
   await page.locator('.game-feed-card').first().waitFor();
   assert.equal(await page.locator('.game-feed-card').count(),20);
