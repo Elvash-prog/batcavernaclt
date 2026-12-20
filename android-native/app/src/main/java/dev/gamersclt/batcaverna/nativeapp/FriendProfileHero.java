@@ -61,7 +61,7 @@ final class FriendProfileHero {
    TextView pill=plain(c,"Jogando agora · "+now.optString("nome"),12,k.title);pill.setTypeface(null,Typeface.BOLD);pill.setSingleLine(true);pill.setEllipsize(android.text.TextUtils.TruncateAt.END);int px=NativeSheet.dp(c,12),py=NativeSheet.dp(c,6);pill.setPadding(px,py,px,py);pill.setBackground(round(c,0x40000000|(k.accent&0xffffff),999));
    LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-2,-2);pl.topMargin=NativeSheet.dp(c,14);content.addView(pill,pl);}
   hero.setClipToOutline(true);hero.setBackground(round(c,ThemeTone.of(c,0xff1e1a2e),22));panel.addView(hero,new LinearLayout.LayoutParams(-1,NativeSheet.dp(c,heightDp)));
-  if(!profile.isNull("bio")&&!profile.optString("bio").trim().isEmpty()){TextView bio=NativeSheet.text(c,profile.optString("bio"),14,0xffc0b4d2);bio.setPadding(NativeSheet.dp(c,4),NativeSheet.dp(c,12),NativeSheet.dp(c,4),0);panel.addView(bio);}
+  if(!profile.isNull("bio")&&!profile.optString("bio").trim().isEmpty()){TextView bio=I18n.skip(NativeSheet.text(c,profile.optString("bio"),14,0xffc0b4d2));bio.setPadding(NativeSheet.dp(c,4),NativeSheet.dp(c,12),NativeSheet.dp(c,4),0);panel.addView(bio);}
   // Números em quadros iguais.
   long[] s=stats(library);LinearLayout tiles=new LinearLayout(c);tiles.setPadding(0,NativeSheet.dp(c,12),0,0);
   String[][] values={{String.valueOf(s[0]),"jogos"},{String.valueOf(s[1]),"zerados"},{String.valueOf(s[2]),"platinas"},{s[3]+" h","jogadas"}};

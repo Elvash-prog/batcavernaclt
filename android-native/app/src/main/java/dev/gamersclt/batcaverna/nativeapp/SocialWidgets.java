@@ -57,7 +57,7 @@ final class SocialWidgets {
  static Line club(JSONObject s,java.util.Calendar today){
   Line l=new Line();JSONObject k=s==null?null:s.optJSONObject("club");
   if(k==null){l.label="CLUBE DO MÊS";l.title="Nenhum clube ainda";l.detail="Crie um clube e chame os amigos para escolher o jogo do mês.";return l;}
-  String month=FriendClubs.monthLabel(k.optString("month"));l.label=("CLUBE · "+k.optString("nome","Clube")).toUpperCase(new Locale("pt","BR"));
+  String month=FriendClubs.monthLabel(k.optString("month"));l.label=("CLUBE · "+k.optString("nome","Clube")).toUpperCase(I18n.locale());
   if(k.optBoolean("open")){
    List<JSONObject> rows=FriendClubs.ranked(k.optJSONArray("suggestions"));l.title="Votação de "+month;
    if(rows.isEmpty())l.detail="Ninguém sugeriu ainda. Seja o primeiro!";
@@ -80,7 +80,7 @@ final class SocialWidgets {
   List<Friend> best=new ArrayList<>(),rest=new ArrayList<>();HashSet<String> seen=new HashSet<>();JSONArray rows=s==null?null:s.optJSONArray("friends");
   for(int i=0;rows!=null&&i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null)continue;String who=r.optString("author","Amigo"),game=r.optString("title","");if(game.isEmpty()||!seen.add(fold(who)+"|"+fold(game)))continue;
    String action=GameFeedModel.action(r);Friend f=new Friend();f.who=who;f.game=game;f.icon=icon(action);f.item=r;
-   f.verb=action.equals("Atualizou na biblioteca")||action.equals("Adicionou à biblioteca")?"adicionou":action.equals("Começou a jogar")?"está jogando":action.toLowerCase(new Locale("pt","BR"));
+   f.verb=action.equals("Atualizou na biblioteca")||action.equals("Adicionou à biblioteca")?"adicionou":action.equals("Começou a jogar")?"está jogando":action.toLowerCase(I18n.locale());
    (action.equals("Platinou")||action.equals("Zerou")||action.equals("Começou a jogar")?best:rest).add(f);}
   // Primeiro uma atividade por pessoa; só depois repete quem já apareceu.
   List<Friend> all=new ArrayList<>(best);all.addAll(rest);List<Friend> out=new ArrayList<>(),later=new ArrayList<>();HashSet<String> people=new HashSet<>();
@@ -145,7 +145,7 @@ final class SocialWidgets {
   WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[]{title},new int[]{detail},new int[0],new int[]{extra},meter);
  }
  static String signedOut(Context c){return SessionPreferences.get(c).getString("user_id","").isEmpty()?"Entre na Caverna dos CLTs para ver aqui.":"Abra o app para atualizar.";}
- static void text(RemoteViews v,int id,String value){v.setTextViewText(id,value==null?"":value);v.setViewVisibility(id,value==null||value.isEmpty()?View.GONE:View.VISIBLE);}
+ static void text(RemoteViews v,int id,String value){v.setTextViewText(id,I18n.t(value==null?"":value));v.setViewVisibility(id,value==null||value.isEmpty()?View.GONE:View.VISIBLE);}
 
  /** Base dos três widgets: ao atualizar, desenha o que há em cache e busca dados novos. */
  abstract static class Base extends AppWidgetProvider {

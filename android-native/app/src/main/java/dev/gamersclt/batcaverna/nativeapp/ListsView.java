@@ -7,7 +7,7 @@ import org.json.*;
 /** List browsing uses the previews returned with the authorized list response. */
 final class ListsView extends LinearLayout {
  interface Actions {void open(JSONObject list);void create();void filter(String query,int scope);}
- static String fold(String value){return java.text.Normalizer.normalize(value,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(new java.util.Locale("pt","BR")).trim();}
+ static String fold(String value){return java.text.Normalizer.normalize(value,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(I18n.locale()).trim();}
  static boolean matches(JSONObject list,String query,int scope){if(scope==1&&!list.optBoolean("mine")||scope==2&&list.optBoolean("mine"))return false;String source=fold(list.optString("nome")+" "+(list.optBoolean("mine")?"Sua lista":list.optString("owner_name","Amigo")));for(String word:fold(query).split("\\s+"))if(!source.contains(word))return false;return true;}
  static boolean collaborative(JSONObject list){return list.optBoolean("member")||list.optInt("members",0)>0;}
  static String visibility(JSONObject list){return collaborative(list)?"Colaborativa":list.optBoolean("compartilhada")?"Compartilhada com amigos":"Privada";}

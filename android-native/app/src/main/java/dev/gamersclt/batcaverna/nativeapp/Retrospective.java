@@ -77,7 +77,7 @@ final class Retrospective {
   if(!s.partner.isEmpty())parts.add("🤝 "+s.partner);
   return android.text.TextUtils.join(" · ",parts);
  }
- static String fmtHours(double h){return String.format(new Locale("pt","BR"),"%,d h",Math.round(h));}
+ static String fmtHours(double h){return String.format(I18n.locale(),"%,d h",Math.round(h));}
 
  // Convite no Início.
  static View invite(Context c){
@@ -104,7 +104,7 @@ final class Retrospective {
  private static void render(Context c,LinearLayout body,Summary s,String owner){
   LinearLayout hero=new LinearLayout(c);hero.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,20);hero.setPadding(pad,pad,pad,pad);
   GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TR_BL,new int[]{NativeTheme.blend(NativeTheme.panel(c),NativeTheme.accent(c),.38f),NativeTheme.backgroundEnd(c)});bg.setCornerRadius(NativeSheet.dp(c,20));hero.setBackground(bg);
-  TextView tag=NativeSheet.text(c,owner==null?"RETROSPECTIVA":"RETROSPECTIVA DE "+owner.toUpperCase(new Locale("pt","BR")),11,NativeTheme.accent(c));tag.setLetterSpacing(.3f);hero.addView(tag);
+  TextView tag=NativeSheet.text(c,owner==null?"RETROSPECTIVA":"RETROSPECTIVA DE "+owner.toUpperCase(I18n.locale()),11,NativeTheme.accent(c));tag.setLetterSpacing(.3f);hero.addView(tag);
   TextView big=NativeSheet.text(c,String.valueOf(s.year),64,0xfff3effa);big.setTypeface(null,Typeface.BOLD);hero.addView(big);
   hero.addView(NativeSheet.text(c,owner==null?"Seu ano em jogos, histórias e conquistas.":"O ano de "+owner+" em jogos.",14,0xffb2a9c1));
   GridLayout stats=new GridLayout(c);stats.setColumnCount(2);stats.setPadding(0,NativeSheet.dp(c,18),0,NativeSheet.dp(c,6));
@@ -163,7 +163,7 @@ final class Retrospective {
   box.addView(grid);return box;
  }
  private static void fact(Context c,LinearLayout body,String label,String value){LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);int pad=NativeSheet.dp(c,14);box.setPadding(pad,pad,pad,pad);GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(NativeSheet.dp(c,14));bg.setColor(NativeTheme.panel(c));box.setBackground(bg);
-  box.addView(NativeSheet.text(c,label.toUpperCase(new Locale("pt","BR")),11,0xffb2a9c1));TextView v=NativeSheet.text(c,value,17,0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setPadding(0,NativeSheet.dp(c,4),0,0);box.addView(v);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
+  box.addView(NativeSheet.text(c,label.toUpperCase(I18n.locale()),11,0xffb2a9c1));TextView v=NativeSheet.text(c,value,17,0xfff3effa);v.setTypeface(null,Typeface.BOLD);v.setPadding(0,NativeSheet.dp(c,4),0,0);box.addView(v);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,NativeSheet.dp(c,8));body.addView(box,lp);}
 
  // Cartão story 9:16 (1620×2880) nas cores do tema: números, mais jogados, grade dos zerados e perfil.
  static Bitmap card(Context c,Summary s,Map<JSONObject,ImageView> covers){

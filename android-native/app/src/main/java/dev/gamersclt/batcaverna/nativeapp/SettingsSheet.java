@@ -21,16 +21,18 @@ final class SettingsSheet {
    panel.addView(themeStrip(c,panel,sheet));
    LinearLayout look=SettingsUi.card(c,panel,"Visual");
    android.view.View themes=SettingsUi.row(c,look,"🎨","Tema",null,NativeTheme.LABELS[NativeTheme.index(c)],false,()->render(c,panel,8,sheet));themes.setTag("settings-themes-link");
+   // Idioma (neste aparelho): o app recarrega a tela; descrições dos jogos continuam em português.
+   android.view.View language=SettingsUi.row(c,look,"🌐","Idioma","O app reinicia para aplicar. As descrições dos jogos continuam em português.",I18n.english(c)?"English":"Português (Brasil)",false,()->{I18n.set(c,!I18n.english(c));sheet.dialog.dismiss();if(c instanceof android.app.Activity)((android.app.Activity)c).recreate();});language.setTag("settings-language");
    Switch scene=new Switch(c);scene.setTag("settings-theme-scene");scene.setChecked(ThemeScene.enabled(c));scene.setOnCheckedChangeListener((b,on)->{if(on==ThemeScene.enabled(c))return;p.edit().putBoolean(ThemeScene.PREF,on).apply();sheet.dialog.dismiss();if(c instanceof MainActivity)((MainActivity)c).applyTheme();});
    SettingsUi.switchRow(c,look,"🏞","Paisagem do tema","Um desenho de fundo que muda com cada tema.",scene);
    FontPreferences.controls(c,SettingsUi.content(c,look));
    LinearLayout covers=SettingsUi.card(c,panel,"Capas");
    android.view.View cardRow=SettingsUi.row(c,covers,"🗂","Layout dos cards","Cards por linha, formato e o que aparece em cada card.",null,false,()->CardLayout.show(c));cardRow.setTag("settings-card-layout");
    LinearLayout filter=SettingsUi.content(c,covers);filter.addView(SensitiveCover.filter(c,null));
-   SettingsUi.row(c,covers,"🧹","Limpar cache de imagens","Baixa as capas de novo na próxima vez.",null,false,()->{AccountImageLoader.clear();Toast.makeText(c,"Cache limpo",Toast.LENGTH_SHORT).show();});
+   SettingsUi.row(c,covers,"🧹","Limpar cache de imagens","Baixa as capas de novo na próxima vez.",null,false,()->{AccountImageLoader.clear();I18n.toast(c,"Cache limpo",Toast.LENGTH_SHORT).show();});
    LinearLayout profile=SettingsUi.card(c,panel,"Seu perfil");
    String[] labels={"Foto de perfil","Capa do perfil","Fundo do perfil"},fields={"avatar_url","banner_url","fundo"},icons={"🙂","🖼","🌌"};
-   for(int i=0;i<labels.length;i++){String field=fields[i];SettingsUi.row(c,profile,icons[i],"Trocar "+labels[i].toLowerCase(new java.util.Locale("pt","BR")),null,null,false,()->{sheet.dialog.dismiss();((MainActivity)c).chooseImage(field);});}
+   for(int i=0;i<labels.length;i++){String field=fields[i];SettingsUi.row(c,profile,icons[i],"Trocar "+labels[i].toLowerCase(I18n.locale()),null,null,false,()->{sheet.dialog.dismiss();((MainActivity)c).chooseImage(field);});}
    boolean hidden=p.getBoolean("hide_background",false);
    SettingsUi.row(c,profile,hidden?"👁":"🙈",hidden?"Mostrar fundo neste aparelho":"Ocultar fundo neste aparelho",null,null,false,()->{p.edit().putBoolean("hide_background",!p.getBoolean("hide_background",false)).apply();sheet.dialog.dismiss();((MainActivity)c).openProfile();});}
   if(tab==2){SettingsUi.header(c,panel,"Notificações","Alertas de mensagens e atividades dos amigos.");
@@ -50,7 +52,7 @@ final class SettingsSheet {
   if(tab==4){SettingsUi.header(c,panel,"Diagnóstico","Relatório técnico sem senhas, tokens, conversas ou dados da biblioteca.");
    LinearLayout report=SettingsUi.card(c,panel,"Relatório");
    SettingsUi.row(c,report,"📤","Compartilhar diagnóstico","Envie para o suporte quando algo der errado.",android.text.format.Formatter.formatShortFileSize(c,NativeDiagnostics.size(c)),false,()->NativeDiagnostics.share((MainActivity)c));
-   SettingsUi.row(c,report,"🧹","Limpar histórico",null,null,false,()->{NativeDiagnostics.clear(c);Toast.makeText(c,"Histórico de diagnóstico limpo",Toast.LENGTH_SHORT).show();render(c,panel,tab,sheet);});}
+   SettingsUi.row(c,report,"🧹","Limpar histórico",null,null,false,()->{NativeDiagnostics.clear(c);I18n.toast(c,"Histórico de diagnóstico limpo",Toast.LENGTH_SHORT).show();render(c,panel,tab,sheet);});}
   if(tab==5){SettingsUi.header(c,panel,"Atualizações","Mantenha o app em dia com as novidades.");
    LinearLayout app=SettingsUi.card(c,panel,"Aplicativo");
    SettingsUi.row(c,app,"📱","Versão instalada",null,BuildConfig.VERSION_NAME,false,()->AppUpdater.show((android.app.Activity)c));
@@ -71,12 +73,12 @@ final class SettingsSheet {
   box.addView(NativeSheet.text(c,"Isso apaga de vez sua conta, biblioteca, listas, conversas, amizades e publicações. Não dá para desfazer.",14,NativeTheme.text(c)));
   box.addView(NativeSheet.text(c,"Digite EXCLUIR para confirmar.",13,NativeTheme.muted(c)));
   android.widget.EditText field=NativeSheet.input(c,"EXCLUIR",10);field.setSingleLine(true);field.setTag("delete-account-confirm");box.addView(field);
-  android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(c).setTitle("Excluir conta").setView(box).setNegativeButton("Cancelar",null).setPositiveButton("Excluir conta",null).create();
+  android.app.AlertDialog dialog=new I18n.Alert(c).setTitle("Excluir conta").setView(box).setNegativeButton("Cancelar",null).setPositiveButton("Excluir conta",null).create();
   dialog.setOnShowListener(d->{Button ok=dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE);ok.setTextColor(0xffef4444);ok.setOnClickListener(v->{
    String typed=field.getText().toString().trim();if(!"EXCLUIR".equals(typed)){field.setError("Digite EXCLUIR");return;}
    ok.setEnabled(false);ok.setText("Excluindo…");
-   new AccountRepository(c).deleteAccount(typed,(rows,error)->{if(error!=null){ok.setEnabled(true);ok.setText("Excluir conta");Toast.makeText(c,error,Toast.LENGTH_LONG).show();return;}
-    dialog.dismiss();sheet.dialog.dismiss();Toast.makeText(c,"Conta excluída.",Toast.LENGTH_LONG).show();((MainActivity)c).logout();});});});
+   new AccountRepository(c).deleteAccount(typed,(rows,error)->{if(error!=null){ok.setEnabled(true);ok.setText("Excluir conta");I18n.toast(c,error,Toast.LENGTH_LONG).show();return;}
+    dialog.dismiss();sheet.dialog.dismiss();I18n.toast(c,"Conta excluída.",Toast.LENGTH_LONG).show();((MainActivity)c).logout();});});});
   dialog.show();
  }
  private static void blocked(Context c){NativeSheet s=new NativeSheet(c,"Usuários bloqueados");TextView state=NativeSheet.text(c,"Carregando…",13,NativeTheme.muted(c));s.body.addView(state);s.show();new AccountRepository(c).blocked((rows,error)->{if(error!=null){state.setText(error);return;}

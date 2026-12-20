@@ -47,17 +47,17 @@ final class ReportCenter {
   box.addView(NativeSheet.text(c,kindLabel(kind)+" · "+reasonLabel(r.optString("reason"))+" · "+statusLabel(r.optString("status")),12,NativeTheme.muted(c)));
   String who=r.optString("reported_name","Usuário")+" denunciado por "+r.optString("reporter_name","alguém");int against=r.optInt("against_user");if(against>1)who+=" · "+against+" denúncias contra essa pessoa";
   box.addView(NativeSheet.text(c,who,14,NativeTheme.text(c)));
-  String snap=r.isNull("snapshot")?"":r.optString("snapshot");if(!snap.isEmpty()){TextView q=NativeSheet.text(c,"“"+snap+"”",14,NativeTheme.text(c));q.setPadding(0,NativeSheet.dp(c,6),0,0);box.addView(q);}
+  String snap=r.isNull("snapshot")?"":r.optString("snapshot");if(!snap.isEmpty()){TextView q=I18n.skip(NativeSheet.text(c,"“"+snap+"”",14,NativeTheme.text(c)));q.setPadding(0,NativeSheet.dp(c,6),0,0);box.addView(q);}
   String details=r.isNull("details")?"":r.optString("details");if(!details.isEmpty())box.addView(NativeSheet.text(c,"Detalhes: "+details,13,NativeTheme.muted(c)));
   LinearLayout actions=new LinearLayout(c);actions.setOrientation(LinearLayout.VERTICAL);actions.setPadding(0,NativeSheet.dp(c,8),0,0);box.addView(actions);
   AccountRepository repo=new AccountRepository(c);
-  if(!"user".equals(kind))actions.addView(action(c,"Remover conteúdo",true,"report-remove-"+id,()->new android.app.AlertDialog.Builder(c).setTitle("Remover conteúdo?").setMessage("O conteúdo é apagado para todos e o autor recebe um aviso. Não dá para desfazer.").setNegativeButton("Cancelar",null)
-   .setPositiveButton("Remover",(d,w)->repo.reportsAdmin("remove_content",json(id,null,null),(rows,e)->{JSONObject f=rows==null?null:rows.optJSONObject(0);Toast.makeText(c,e!=null?e:f!=null&&f.optBoolean("removed")?"Conteúdo removido.":"O conteúdo já não existia; denúncia marcada como analisada.",Toast.LENGTH_LONG).show();if(e==null)reload.run();})).show()));
+  if(!"user".equals(kind))actions.addView(action(c,"Remover conteúdo",true,"report-remove-"+id,()->new I18n.Alert(c).setTitle("Remover conteúdo?").setMessage("O conteúdo é apagado para todos e o autor recebe um aviso. Não dá para desfazer.").setNegativeButton("Cancelar",null)
+   .setPositiveButton("Remover",(d,w)->repo.reportsAdmin("remove_content",json(id,null,null),(rows,e)->{JSONObject f=rows==null?null:rows.optJSONObject(0);I18n.toast(c,e!=null?e:f!=null&&f.optBoolean("removed")?"Conteúdo removido.":"O conteúdo já não existia; denúncia marcada como analisada.",Toast.LENGTH_LONG).show();if(e==null)reload.run();})).show()));
   String owner=r.isNull("reported_user_id")?"":r.optString("reported_user_id");String me=SessionPreferences.get(c).getString("user_id","");
   if(!owner.isEmpty()&&!owner.equals(me))actions.addView(action(c,"Bloquear "+r.optString("reported_name",""),false,"report-block-"+id,()->ContentReport.confirmBlock(c,owner,r.optString("reported_name",""),null)));
   String status=r.optString("status");
   for(String[] s:new String[][]{{"analisada","Marcar analisada"},{"descartada","Descartar"},{"aberta","Reabrir"}}){if(s[0].equals(status))continue;
-   actions.addView(action(c,s[1],false,"report-status-"+s[0]+"-"+id,()->repo.reportsAdmin("set_status",json(id,"status",s[0]),(rows,e)->{if(e!=null)Toast.makeText(c,e,Toast.LENGTH_LONG).show();else reload.run();})));}
+   actions.addView(action(c,s[1],false,"report-status-"+s[0]+"-"+id,()->repo.reportsAdmin("set_status",json(id,"status",s[0]),(rows,e)->{if(e!=null)I18n.toast(c,e,Toast.LENGTH_LONG).show();else reload.run();})));}
   return box;}
 
  private static Button action(Context c,String label,boolean danger,String tag,Runnable run){Button b=new Button(c);b.setText(label);b.setAllCaps(false);b.setTag(tag);AppStyle.button(b,danger);b.setOnClickListener(v->run.run());

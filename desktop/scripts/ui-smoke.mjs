@@ -8,6 +8,7 @@ import {testChatFlow} from './chat-flow-ui.mjs';
 import {testNavigationMotion} from './navigation-motion-ui.mjs';
 import {testAppearance} from './appearance-ui.mjs';
 import {testSensitiveCovers} from './sensitive-covers-ui.mjs';
+import {testI18n} from './i18n-audit-ui.mjs';
 import { chromium } from "playwright";
 import {benchmarkLibrary} from "./library-benchmark.mjs";
 import assert from "node:assert/strict";
@@ -61,6 +62,13 @@ try {
   await page.route('https://example.test/list-preview-*.jpg',route=>{const warm=route.request().url().includes('-2.');return route.fulfill({status:200,contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="${warm?'#642c62':'#164658'}"/><stop offset="1" stop-color="${warm?'#db8c63':'#253c5e'}"/></linearGradient></defs><rect width="600" height="450" fill="url(#a)"/><circle cx="440" cy="100" r="85" fill="#e7b677" opacity=".6"/><path d="M0 450 170 160 300 350 440 200 600 450Z" fill="#101925"/></svg>`});});
   if(process.env.DUMP_EXTRA_GAMES)await page.addInitScript(()=>{window.__dumpExtraGames=true});
   if(process.env.DUMP_BIG)await page.addInitScript(()=>{window.__dumpBig=true});
+  if(process.env.BAT_I18N_AUDIT)await page.addInitScript(()=>{localStorage.setItem('bc-language-v1','en')});
+  if(process.env.BAT_I18N_COLLECT){
+   // Coleta todos os textos exibidos durante o teste para conferir a cobertura do dicionário de inglês.
+   const seen=new Set();process.on('exit',()=>fs.writeFileSync(process.env.BAT_I18N_COLLECT,[...seen].join('\n')));
+   await page.exposeFunction('__i18nCollect',list=>{for(const t of list)seen.add(t)});
+   await page.addInitScript(()=>{const skip='[data-i18n-skip],script,style,textarea,.detail-description';let batch=new Set(),timer=0;const push=t=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t&&/\p{L}/u.test(t)){batch.add(t);if(!timer)timer=setTimeout(()=>{timer=0;const l=[...batch];batch=new Set();window.__i18nCollect?.(l)},200)}};const scan=root=>{if(root.nodeType===3){if(!root.parentElement?.closest(skip))push(root.data);return}if(root.nodeType!==1)return;if(root.closest(skip))return;for(const a of ['placeholder','title','aria-label'])if(root.getAttribute(a))push(root.getAttribute(a));const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=it.nextNode())){if(n.nodeType===3){if(!n.parentElement?.closest(skip))push(n.data)}else if(!n.closest(skip))for(const a of ['placeholder','title','aria-label'])if(n.getAttribute(a))push(n.getAttribute(a))}};new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')scan(m.target);else if(m.type==='attributes')push(m.target.getAttribute(m.attributeName));else m.addedNodes.forEach(scan)}}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});const orig={alert:window.alert,confirm:window.confirm};window.addEventListener('DOMContentLoaded',()=>scan(document.body))});
+  }
   await page.addInitScript(() => {
     // Loading/error fixtures deliberately make navigation cold. Real refreshes and writes invalidate the cache separately.
     for(const key of ['holdLibraryPreparation','libraryFailure','libraryQueryRows','catalogLibraryRows','largeLibrary','delayLibrary','holdProfilePreparation']){let value;Object.defineProperty(window,key,{configurable:true,get:()=>value,set:next=>{value=next;window.batcavernaScreenCache?.invalidate();}});}
@@ -877,7 +885,7 @@ try {
   const benchmarkBoot=performance.now();
   await page.goto(origin);
   await page.locator(".home-hero-content h2").waitFor();
-  if(process.env.BAT_PERFORMANCE_ONLY){await testPerformance(page);}else if(process.env.BAT_NAV_PERF_BENCHMARK){await benchmarkNavigation(page,process.env.BAT_NAV_PERF_BENCHMARK,performance.now()-benchmarkBoot);}else if(process.env.BAT_CARD_LAYOUT_ONLY){await testCardLayout(page);}else if(process.env.BAT_LIBRARY_PROFILE_ONLY){await testCoverQuality(page);await testLibraryProfilePolish(page);}else if(process.env.BAT_COVER_QUALITY_ONLY){await testCoverQuality(page);}else if(process.env.BAT_TYPOGRAPHY_ONLY){await testTypography(page);}else if(process.env.BAT_CHAT_FLOW_ONLY){await testChatFlow(page);}else if(process.env.BAT_NAVIGATION_ONLY){await testNavigationMotion(page);}else if(process.env.BAT_APPEARANCE_ONLY){await testAppearance(page);}else if(process.env.BAT_LIBRARY_BENCHMARK){await benchmarkLibrary(page,process.env.BAT_LIBRARY_BENCHMARK,performance.now()-benchmarkBoot);}else{
+  if(process.env.BAT_PERFORMANCE_ONLY){await testPerformance(page);}else if(process.env.BAT_NAV_PERF_BENCHMARK){await benchmarkNavigation(page,process.env.BAT_NAV_PERF_BENCHMARK,performance.now()-benchmarkBoot);}else if(process.env.BAT_CARD_LAYOUT_ONLY){await testCardLayout(page);}else if(process.env.BAT_LIBRARY_PROFILE_ONLY){await testCoverQuality(page);await testLibraryProfilePolish(page);}else if(process.env.BAT_COVER_QUALITY_ONLY){await testCoverQuality(page);}else if(process.env.BAT_TYPOGRAPHY_ONLY){await testTypography(page);}else if(process.env.BAT_CHAT_FLOW_ONLY){await testChatFlow(page);}else if(process.env.BAT_NAVIGATION_ONLY){await testNavigationMotion(page);}else if(process.env.BAT_APPEARANCE_ONLY){await testAppearance(page);}else if(process.env.BAT_I18N_AUDIT){await testI18n(page);}else if(process.env.BAT_LIBRARY_BENCHMARK){await benchmarkLibrary(page,process.env.BAT_LIBRARY_BENCHMARK,performance.now()-benchmarkBoot);}else{
   await testPerformance(page);
   await testNavigationMotion(page);
   await testChatFlow(page);

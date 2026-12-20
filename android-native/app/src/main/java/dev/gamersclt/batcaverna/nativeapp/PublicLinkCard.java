@@ -36,10 +36,10 @@ final class PublicLinkCard {
     status.setText("get".equals(action)?"":"disable".equals(action)?"Link desligado. Quem tinha o link não vê mais a coleção.":"rotate".equals(action)?"Link trocado. O anterior parou de funcionar.":"Link ligado. Toque em Compartilhar para enviar.");status.setVisibility(status.getText().length()==0?View.GONE:View.VISIBLE);});};
   toggle.setOnCheckedChangeListener((b,on)->{if(painting[0])return;if(on){run.run("enable","Ligando…");return;}
    painting[0]=true;toggle.setChecked(true);painting[0]=false;
-   new AlertDialog.Builder(c).setTitle("Desligar o link público?").setMessage("Quem tiver o link deixa de ver sua coleção.").setNegativeButton("Cancelar",null).setPositiveButton("Desligar",(d,w)->run.run("disable","Desligando…")).show();});
+   new I18n.Alert(c).setTitle("Desligar o link público?").setMessage("Quem tiver o link deixa de ver sua coleção.").setNegativeButton("Cancelar",null).setPositiveButton("Desligar",(d,w)->run.run("disable","Desligando…")).show();});
   share.setOnClickListener(v->{if(current[0]==null)return;android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,"Minha coleção na Caverna dos CLTs: "+url(current[0]));c.startActivity(android.content.Intent.createChooser(send,"Compartilhar coleção"));});
-  copy.setOnClickListener(v->{if(current[0]==null)return;android.content.ClipboardManager clip=(android.content.ClipboardManager)c.getSystemService(Context.CLIPBOARD_SERVICE);if(clip!=null){clip.setPrimaryClip(android.content.ClipData.newPlainText("Link da coleção",url(current[0])));Toast.makeText(c,"Link copiado",Toast.LENGTH_SHORT).show();}});
-  rotate.setOnClickListener(v->new AlertDialog.Builder(c).setTitle("Trocar o link?").setMessage("O link atual para de funcionar e um novo é criado.").setNegativeButton("Cancelar",null).setPositiveButton("Trocar",(d,w)->run.run("rotate","Trocando…")).show());
+  copy.setOnClickListener(v->{if(current[0]==null)return;android.content.ClipboardManager clip=(android.content.ClipboardManager)c.getSystemService(Context.CLIPBOARD_SERVICE);if(clip!=null){clip.setPrimaryClip(android.content.ClipData.newPlainText("Link da coleção",url(current[0])));I18n.toast(c,"Link copiado",Toast.LENGTH_SHORT).show();}});
+  rotate.setOnClickListener(v->new I18n.Alert(c).setTitle("Trocar o link?").setMessage("O link atual para de funcionar e um novo é criado.").setNegativeButton("Cancelar",null).setPositiveButton("Trocar",(d,w)->run.run("rotate","Trocando…")).show());
   paint.run();status.setVisibility(View.GONE);run.run("get","Carregando…");
  }
 }

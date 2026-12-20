@@ -1,0 +1,5 @@
+Caverna dos CLTs 1.1.0
+
+- Novo idioma: inglês. Escolha em Configurações > Aparência > Idioma ou na tela de login.
+- As descrições dos jogos continuam em português.
+- Bandeja do sistema e notificações também seguem o idioma escolhido.

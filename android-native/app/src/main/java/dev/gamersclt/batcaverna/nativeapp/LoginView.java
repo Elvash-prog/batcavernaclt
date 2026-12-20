@@ -70,6 +70,9 @@ public final class LoginView extends FrameLayout {
         if(!registration){LinearLayout links=new LinearLayout(getContext());links.setGravity(Gravity.CENTER);form.addView(links,params(-1,-2,0,0,0,0));
             TextView recovery=link("Esqueci minha senha");links.addView(recovery,new LinearLayout.LayoutParams(0,dp(48),1));recovery.setOnClickListener(v->{if(!busy)recovery();});
             TextView confirmEmail=link("Confirmar cadastro");links.addView(confirmEmail,new LinearLayout.LayoutParams(0,dp(48),1));confirmEmail.setOnClickListener(v->{if(!busy)AuthCodeSheet.show(getContext(),"",false);});}
+        TextView language=link(I18n.english(getContext())?"🌐  Português":"🌐  English");I18n.skip(language);language.setTag("login-language");
+        language.setContentDescription(I18n.english(getContext())?"Mudar idioma para português":"Switch language to English");form.addView(language,params(-1,48,0,4,0,0));
+        language.setOnClickListener(v->{if(busy)return;I18n.set(getContext(),!I18n.english(getContext()));if(getContext() instanceof android.app.Activity)((android.app.Activity)getContext()).recreate();});
         password.setImeOptions(registration?android.view.inputmethod.EditorInfo.IME_ACTION_NEXT:android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         (registration?confirmation:password).setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_DONE){submit();return true;}return false;});
     }

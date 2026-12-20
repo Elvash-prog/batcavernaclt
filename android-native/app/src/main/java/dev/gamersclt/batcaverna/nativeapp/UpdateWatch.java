@@ -41,9 +41,10 @@ public final class UpdateWatch extends JobService {
  static long version(String name){try{String[] parts=name.split("\\.");if(parts.length!=3)return -1;long n=0;for(String part:parts){int v=Integer.parseInt(part);if(v<0||v>1000000)return -1;n=(n<<20)+v;}return n;}catch(RuntimeException e){return -1;}}
 
  /** Maior versão android-vX.Y.Z publicada (sem rascunhos nem pré-lançamentos), ou null. */
- static String latest(JSONArray releases){
-  String best=null;long bestValue=-1;
-  for(int i=0;i<releases.length();i++){JSONObject r=releases.optJSONObject(i);if(r==null||r.optBoolean("draft")||r.optBoolean("prerelease"))continue;String tag=r.optString("tag_name");if(!tag.startsWith("android-v"))continue;String name=tag.substring(9);long v=version(name);if(v>bestValue){bestValue=v;best=name;}}
+ static String latest(JSONArray releases){JSONObject r=latestRelease(releases);return r==null?null:r.optString("tag_name").substring(9);}
+ static JSONObject latestRelease(JSONArray releases){
+  JSONObject best=null;long bestValue=-1;
+  for(int i=0;i<releases.length();i++){JSONObject r=releases.optJSONObject(i);if(r==null||r.optBoolean("draft")||r.optBoolean("prerelease"))continue;String tag=r.optString("tag_name");if(!tag.startsWith("android-v"))continue;long v=UpdatePolicy.rank(r);if(v>bestValue){bestValue=v;best=r;}}
   return best;
  }
 
@@ -59,9 +60,10 @@ public final class UpdateWatch extends JobService {
   OkHttpClient http=new OkHttpClient.Builder().connectTimeout(20,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).build();
   String latest;
   try(Response r=http.newCall(new Request.Builder().url(API).header("Accept","application/vnd.github+json").build()).execute()){
-   if(!r.isSuccessful()||r.body()==null)return;latest=latest(new JSONArray(r.body().string()));
+   if(!r.isSuccessful()||r.body()==null)return;JSONObject release=latestRelease(new JSONArray(r.body().string()));
+   if(release==null||UpdatePolicy.rank(release)<=UpdatePolicy.installed(BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE))return;
+   latest=release.optString("tag_name").substring(9);
   }
-  if(latest==null||version(latest)<=version(BuildConfig.VERSION_NAME))return;
   SharedPreferences prefs=SessionPreferences.get(c);
   if(latest.equals(prefs.getString("update_notified",""))) return;
   if(notify(c,latest))prefs.edit().putString("update_notified",latest).apply();
@@ -75,7 +77,7 @@ public final class UpdateWatch extends JobService {
   PendingIntent action=PendingIntent.getActivity(c,JOB_ID,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   String text="A versão "+version+" já está disponível. Toque para abrir o app e atualizar.";
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"updates"):new Notification.Builder(c);
-  b.setSmallIcon(R.drawable.ic_notification).setContentTitle("Nova versão da Caverna dos CLTs").setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(action).setAutoCancel(true);
+  b.setSmallIcon(R.drawable.ic_notification).setContentTitle(I18n.t(c,"Nova versão da Caverna dos CLTs")).setContentText(I18n.t(c,text)).setStyle(new Notification.BigTextStyle().bigText(I18n.t(c,text))).setContentIntent(action).setAutoCancel(true);
   manager.notify(JOB_ID,b.build());return true;
  }
 }

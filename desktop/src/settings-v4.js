@@ -51,7 +51,16 @@
   if(tab==='notifications')await categories(panel);
   if(tab==='privacy'){publicLink(panel);void window.BatSafety?.blockedRow(panel);void window.BatSafety?.adminRow(panel);}
   if(tab==='app')widgetRow(panel);
+  if(tab==='appearance')languageRow(panel);
   return panel;
+ }
+ // Idioma da interface (Neste PC). Descrições dos jogos continuam em português.
+ function languageRow(panel){
+  const row=document.createElement('div');row.className='settings-row settings-v4-language';
+  const lang=window.batI18n?.lang==='en'?'en':'pt';
+  row.innerHTML=`<div><strong>Idioma <span class="settings-v4-scope pc">Neste PC</span></strong><small>O app reinicia para aplicar. As descrições dos jogos continuam em português.</small></div><select data-language aria-label="Idioma" data-i18n-skip><option value="pt"${lang==='pt'?' selected':''}>Português (Brasil)</option><option value="en"${lang==='en'?' selected':''}>English</option></select>`;
+  panel.prepend(row);
+  row.querySelector('[data-language]').addEventListener('change',e=>window.batI18n?.set(e.target.value));
  }
  // Widget da área de trabalho (Neste PC): janelinha sempre visível com o jogo atual e a meta do ano.
  function widgetRow(panel){
@@ -80,14 +89,14 @@
  function badges(panel){
   for(const title of panel.querySelectorAll('.settings-row strong:first-child, h3')){
    if(title.closest('.settings-v4-head')||title.querySelector('.settings-v4-scope'))continue;
-   const text=title.textContent.trim();let scope='';
+   const text=window.batI18n.ptText(title).trim();let scope='';
    if(PC.test(text))scope='pc';else if(ACCOUNT.test(text))scope='conta';
    if(!scope)continue;const badge=document.createElement('span');badge.className='settings-v4-scope '+scope;badge.textContent=scope==='pc'?'Neste PC':'Na conta';title.append(' ',badge);
   }
  }
  async function categories(panel){
   // A antiga tela "Preferências por categoria" vira interruptores direto na seção.
-  for(const row of panel.querySelectorAll('.settings-row'))if(/prefer[eê]ncias por categoria/i.test(row.textContent))row.remove();
+  for(const row of panel.querySelectorAll('.settings-row'))if(/prefer[eê]ncias por categoria/i.test(window.batI18n.ptText(row)))row.remove();
   const box=document.createElement('div');box.className='settings-v4-categories';box.innerHTML='<div class="settings-v4-cat-head"><strong>Por categoria <span class="settings-v4-scope conta">Na conta</span></strong><small>Salva sozinho e vale no PC e no celular.</small></div><div class="settings-v4-cat-grid" role="group" aria-label="Notificações por categoria"></div><p class="settings-v4-cat-status muted" role="status"></p>';
   panel.append(box);const grid=box.querySelector('.settings-v4-cat-grid'),status=box.querySelector('[role=status]');
   let prefs={};try{const rows=await features('preferences');prefs=rows?.[0]||{};}catch{status.textContent='Não foi possível carregar as preferências agora.';}

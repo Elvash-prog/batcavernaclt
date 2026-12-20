@@ -58,7 +58,7 @@ final class LibraryCache {
   String time=String.format(java.util.Locale.ROOT,"%02d:%02d",saved.get(java.util.Calendar.HOUR_OF_DAY),saved.get(java.util.Calendar.MINUTE));
   int days=(int)Math.round((startOfDay(today)-startOfDay(saved))/86_400_000.0);
   if(days<=0)return "hoje às "+time;if(days==1)return "ontem às "+time;
-  return String.format(java.util.Locale.ROOT,"%02d/%02d às %s",saved.get(java.util.Calendar.DAY_OF_MONTH),saved.get(java.util.Calendar.MONTH)+1,time);
+  return String.format(java.util.Locale.ROOT,I18n.english()?"%02d/%02d at %s":"%02d/%02d às %s",saved.get(java.util.Calendar.DAY_OF_MONTH),saved.get(java.util.Calendar.MONTH)+1,time);
  }
  private static long startOfDay(java.util.Calendar c){java.util.Calendar d=(java.util.Calendar)c.clone();d.set(java.util.Calendar.HOUR_OF_DAY,12);d.set(java.util.Calendar.MINUTE,0);d.set(java.util.Calendar.SECOND,0);d.set(java.util.Calendar.MILLISECOND,0);return d.getTimeInMillis();}
  private static String hash(String user){

@@ -85,7 +85,7 @@ final class CollectionBackup {
    a.runOnUiThread(()->{if(fail!=null||parsed==null){enable(all,true);status.setText(fail==null?"Este arquivo não é um backup válido.":fail);return;}
     if(parsed.length()==0){enable(all,true);status.setText("Nenhum título encontrado no arquivo.");return;}
     int games=0;for(int i=0;i<parsed.length();i++)if("jogos".equals(parsed.optJSONObject(i).optString("categoria")))games++;
-    new AlertDialog.Builder(a).setTitle("Restaurar "+parsed.length()+" títulos?").setMessage(games+" jogos e "+(parsed.length()-games)+" filmes, séries e animes.\n\nSó entram os que ainda não estão na sua coleção. Nada será apagado ou alterado.")
+    new I18n.Alert(a).setTitle("Restaurar "+parsed.length()+" títulos?").setMessage(games+" jogos e "+(parsed.length()-games)+" filmes, séries e animes.\n\nSó entram os que ainda não estão na sua coleção. Nada será apagado ou alterado.")
      .setNegativeButton("Cancelar",(d,w)->{enable(all,true);status.setText("Restauração cancelada.");}).setOnCancelListener(d->{enable(all,true);status.setText("Restauração cancelada.");})
      .setPositiveButton("Restaurar",(d,w)->batch(a,parsed,0,new int[3],status,all)).show();});}).start();
  }

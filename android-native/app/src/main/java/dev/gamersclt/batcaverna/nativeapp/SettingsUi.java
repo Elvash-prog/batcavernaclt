@@ -20,7 +20,7 @@ final class SettingsUi {
  }
  /** Cartão arrondado com divisórias entre as linhas; {@code title} aparece acima, em versalete. */
  static LinearLayout card(Context c,LinearLayout panel,String title){
-  if(title!=null&&!title.isEmpty()){TextView t=new TextView(c);t.setText(title.toUpperCase(new java.util.Locale("pt","BR")));t.setTextSize(11);t.setLetterSpacing(.12f);t.setTypeface(null,Typeface.BOLD);t.setPadding(dp(c,4),dp(c,18),0,dp(c,8));t.setTextColor(NativeTheme.textColor(c,NativeTheme.accent(c)));panel.addView(t);}
+  if(title!=null&&!title.isEmpty()){TextView t=new TextView(c);t.setText(title.toUpperCase(I18n.locale()));t.setTextSize(11);t.setLetterSpacing(.12f);t.setTypeface(null,Typeface.BOLD);t.setPadding(dp(c,4),dp(c,18),0,dp(c,8));t.setTextColor(NativeTheme.textColor(c,NativeTheme.accent(c)));panel.addView(t);}
   LinearLayout box=new LinearLayout(c);box.setOrientation(LinearLayout.VERTICAL);
   GradientDrawable bg=new GradientDrawable();bg.setColor(NativeTheme.panel(c));bg.setCornerRadius(dp(c,20));bg.setStroke(dp(c,1),NativeTheme.border(c));box.setBackground(bg);box.setClipToOutline(true);
   GradientDrawable line=new GradientDrawable();line.setColor(NativeTheme.border(c));line.setSize(1,Math.max(1,dp(c,1)/2));box.setDividerDrawable(line);box.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);box.setDividerPadding(dp(c,14));

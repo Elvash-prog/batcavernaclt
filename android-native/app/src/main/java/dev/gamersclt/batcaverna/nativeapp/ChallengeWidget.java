@@ -28,7 +28,7 @@ public final class ChallengeWidget extends AppWidgetProvider {
   if(ch==null){l.title="Nenhum desafio ativo";l.status="";l.footer="Desafie um amigo pelo perfil dele no app.";return l;}
   FriendChallenges.Display d=FriendChallenges.describe(ch,now);l.empty=false;l.friend=d.friend;l.title=d.title.isEmpty()?"Desafio com "+d.friend:d.title;l.status=d.status;
   l.me=d.me;l.them=d.them;l.mePct=d.mePct;l.themPct=d.themPct;l.scored=d.scored;
-  String st=ch.optString("status");l.label="active".equals(st)?"DESAFIO · VS "+d.friend.toUpperCase(new java.util.Locale("pt","BR")):"pending".equals(st)?"DESAFIO PENDENTE":"DESAFIO ENCERRADO";
+  String st=ch.optString("status");l.label="active".equals(st)?"DESAFIO · VS "+d.friend.toUpperCase(I18n.locale()):"pending".equals(st)?"DESAFIO PENDENTE":"DESAFIO ENCERRADO";
   int active=0;for(int i=0;i<list.length();i++){JSONObject x=list.optJSONObject(i);if(x!=null&&"active".equals(x.optString("status")))active++;}
   if("pending".equals(st))l.footer="opponent".equals(ch.optString("role"))?"Toque para aceitar ou recusar":"Esperando a resposta";
   else if(active>1)l.footer="+"+(active-1)+(active==2?" desafio ativo":" desafios ativos");
@@ -66,11 +66,11 @@ public final class ChallengeWidget extends AppWidgetProvider {
   WidgetTheme.Colors k=WidgetTheme.colors(c);
    RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_challenge);int[] size=WidgetArt.size(c,id,320,170);
    v.setImageViewBitmap(R.id.widget_bg_image,WidgetArt.themed(c,size[0],size[1],k));
-   v.setTextViewText(R.id.widget_label,l.label);SocialWidgets.text(v,R.id.widget_hours,l.status);v.setTextViewText(R.id.widget_title,l.title);
+   v.setTextViewText(R.id.widget_label,I18n.t(l.label));SocialWidgets.text(v,R.id.widget_hours,l.status);v.setTextViewText(R.id.widget_title,I18n.t(l.title));
    v.setViewVisibility(R.id.widget_versus,l.empty||!l.scored?View.GONE:View.VISIBLE);
    if(!l.empty&&l.scored){
-    v.setTextViewText(R.id.widget_me_score,l.me);v.setProgressBar(R.id.widget_meter,100,Math.max(3,l.mePct),false);
-    v.setTextViewText(R.id.widget_them_name,l.friend);v.setTextViewText(R.id.widget_them_score,l.them);v.setProgressBar(R.id.widget_them_meter,100,Math.max(3,l.themPct),false);
+    v.setTextViewText(R.id.widget_me_score,I18n.t(l.me));v.setProgressBar(R.id.widget_meter,100,Math.max(3,l.mePct),false);
+    v.setTextViewText(R.id.widget_them_name,I18n.t(l.friend));v.setTextViewText(R.id.widget_them_score,I18n.t(l.them));v.setProgressBar(R.id.widget_them_meter,100,Math.max(3,l.themPct),false);
    }
    SocialWidgets.text(v,R.id.widget_extra,l.footer);
    WidgetTheme.apply(k,v,new int[]{R.id.widget_label},new int[]{R.id.widget_title,R.id.widget_me_score,R.id.widget_them_score},new int[]{R.id.widget_me_name,R.id.widget_them_name},new int[]{R.id.widget_hours,R.id.widget_extra},new int[0],R.id.widget_meter);

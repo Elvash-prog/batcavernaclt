@@ -9,8 +9,8 @@ final class StatisticsData {
  int completion(){return total==0?-1:(int)Math.min(100,Math.round(finished*100d/total));}
  static double number(Object value){try{double n=value instanceof Number?((Number)value).doubleValue():Double.parseDouble(String.valueOf(value));return !Double.isNaN(n)&&!Double.isInfinite(n)&&n>0?n:0;}catch(Exception ignored){return 0;}}
  private static int count(Object value){return (int)Math.min(Integer.MAX_VALUE,Math.floor(number(value)));}
- static String integer(long value){return java.text.NumberFormat.getIntegerInstance(new Locale("pt","BR")).format(value);}
- static String hours(double value){java.text.NumberFormat f=java.text.NumberFormat.getNumberInstance(new Locale("pt","BR"));f.setMaximumFractionDigits(1);return f.format(value)+"h";}
+ static String integer(long value){return java.text.NumberFormat.getIntegerInstance(I18n.locale()).format(value);}
+ static String hours(double value){java.text.NumberFormat f=java.text.NumberFormat.getNumberInstance(I18n.locale());f.setMaximumFractionDigits(1);return f.format(value)+"h";}
  static final class Month {
   final String key;final int games,media;
   Month(String key,int games,int media){this.key=key;this.games=games;this.media=media;}

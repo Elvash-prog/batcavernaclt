@@ -29,12 +29,12 @@ final class RulesGate {
    if(r!=null&&r.optBoolean("accepted")){SessionPreferences.get(a).edit().putBoolean(key(user),true).apply();return;}show(a,user);});}
 
  static void show(Activity a,String user){if(showing)return;showing=true;
-  AlertDialog d=new AlertDialog.Builder(a).setTitle("Regras da comunidade").setMessage(SUMMARY).setCancelable(false)
+  AlertDialog d=new I18n.Alert(a).setTitle("Regras da comunidade").setMessage(SUMMARY).setCancelable(false)
    .setPositiveButton("Li e aceito",null).setNeutralButton("Ler completas",null).setNegativeButton("Sair da conta",(x,w)->{showing=false;if(a instanceof MainActivity)((MainActivity)a).logout();}).create();
   d.setOnShowListener(x->{
    d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(URL)));}catch(Exception ignored){}});
    d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{v.setEnabled(false);new AccountRepository(a).rules("accept",(rows,error)->{
-    if(error!=null){v.setEnabled(true);android.widget.Toast.makeText(a,error,android.widget.Toast.LENGTH_LONG).show();return;}
+    if(error!=null){v.setEnabled(true);I18n.toast(a,error,android.widget.Toast.LENGTH_LONG).show();return;}
     SessionPreferences.get(a).edit().putBoolean(key(user),true).apply();showing=false;d.dismiss();});});});
   d.show();}
 }

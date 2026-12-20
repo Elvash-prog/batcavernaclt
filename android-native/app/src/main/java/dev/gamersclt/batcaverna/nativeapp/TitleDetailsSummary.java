@@ -26,7 +26,7 @@ final class TitleDetailsSummary {
   metric(c,grid,"nota","Sua avaliação",rating.isEmpty()?"Sem avaliação":rating,edit);
   double earned=item.isNull("conquistas")?Double.NaN:item.optDouble("conquistas",Double.NaN);
   if(!media&&Double.isFinite(earned)&&earned>=0&&earned<=100){
-   String label="Conquistas concluídas · "+java.text.NumberFormat.getNumberInstance(new java.util.Locale("pt","BR")).format(earned)+"%";
+   String label="Conquistas concluídas · "+java.text.NumberFormat.getNumberInstance(I18n.locale()).format(earned)+"%";
    TextView achievement=NativeSheet.text(c,label,12,0xffbfc8d5);achievement.setPadding(0,NativeSheet.dp(c,12),0,NativeSheet.dp(c,8));root.addView(achievement);
    ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setTag("title-achievements");bar.setMax(10000);bar.setProgress((int)Math.round(earned*100));
    bar.setProgressTintList(ColorStateList.valueOf(NativeTheme.accent(c)));bar.setProgressBackgroundTintList(ColorStateList.valueOf(NativeTheme.soft(c)));bar.setContentDescription(label);
@@ -57,7 +57,7 @@ final class TitleDetailsSummary {
   if(edit!=null){
    card.addView(new View(c),new LinearLayout.LayoutParams(1,0,1));
    TextView action=NativeSheet.text(c,"Editar ↗",12,NativeTheme.accent(c));action.setTag("title-action-"+key);card.addView(action);
-   card.setFocusable(true);card.setContentDescription("Editar "+label.toLowerCase(new java.util.Locale("pt","BR"))+", "+value);card.setOnClickListener(v->edit.open(key));
+   card.setFocusable(true);card.setContentDescription("Editar "+label.toLowerCase(I18n.locale())+", "+value);card.setOnClickListener(v->edit.open(key));
   }else card.setContentDescription(label+", "+value);
  }
 }

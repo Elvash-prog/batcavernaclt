@@ -50,15 +50,15 @@ final class AppUpdater {
  private static void post(Activity a,Runnable r){UI.post(()->{if(!a.isFinishing()&&!a.isDestroyed())r.run();});}
  private static JSONObject json(String url)throws Exception{try(Response r=HTTP.newCall(new Request.Builder().url(url).header("Accept","application/vnd.github+json").build()).execute()){if(!r.isSuccessful()||r.body()==null)throw new IOException("Não foi possível consultar as versões (HTTP "+r.code()+").");return new JSONObject(r.body().string());}}
  static void check(Activity a,boolean quiet){
-  if(DOWNLOAD.isRunning()){if(!quiet)Toast.makeText(a,"Uma atualização já está sendo baixada. Aguarde a conclusão.",Toast.LENGTH_LONG).show();return;}
+  if(DOWNLOAD.isRunning()){if(!quiet)I18n.toast(a,"Uma atualização já está sendo baixada. Aguarde a conclusão.",Toast.LENGTH_LONG).show();return;}
   if(checking)return;checking=true;
-  if(!quiet)Toast.makeText(a,"Verificando atualizações…",Toast.LENGTH_SHORT).show();
+  if(!quiet)I18n.toast(a,"Verificando atualizações…",Toast.LENGTH_SHORT).show();
   new Thread(()->{try{
    JSONObject best=null;
    try(Response r=HTTP.newCall(new Request.Builder().url(API).build()).execute()){
     if(!r.isSuccessful()||r.body()==null)throw new IOException("Não foi possível consultar as atualizações. Tente novamente.");
     JSONArray releases=new JSONArray(r.body().string());
-    java.util.List<JSONObject> ordered=new java.util.ArrayList<>();for(int i=0;i<releases.length();i++){JSONObject candidate=releases.getJSONObject(i);if(!candidate.optBoolean("draft")&&!candidate.optBoolean("prerelease")&&releaseVersion(candidate)>=0)ordered.add(candidate);}java.util.Collections.sort(ordered,(a1,b1)->Long.compare(releaseVersion(b1),releaseVersion(a1)));
+    java.util.List<JSONObject> ordered=new java.util.ArrayList<>();for(int i=0;i<releases.length();i++){JSONObject candidate=releases.getJSONObject(i);if(!candidate.optBoolean("draft")&&!candidate.optBoolean("prerelease")&&releaseVersion(candidate)>=0)ordered.add(candidate);}java.util.Collections.sort(ordered,(a1,b1)->Long.compare(UpdatePolicy.rank(b1),UpdatePolicy.rank(a1)));
     releasesLoop: for(int i=0;i<Math.min(5,ordered.size());i++){JSONObject release=ordered.get(i);if(release.optBoolean("draft")||release.optBoolean("prerelease")||!release.optString("tag_name").startsWith("android-v"))continue;
      JSONArray assets=release.optJSONArray("assets");if(assets==null)continue;
      for(int j=0;j<assets.length();j++){JSONObject asset=assets.getJSONObject(j);if(!asset.optString("name").equals("android-update.json"))continue;
@@ -68,15 +68,15 @@ final class AppUpdater {
      }
     }
    }
-   SessionPreferences.get(a).edit().putLong("update_checked",System.currentTimeMillis()).apply();JSONObject available=best;boolean changed=available!=null&&(availableUpdate==null||availableUpdate.optInt("versionCode")!=available.optInt("versionCode"));availableUpdate=available;checking=false;post(a,()->{attach(a);if(available!=null&&(!quiet||changed))offer(a,available);else if(!quiet)Toast.makeText(a,"Seu aplicativo está atualizado.",Toast.LENGTH_LONG).show();});
-  }catch(Exception e){checking=false;post(a,()->{if(!quiet)Toast.makeText(a,"Não foi possível verificar atualizações. Confira a conexão e tente novamente.",Toast.LENGTH_LONG).show();});}},"app-update-check").start();
+   SessionPreferences.get(a).edit().putLong("update_checked",System.currentTimeMillis()).apply();JSONObject available=best;boolean changed=available!=null&&(availableUpdate==null||availableUpdate.optInt("versionCode")!=available.optInt("versionCode"));availableUpdate=available;checking=false;post(a,()->{attach(a);if(available!=null&&(!quiet||changed))offer(a,available);else if(!quiet)I18n.toast(a,"Seu aplicativo está atualizado.",Toast.LENGTH_LONG).show();});
+  }catch(Exception e){checking=false;post(a,()->{if(!quiet)I18n.toast(a,"Não foi possível verificar atualizações. Confira a conexão e tente novamente.",Toast.LENGTH_LONG).show();});}},"app-update-check").start();
  }
  private static void offer(Activity a,JSONObject m){NativeSheet s=new NativeSheet(a,"Nova versão disponível");s.body.addView(NativeSheet.text(a,"Caverna dos CLTs "+m.optString("versionName"),22,0xfff3eafa));s.body.addView(NativeSheet.text(a,m.optString("notes","Melhorias e correções do aplicativo."),14,0xffb4a7c4));Button b=button(a,"Baixar e atualizar");s.body.addView(b);b.setOnClickListener(v->{s.dialog.dismiss();download(a,m);});s.show();}
  private static void download(Activity a,JSONObject m){download(a,m,HTTP);}
  static void download(Activity a,JSONObject m,OkHttpClient http){
   if(a.isFinishing()||a.isDestroyed())return;
   if(!DOWNLOAD.begin()){
-   Toast.makeText(a,"Uma atualização já está sendo baixada. Aguarde a conclusão.",Toast.LENGTH_LONG).show();return;
+   I18n.toast(a,"Uma atualização já está sendo baixada. Aguarde a conclusão.",Toast.LENGTH_LONG).show();return;
   }
   NativeSheet s=new NativeSheet(a,"Atualizanda Caverna dos CLTs");
   s.body.addView(NativeSheet.text(a,"Versão "+m.optString("versionName"),18,0xfff3eafa));
