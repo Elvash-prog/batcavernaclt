@@ -1,0 +1,4 @@
+BatCaverna 2.3.19
+
+- Central de denúncias (só para a equipe): em Configurações › Privacidade, veja tudo o que foi denunciado, com o motivo, o trecho do conteúdo e quantas denúncias a pessoa já recebeu. Dá para remover o conteúdo (o autor recebe um aviso), bloquear a pessoa, marcar como analisada ou descartar.
+- Tocar no aviso de denúncia na central de notificações abre a Central de denúncias.

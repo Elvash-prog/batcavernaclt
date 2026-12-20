@@ -44,6 +44,7 @@ final class SettingsSheet {
   if(tab==3){SettingsUi.header(c,panel,"Privacidade","Bloqueios, link público e uma cópia de segurança da sua coleção.");
    LinearLayout safety=SettingsUi.card(c,panel,"Segurança");
    SettingsUi.row(c,safety,"🚫","Usuários bloqueados","Quem não pode falar com você nem ver suas atividades.",null,false,()->blocked(c));
+   ReportCenter.addRowIfAdmin(c,safety);
    PublicLinkCard.addTo(c,panel);
    LinearLayout backup=SettingsUi.card(c,panel,null);CollectionBackup.addTo(c,SettingsUi.content(c,backup));}
   if(tab==4){SettingsUi.header(c,panel,"Diagnóstico","Relatório técnico sem senhas, tokens, conversas ou dados da biblioteca.");
