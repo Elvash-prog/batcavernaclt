@@ -20,7 +20,7 @@ public class CollectionBackupTest {
   assertEquals("Anime",back.getJSONObject(1).getString("tipo"));
  }
  @Test public void jsonBackupAndValidation()throws Exception{
-  JSONObject data=new JSONObject(CollectionBackup.toJson(items(),"2026-12-13T00:00:00Z"));assertEquals("Caverna dos CLTs",data.getString("app"));assertFalse(data.getJSONArray("items").getJSONObject(0).has("id"));
+  JSONObject data=new JSONObject(CollectionBackup.toJson(items(),"2026-12-13T00:00:00Z"));assertEquals("BatCaverna",data.getString("app"));assertFalse(data.getJSONArray("items").getJSONObject(0).has("id"));
   JSONArray back=CollectionBackup.parse(data.toString(),"b.json");assertEquals("1145360",back.getJSONObject(0).getString("steam_appid"));
   assertEquals(1,CollectionBackup.parse("[{\"categoria\":\"livros\",\"nome\":\"X\"},{\"categoria\":\"Jogos\",\"nome\":\"Y\"}]","x.json").length());
   try{CollectionBackup.parse("{\"x\":1}","b.json");fail();}catch(IOException e){assertTrue(e.getMessage().contains("não é um backup"));}
