@@ -38,13 +38,14 @@ public final class UpdateWatch extends JobService {
   try{js.schedule(b.build());}catch(RuntimeException ignored){}
  }
 
- static long version(String name){try{String[] parts=name.split("\\.");if(parts.length!=3)return -1;long n=0;for(String part:parts){int v=Integer.parseInt(part);if(v<0||v>1000000)return -1;n=(n<<20)+v;}return n;}catch(RuntimeException e){return -1;}}
+  static long version(String name){return UpdatePolicy.version(name);}
 
  /** Maior versão android-vX.Y.Z publicada (sem rascunhos nem pré-lançamentos), ou null. */
  static String latest(JSONArray releases){JSONObject r=latestRelease(releases);return r==null?null:r.optString("tag_name").substring(9);}
+ static long rank(JSONObject release){return UpdatePolicy.rank(release.optString("tag_name"),release.optString("published_at",release.optString("created_at","")),true);}
  static JSONObject latestRelease(JSONArray releases){
   JSONObject best=null;long bestValue=-1;
-  for(int i=0;i<releases.length();i++){JSONObject r=releases.optJSONObject(i);if(r==null||r.optBoolean("draft")||r.optBoolean("prerelease"))continue;String tag=r.optString("tag_name");if(!tag.startsWith("android-v"))continue;long v=UpdatePolicy.rank(r);if(v>bestValue){bestValue=v;best=r;}}
+  for(int i=0;i<releases.length();i++){JSONObject r=releases.optJSONObject(i);if(r==null||r.optBoolean("draft")||r.optBoolean("prerelease"))continue;String tag=r.optString("tag_name");if(!tag.startsWith("android-v"))continue;long v=rank(r);if(v>bestValue){bestValue=v;best=r;}}
   return best;
  }
 
@@ -61,7 +62,7 @@ public final class UpdateWatch extends JobService {
   String latest;
   try(Response r=http.newCall(new Request.Builder().url(API).header("Accept","application/vnd.github+json").build()).execute()){
    if(!r.isSuccessful()||r.body()==null)return;JSONObject release=latestRelease(new JSONArray(r.body().string()));
-   if(release==null||UpdatePolicy.rank(release)<=UpdatePolicy.installed(BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE))return;
+   if(release==null||rank(release)<=UpdatePolicy.installed(BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE))return;
    latest=release.optString("tag_name").substring(9);
   }
   SharedPreferences prefs=SessionPreferences.get(c);

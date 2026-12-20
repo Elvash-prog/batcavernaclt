@@ -26,9 +26,9 @@ public class UpdateWatchTest {
    .put(new JSONObject().put("tag_name","android-v2.3.17").put("published_at","2026-12-10T10:00:00Z"))
    .put(new JSONObject().put("tag_name","android-v1.7.61").put("published_at","2025-06-01T10:00:00Z"));
   assertEquals("1.1.0",UpdateWatch.latest(r));
-  assertTrue(UpdatePolicy.rank(r.getJSONObject(1))>UpdatePolicy.installed("2.3.17",183));
-  assertEquals(UpdatePolicy.rank(r.getJSONObject(1)),UpdatePolicy.installed("1.0.0",183));
-  assertTrue(UpdatePolicy.rank(r.getJSONObject(2))<UpdatePolicy.installed("1.0.0",183));
-  assertTrue(UpdatePolicy.rank(r.getJSONObject(3))<UpdatePolicy.rank(r.getJSONObject(2)));
+  assertTrue(UpdateWatch.rank(r.getJSONObject(1))>UpdatePolicy.installed("2.3.17",183));
+  assertEquals(UpdateWatch.rank(r.getJSONObject(1)),UpdatePolicy.installed("1.0.0",183));
+  assertTrue(UpdateWatch.rank(r.getJSONObject(2))<UpdatePolicy.installed("1.0.0",183));
+  assertTrue(UpdateWatch.rank(r.getJSONObject(3))<UpdateWatch.rank(r.getJSONObject(2)));
  }
 }
