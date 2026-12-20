@@ -46,7 +46,9 @@ const bridge=`
       if(c==='cover_image'){const game=presentation.games.find(g=>(p.url||'').includes('/apps/'+g.steam_appid+'/'));return (game?presentation.assets[game.capa]:presentation.assets[p.url])||((p.url||'').includes('banner')||(p.url||'').includes('background')?presentation.wallpaper:presentation.fallback);}
       if(c==='media_url')return presentation.wallpaper;
       if(c==='notifications')return [];
-      if(c==='catalog'&&p.input?.provider==='igdb')return {results:presentation.games.map(g=>({id:g.steam_appid,name:g.nome,background_image:g.capa,cover_image:g.capa,genres:g.generos.split(' • ').map(name=>({name}))}))};
+      if(c==='catalog'&&p.input?.provider==='igdb'&&p.input.id){const g=presentation.games.find(x=>x.steam_appid==p.input.id)||presentation.games[0];return {id:g.steam_appid,name:g.nome,description_raw:'Exemplo de descrição: o catálogo traz a sinopse, o estúdio, as plataformas e a data de lançamento de cada título, para você decidir o que jogar a seguir.',developers:[{name:'Estúdio independente'}],genres:g.generos.split(' • ').map(name=>({name})),released:String(g.ano||2020),background_image:g.capa,cover_image:g.capa,platforms:[{name:'PC (Microsoft Windows)'}]};}
+      if(c==='catalog'&&p.input?.provider==='igdb'){const q=String(p.input.query||'').toLowerCase();const hit=presentation.games.filter(g=>!q||g.nome.toLowerCase().includes(q.split(' ')[0]));const extra=q.includes('hollow')?[{nome:'Hollow Knight: Silksong',ano:2025,capa:hit[0]?.capa,steam_appid:1030300}]:[];return {results:[...hit,...extra].map(g=>({id:g.steam_appid,name:g.nome,released:String(g.ano||2017),background_image:g.capa,cover_image:g.capa,platforms:[{name:'PC (Microsoft Windows)'},{name:'Nintendo Switch'},{name:'PlayStation 4'}],genres:String(g.generos||'Aventura').split(' • ').map(name=>({name}))}))};}
+      if(c==='community'&&p.input?.op==='steam_details'){const g=presentation.games.find(x=>x.steam_appid==p.input.appid)||presentation.games[0];return {nome:g.nome,steam_appid:g.steam_appid,generos:g.generos.split(' • ').map(description=>({description})),descricao:'Exemplo de descrição: o catálogo traz a sinopse, a data de lançamento, o estúdio e as plataformas de cada título, para você decidir o que jogar a seguir.',platforms:{windows:true},desenvolvedores:['Estúdio independente'],lancamento:String(g.ano||2020)};}
       return originalInvoke(c,p);
     };
 `;
@@ -64,6 +66,17 @@ const captures=`
   await page.locator('[data-view="library"]').first().click();
   await page.locator('#libraryGroups').waitFor();await stable();
   await page.screenshot({path:'preview/apresentacao-biblioteca.png',animations:'disabled'});
+  await page.locator('#libraryGroups [data-detail]').first().click();
+  await page.locator('.reference-detail').waitFor();await stable();
+  await page.screenshot({path:'preview/apresentacao-detalhes.png',animations:'disabled'});
+  await page.locator('.reference-detail [data-close]').first().click();
+  await page.locator('#addItem').click();
+  await page.locator('#catalogQuery').fill('Hollow Knight');
+  await page.locator('#catalogSearch').click();
+  await page.locator('#catalogResults [data-result]').first().waitFor();await stable();
+  await page.screenshot({path:'preview/apresentacao-adicionar.png',animations:'disabled'});
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>document.querySelectorAll('.editor-overlay').forEach(o=>o.remove()));
   await page.locator('#mainNav [data-view="settings"]').click();
   await page.locator('[data-settings-tab="appearance"]').click();await stable();
   await page.screenshot({path:'preview/apresentacao-personalizacao.png',animations:'disabled'});
