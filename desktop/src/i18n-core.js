@@ -24,6 +24,8 @@ export function createTranslator(table){
  }
  function core(text,depth,whole=false){
   const hit=word(text);if(hit!==undefined)return hit;
+  // Rótulo em MAIÚSCULAS ("PLATAFORMA"): procura "Plataforma"/"plataforma" e devolve em maiúsculas.
+  if(text.length>2&&text===text.toUpperCase()&&text!==text.toLowerCase()){const low=text.toLowerCase();const up=word(low.charAt(0).toUpperCase()+low.slice(1))??word(low);if(up!==undefined)return up.toUpperCase()}
   if(depth>2||whole)return null;
   for(const p of patterns){
    if(p.hint&&!text.includes(p.hint))continue;

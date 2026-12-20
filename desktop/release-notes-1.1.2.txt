@@ -1,0 +1,2 @@
+- Mais telas traduzidas para o inglês: detalhes do jogo, perfil, clube do mês, social, estatísticas e conquistas.
+- Números e porcentagens no formato do idioma escolhido.

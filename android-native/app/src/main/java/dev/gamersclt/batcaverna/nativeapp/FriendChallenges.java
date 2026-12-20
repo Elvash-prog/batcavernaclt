@@ -19,7 +19,7 @@ final class FriendChallenges {
  /** Resumo de um desafio para exibição (mesmo texto do Windows). */
  static final class Display {String friend,title,status,me,them;int mePct,themPct;boolean scored;List<String> actions=new ArrayList<>();}
  private static double num(JSONObject o,String k){if(o==null||o.isNull(k))return 0;double v=o.optDouble(k,0);return Double.isNaN(v)||Double.isInfinite(v)?0:v;}
- static String score(double v,String kind){if("hours".equals(kind)){double r=Math.round(v*10)/10.0;return (r==Math.floor(r)?String.valueOf((long)r):String.valueOf(r).replace('.',','))+" h";}return String.valueOf(Math.round(v));}
+ static String score(double v,String kind){if("hours".equals(kind)){double r=Math.round(v*10)/10.0;return (r==Math.floor(r)?String.valueOf((long)r):String.valueOf(r).replace('.',I18n.english()?'.':','))+" h";}return String.valueOf(Math.round(v));}
  /** Dias (ou horas) que faltam até o fim do prazo. */
  static String timeLeft(String ends,long now){
   long t=parse(ends);if(t<=0)return "";long ms=t-now;if(ms<=0)return "Prazo encerrado";long d=(ms+DAY-1)/DAY;if(d>1)return d+" dias restantes";long h=Math.max(1,(ms+3599999L)/3600000L);return h>=24?"1 dia restante":h+" h restantes";
