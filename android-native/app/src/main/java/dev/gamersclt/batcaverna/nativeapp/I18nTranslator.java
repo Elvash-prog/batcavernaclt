@@ -36,7 +36,7 @@ final class I18nTranslator {
             Matcher o=SLOT.matcher(en);at=0;while(o.find()){r.parts.add(en.substring(at,o.start()));r.parts.add(o.group());at=o.end();}r.parts.add(en.substring(at));
             rules.add(r);
         }
-        rules.sort((a,b)->b.weight-a.weight);
+        java.util.Collections.sort(rules,(a,b)->b.weight-a.weight);
     }
     private String word(String s){String hit=exact.get(s);return hit!=null?hit:exact.get(s.replaceAll("\\s+"," "));}
     private String core(String text,int depth,boolean whole){
