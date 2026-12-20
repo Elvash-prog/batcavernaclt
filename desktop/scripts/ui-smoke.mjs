@@ -1492,6 +1492,7 @@ try {
   assert.match(await page.locator('.club-members span').innerText(),/2 de 30 membros/);
   assert.equal(await page.locator('.club-award').count(),2);
   assert.match(await page.locator('.club-awards').innerText(),/Lidera o mês[\s\S]*Primeiro a zerar/);
+  await page.screenshot({path:'preview/club-month.png',fullPage:true,animations:'disabled'});
   await page.locator('[data-club-open-vote]').click();await page.locator('.clubs-overlay [data-confirm]').click();
   await page.locator('.club-vote h3').waitFor();
   assert.equal(await page.locator('.club-vote h3').innerText(),'Qual será o próximo jogo?');

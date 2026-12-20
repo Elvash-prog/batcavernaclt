@@ -147,7 +147,8 @@ Os textos do Android ficam escritos dentro do próprio código Java; procure a f
 | Detalhes de um título | `TitleDetailsDialog.java`, `TitleDetailsHero.java` |
 | Editar um título | `ItemEditorDialog.java` |
 | Conquistas | `AchievementsView.java` |
-| Amigos, chat e grupos | `FriendsDataView.java`, `ChatHubView.java`, `GroupsView.java`, `FriendProfileSheet.java` |
+| Amigos e conversas | `FriendsDataView.java`, `ChatHubView.java`, `FriendProfileSheet.java` |
+| Clube do mês (votações, ranking, prêmios) | `FriendClubs.java`, `ClubAwardsCard.java`; PC: `clubs.js`, `clubs-model.js`; banco: `clt_clubs`, `clt_club_awards`, `clt_club_month_awards` |
 | Configurações | `SettingsSheet.java`, `SettingsMenu.java`, `PublicLinkCard.java` |
 | Cores dos temas | `NativeTheme.java` (lista `COLORS`) e `ThemeScene.java` (fundo animado) |
 | Comunicação com o servidor | `AccountRepository.java`, `NativeBackend.java`, `SupabaseAuthClient.java` |

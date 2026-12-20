@@ -24,7 +24,7 @@ Conquistas
 Amigos
 - Veja quem está online e o que está jogando.
 - Indique títulos e responda às indicações que receber.
-- Converse, desafie amigos e vote no jogo do clube do mês.
+- Converse, desafie amigos e montem um clube para votar nos jogos do mês, com ranking e prêmios.
 
 Do seu jeito
 - 16 temas, cada um com uma paisagem própria no fundo.
