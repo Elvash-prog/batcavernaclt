@@ -58,8 +58,10 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
  },
  "clubs"=>{
    let action=input["action"].as_str().unwrap_or("");
-   if !matches!(action,"mine"|"invites"|"accept"|"decline"|"cancel_invite"|"create"|"invite"|"leave"|"suggest"|"vote"|"close_vote"|"rename"){return Err("Operação de clube não permitida.".into());}
+   if !matches!(action,"mine"|"invites"|"accept"|"decline"|"cancel_invite"|"create"|"invite"|"leave"|"suggest"|"vote"|"close_vote"|"open_vote"|"cancel_vote"|"rename"|"awards"|"month_awards"){return Err("Operação de clube não permitida.".into());}
    let data=input.get("data").filter(|v|v.is_object()).cloned().unwrap_or_else(||json!({}));
+   if action=="awards"{return rpc(&state.client,"clt_club_awards",json!({"p_user":data.get("user_id").cloned().unwrap_or(Value::Null)}),token).await;}
+   if action=="month_awards"{return rpc(&state.client,"clt_club_month_awards",json!({"p_club":data.get("club_id").cloned().unwrap_or(Value::Null)}),token).await;}
    rpc(&state.client,"clt_clubs",json!({"p_action":action,"p_data":data}),token).await
  },
  "report"=>{

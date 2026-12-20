@@ -67,11 +67,9 @@ export async function testChatFlow(page){
  await page.waitForFunction(()=>document.querySelector('#liveChatText')?.value==='Rascunho A');
  await page.evaluate(()=>{window.holdChatReactions=false;window.pendingChatReactions.splice(0).forEach(done=>done());});
  assert.equal(await page.locator('[data-message="second-only"]').count(),0);
- // Group sends use the same immediate bubble and confirmation identity.
- await page.evaluate(async()=>{window.testGroups=[{id:'flow-group',nome:'Grupo fluido',criado_por:'test'}];window.testGroupMessages=[];await renderChat();});await page.locator('#conversationSearch').fill('');await page.locator('[data-group="flow-group"]').click();await page.locator('#chatProfile strong').filter({hasText:'Grupo fluido'}).waitFor();
- await page.evaluate(()=>window.holdGroupSend=true);await page.locator('#liveChatText').fill('Envio imediato em grupo');await page.locator('#liveMessageForm').evaluate(form=>form.requestSubmit());await page.waitForFunction(()=>window.pendingGroupSends?.length>0);
- const groupId=await page.locator('.message.mine').filter({hasText:'Envio imediato em grupo'}).getAttribute('data-message');assert.match(groupId,/^[a-f0-9-]{36}$/i);assert.match(await page.locator(`[data-message="${groupId}"] time`).innerText(),/Enviando/);
- await page.evaluate(()=>{window.holdGroupSend=false;window.pendingGroupSends.splice(0).forEach(done=>done());});await page.waitForFunction(()=>document.querySelector('#chatDeliveryState')?.dataset.state==='sent');assert.equal(await page.locator(`[data-message="${groupId}"]`).count(),1);
+ // Group chats were removed: the chat list shows no group entries even if the server still has old groups.
+ await page.evaluate(async()=>{window.testGroups=[{id:'flow-group',nome:'Grupo fluido',criado_por:'test'}];await renderChat();});await page.locator('#conversationSearch').fill('');
+ assert.equal(await page.locator('[data-group],[data-create-group]').count(),0);
  // Logout invalidates pending reads before the next account can enter.
  await page.evaluate(()=>{window.holdChatReads.second=true;window.batcavernaChooseChat({id:'second',nome:'Amigo B'});});await page.waitForFunction(()=>window.pendingChatReads.second.length>0);
  await page.evaluate(()=>{showLogin();window.holdChatReads.second=false;window.pendingChatReads.second.splice(0).forEach(done=>done());});

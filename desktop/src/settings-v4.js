@@ -26,7 +26,7 @@
  // Onde cada opção vale: na conta (PC e celular) ou só neste computador.
  const PC=/sair da conta|windows|segundo plano|som de notifica|iniciar (com|minimizado)|reduzir anima|modo compacto|layout|atualiza|diagn[oó]stico|jogos abertos|compartilhar atividade|registrar tempo|execut[aá]ve|interface/i;
  const ACCOUNT=/e-?mail|senha|sua conta|meu perfil|perfil p|^tema|cores|fundo do aplicativo|fonte|conte[uú]do adulto|central de notifica|dados privados|amigos e bloqueios|backup|steam|retroachievements/i;
- const CATEGORIES=[['mensagens','Mensagens e grupos','Conversas privadas e em grupo'],['social','Comunidade','Publicações, reações e comentários'],['amigos_jogos','Jogos dos amigos','Quando um amigo zera ou platina um jogo'],['clube','Clube do mês','Votação e jogo escolhido'],['desafios','Desafios','Convites e resultados entre amigos'],['amizades','Amizades','Convites de amizade e de grupos'],['indicacoes','Indicações','Sugestões enviadas por amigos'],['progresso','Progresso','Missões, conquistas e novos níveis']];
+ const CATEGORIES=[['mensagens','Mensagens','Conversas privadas'],['social','Comunidade','Publicações, reações e comentários'],['amigos_jogos','Jogos dos amigos','Quando um amigo zera ou platina um jogo'],['clube','Clube do mês','Votação e jogo escolhido'],['desafios','Desafios','Convites e resultados entre amigos'],['amizades','Amizades','Pedidos de amizade'],['indicacoes','Indicações','Sugestões enviadas por amigos'],['progresso','Progresso','Missões, conquistas e novos níveis']];
  const fold=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const pause=()=>new Promise(r=>setTimeout(r,0));
  const features=(action,data={})=>call('community',{input:{op:'features',action,data}});
