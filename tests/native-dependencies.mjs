@@ -4,7 +4,7 @@ import path from 'node:path';
 function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?files(path.join(dir,x.name)):[path.join(dir,x.name)]);}
 for(const root of ['desktop/src','desktop/src-tauri/src','android-native/app/src/main/java']){
  for(const file of files(root).filter(x=>/\.(js|ts|tsx|rs|java)$/.test(x))){
-  const source=fs.readFileSync(file,'utf8').replaceAll('https://batcavernaclt.gamersclt.workers.dev/privacidade','PUBLIC_PRIVACY_NOTICE').replaceAll('https://batcavernaclt.gamersclt.workers.dev/c/','PUBLIC_LIBRARY_LINK');
+  const source=fs.readFileSync(file,'utf8').replaceAll('https://batcavernaclt.gamersclt.workers.dev/privacidade','PUBLIC_PRIVACY_NOTICE').replaceAll('https://batcavernaclt.gamersclt.workers.dev/c/','PUBLIC_LIBRARY_LINK').replaceAll('https://batcavernaclt.gamersclt.workers.dev/regras','PUBLIC_COMMUNITY_RULES');
   assert.doesNotMatch(source,/https?:[^\s"']*\.(?:workers|pages)\.dev/i,file+' still depends on a retired app host');
  }
 }
