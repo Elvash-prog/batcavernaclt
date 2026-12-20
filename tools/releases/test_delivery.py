@@ -166,13 +166,18 @@ class DeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(d.DeliveryError, 'Public Windows Drive download'):
                 d.prepare(f, IDS, DOC)
 
+    def test_official_line_ranks_above_legacy_numbers(self):
+        self.assertGreater(d.version('1.0.0'), d.version('2.3.20'))
+        self.assertGreater(d.version('1.0.1'), d.version('1.0.0'))
+        self.assertGreater(d.version('2.3.20'), d.version('0.17.116'))
+
     def test_real_page_still_has_exactly_two_supported_download_cards(self):
         page = Path(__file__).resolve().parents[2] / 'public/index.html'
         report, _ = d.prepare(Fixture(), IDS, DOC)
         links = d.parse_downloads(page.read_text())
         for platform in d.PREFIX:
             match = d.re.search(d.VERSION, links[platform]['label'])
-            current = list(d.version(match[1]))
+            current = list(d.version(match[1])[1:])
             current[2] += 1
             report[platform]['version'] = '.'.join(map(str, current))
         d.verify_site(d.update_site(page.read_text(), report), report)

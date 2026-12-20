@@ -109,7 +109,7 @@ Desde 30/09/2026, celulares certificados no Brasil só instalam apps de desenvol
 
 ## O que conferir antes de enviar
 - Conta de teste para a revisão do Google: já existe a conta **batcavernaclts+revisor@gmail.com** (perfil "Revisor Play", e-mail confirmado, regras aceitas e 5 títulos de exemplo). A senha não fica no repositório. Em "Acesso ao app", marque que parte do app exige login e informe o e-mail, a senha e a instrução: "Entre com e-mail e senha na tela inicial; não há verificação em duas etapas."
-- Regras da comunidade: publicadas em https://batcavernaclt.gamersclt.workers.dev/regras. Desde o PC 2.3.20 e o Android 2.3.17, quem entra precisa aceitar as regras antes de usar o Social, as conversas, os clubes e as listas compartilhadas (aceite guardado na tabela `clt_rules_acceptance`). Informe esse link no questionário de conteúdo gerado pelo usuário.
+- Regras da comunidade: publicadas em https://batcavernaclt.gamersclt.workers.dev/regras. Desde a versão 1.0, quem entra precisa aceitar as regras antes de usar o Social, as conversas, os clubes e as listas compartilhadas (aceite guardado na tabela `clt_rules_acceptance`). Informe esse link no questionário de conteúdo gerado pelo usuário.
 - Conteúdo gerado pelo usuário: desde o Android 2.3.15 dá para denunciar perfis, publicações, comentários, atividades do feed e mensagens (com motivo), e bloquear pessoas pelo perfil ou junto com a denúncia. As denúncias ficam na tabela `clt_reports` e avisam os administradores na central de notificações. No questionário de classificação, responda que há moderação e ferramentas de denúncia e bloqueio.
 
 ## Como publicar

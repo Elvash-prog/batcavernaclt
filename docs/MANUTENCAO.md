@@ -247,6 +247,12 @@ Exemplo indo de 2.3.14 para 2.3.15.
 
 > O `versionCode` sempre precisa aumentar. O Android recusa atualizar para um número igual ou menor.
 
+### Numeração a partir da 1.0
+
+A versão oficial é a **1.0.0** (PC e Android). As próximas seguem 1.0.1, 1.0.2, 1.1.0… O `versionCode` do Android da 1.0.0 é 183 (o mesmo da antiga 2.3.17, para não pedir reinstalação); a próxima versão usa 184.
+
+Os PCs que ainda estão na antiga 2.3.20 não recebem versões 1.x pelo atualizador automático, porque ele só aceita número maior. Para entrar na linha 1.x, basta reinstalar pelo site; conta e biblioteca continuam as mesmas. O conferidor de downloads (`tools/releases/delivery.py`) considera a linha 1.x mais nova que as numerações antigas (0.x e 2.x).
+
 ### Como escrever as notas da versão
 
 O texto do `release-notes-X.txt` aparece para quem usa o app (aviso de atualização e página de downloads). Regras:
@@ -261,7 +267,7 @@ O texto do `release-notes-X.txt` aparece para quem usa o app (aviso de atualiza�
 Exemplo:
 
 ```
-Caverna dos CLTs 2.3.20
+Caverna dos CLTs 1.0.1
 
 Novidades
 - O aplicativo passa a se chamar Caverna dos CLTs. Conta, biblioteca e configurações continuam as mesmas.

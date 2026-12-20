@@ -1,8 +1,0 @@
-Caverna dos CLTs 2.3.20
-
-Novidades
-- O aplicativo passa a se chamar Caverna dos CLTs. Conta, biblioteca e configurações continuam as mesmas.
-- Regras da comunidade: o primeiro acesso ao Social, às conversas, aos clubes ou às listas compartilhadas pede o aceite das regras.
-
-Mudanças
-- Novo e-mail de contato: batcavernaclts@gmail.com.
