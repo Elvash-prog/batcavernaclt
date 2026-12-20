@@ -48,7 +48,7 @@ public class FriendClubsTest {
   JSONObject now=new JSONObject().put("games",new JSONArray().put(new JSONObject().put("round",1)).put(new JSONObject().put("round",2))).put("winner",new JSONObject().put("nome","Celeste"));
   assertEquals(2,FriendClubs.games(now).size());assertTrue(FriendClubs.games(new JSONObject()).isEmpty());
  }
- @Test public void awardNames(){
+ @Test public void awardNames()throws Exception{
   assertEquals("Primeiro a zerar",FriendClubs.awardLabel("first"));assertEquals("Zerou e platinou",FriendClubs.awardLabel("platinum"));assertEquals("Mais zerados do mês",FriendClubs.awardLabel("top"));
   assertEquals("1 jogo zerado",FriendClubs.plural(1,"jogo zerado","jogos zerados"));assertEquals("3 jogos zerados",FriendClubs.plural(3,"jogo zerado","jogos zerados"));
   assertEquals(2,ClubAwardsCard.total(new JSONObject().put("totals",new JSONObject().put("first",2)),"first"));assertEquals(0,ClubAwardsCard.total(null,"top"));
