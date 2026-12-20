@@ -78,14 +78,14 @@ function client(env){
   })().finally(()=>{refresh=null});
   return refresh;
  }
- async function post(body){
+ async function post(body,endpoint='games'){
   for(let attempt=0;attempt<3;attempt++){
    const bearer=await token();
    // Serialize this isolate to stay below 4 requests/s; 429 also handles other isolates.
    const previous=queue;let release;queue=new Promise(resolve=>{release=resolve});await previous;
    let r;
    try{const delay=300-(Date.now()-last);if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));last=Date.now();
-    r=await fetch('https://api.igdb.com/v4/games',{method:'POST',headers:{'Client-ID':env.IGDB_CLIENT_ID,Authorization:'Bearer '+bearer,'Content-Type':'text/plain',Accept:'application/json'},body,redirect:'error',signal:AbortSignal.timeout(15000)});
+    r=await fetch('https://api.igdb.com/v4/'+endpoint,{method:'POST',headers:{'Client-ID':env.IGDB_CLIENT_ID,Authorization:'Bearer '+bearer,'Content-Type':'text/plain',Accept:'application/json'},body,redirect:'error',signal:AbortSignal.timeout(15000)});
    }finally{release()}
    if(r.status===401&&attempt===0){access='';expires=0;continue;}
    if(r.status===429&&attempt<2){await new Promise(resolve=>setTimeout(resolve,Math.min(2000,Math.max(1000,Number(r.headers.get('retry-after'))*1000||1000))));continue;}
@@ -94,12 +94,25 @@ function client(env){
   }
   throw new IgdbError(503);
  }
- async function query(body){
+ async function query(body,endpoint='games'){
   const existing=cache.get(body);if(existing&&existing.until>Date.now())return existing.task;
-  const task=persistentCatalogQuery(env,body,()=>post(body)).catch(error=>{if(cache.get(body)?.task===task)cache.delete(body);throw error});
+  const task=persistentCatalogQuery(env,body,()=>post(body,endpoint)).catch(error=>{if(cache.get(body)?.task===task)cache.delete(body);throw error});
   cache.set(body,{task,until:Date.now()+15*60000});if(cache.size>200)cache.delete(cache.keys().next().value);return task;
  }
  const value={query};clients.set(env,value);return value;
+}
+// Tempo para zerar (média dos jogadores no IGDB), em horas com uma casa decimal.
+export function timeToBeatHours(row){
+ const h=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.round(n/360)/10:null};
+ if(!row)return null;const out={hastily:h(row.hastily),normally:h(row.normally),completely:h(row.completely),count:Math.max(0,Number(row.count)||0)};
+ return out.hastily||out.normally||out.completely?out:null;
+}
+async function timesToBeat(env,ids){
+ const list=[...new Set(ids.map(Number).filter(n=>Number.isSafeInteger(n)&&n>0))].slice(0,50);if(!list.length)return new Map();
+ try{
+  const rows=await client(env).query(`fields game_id,hastily,normally,completely,count; where game_id = (${list.join(',')}); limit ${list.length};`,'game_time_to_beats');
+  return new Map(rows.map(r=>[Number(r.game_id),timeToBeatHours(r)]).filter(([,v])=>v));
+ }catch{return new Map()}
 }
 export async function igdbProbe(env){
  if(!env.IGDB_CLIENT_ID||!env.IGDB_CLIENT_SECRET)return false;
@@ -123,8 +136,9 @@ export async function igdbCatalog(env,url,path,legacy=false){
  const body=id?fields+`where id = ${Number(id)}; limit 1;`:fields+(search?`search ${JSON.stringify(parts.title)}; `:'sort total_rating_count desc; ')+`where ${includeSensitive?'id > 0':'(themes = null | themes != (42))'}${search?yearFilter:' & cover != null & total_rating_count >= 5'}; limit ${size+1}; offset ${(page-1)*size};`;
  try{
   const raw=await client(env).query(body),visible=includeSensitive?raw:raw.filter(g=>!blockedGame(g));
-  if(id){const selected=visible.find(g=>Number(g.id)===Number(id));if(!selected)return response({error:'Jogo não encontrado ou conteúdo não permitido.'},404);const item=normalize(selected),localized=await translateDescription(env,item.description_raw);item.description_raw=localized.text;item.overview=localized.text;item.description_language=localized.translated?'pt-BR':'original';return response(item);}
+  if(id){const selected=visible.find(g=>Number(g.id)===Number(id));if(!selected)return response({error:'Jogo não encontrado ou conteúdo não permitido.'},404);const item=normalize(selected),[localized,times]=await Promise.all([translateDescription(env,item.description_raw),timesToBeat(env,[selected.id])]);item.time_to_beat=times.get(Number(selected.id))||null;item.description_raw=localized.text;item.overview=localized.text;item.description_language=localized.translated?'pt-BR':'original';return response(item);}
   const hasMore=raw.length>size,results=raw.slice(0,size).filter(g=>(includeSensitive||!blockedGame(g))&&(!search||gameSearchScore(g,search)>0)).sort((a,b)=>search?gameSearchScore(b,search)-gameSearchScore(a,search)||(Number(!!a.version_parent)-Number(!!b.version_parent)):0).map(normalize);
+  const times=await timesToBeat(env,results.map(r=>r.igdb_id));for(const r of results)r.time_to_beat=times.get(Number(r.igdb_id))||null;
   return response({source:'igdb',results,count:(page-1)*size+raw.slice(0,size).length+(hasMore?1:0),total_pages:page+(hasMore?1:0),has_more:hasMore});
  }catch(e){return response({error:e.status===429?'O IGDB atingiu o limite de consultas. Aguarde um instante.':'Não foi possível consultar o IGDB. Tente novamente.',code:e.status===429?'CATALOG_RATE_LIMIT':'CATALOG_UNAVAILABLE'},e.status||502);}
 }

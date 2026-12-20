@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {igdbCatalog,igdbProbe,normalizeGame,blockedGame,igdbImage,gameSearchScore,searchParts} from '../supabase/functions/native-api/igdb.js';
+import {igdbCatalog,igdbProbe,normalizeGame,blockedGame,igdbImage,gameSearchScore,searchParts,timeToBeatHours} from '../supabase/functions/native-api/igdb.js';
 const env={IGDB_CLIENT_ID:'test-client',IGDB_CLIENT_SECRET:'test-secret'};
 let tokens=0,queries=0,force401=true,lastBody='',lastUrl='';
 globalThis.fetch=async(url,o)=>{
@@ -42,6 +42,9 @@ assert.equal(gameSearchScore({name:'FIFA 2000',first_release_date:939945600},'FI
 r=await igdbCatalog(env,new URL('https://local/?search=Lords%20of%20the%20Fallen%20(2023)'),'games');assert.equal(r.status,200);assert.match(lastBody,/search "Lords of the Fallen";/);assert.match(lastBody,/first_release_date >= 1672531200/);assert.match(lastBody,/name ~ \*"Lords of the Fallen \(2023\)"\*/);
 const failed={IGDB_CLIENT_ID:'x',IGDB_CLIENT_SECRET:'y'};globalThis.fetch=async()=>Response.json({error:'do not disclose y'}, {status:400});
 r=await igdbCatalog(failed,url,'games');assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/disclose/);
+assert.deepEqual(timeToBeatHours({hastily:54000,normally:72000,completely:126000,count:40}),{hastily:15,normally:20,completely:35,count:40});
+assert.deepEqual(timeToBeatHours({normally:5400}),{hastily:null,normally:1.5,completely:null,count:0});
+assert.equal(timeToBeatHours({hastily:0,normally:-1}),null);assert.equal(timeToBeatHours(null),null);
 console.log('IGDB: token renewal, cache, query escaping, image formats, ratings, adult filtering and secret redaction passed');
 // Steam IDs are read from IGDB links, never by querying the storefront.
 assert.equal(normalizeGame({id:1,name:'Game',websites:[{url:'https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/'}]}).steam_appid,1174180);

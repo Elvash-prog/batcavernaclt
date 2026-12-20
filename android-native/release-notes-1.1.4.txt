@@ -1,0 +1,6 @@
+Caverna dos CLTs 1.1.4
+
+- Tempo para zerar: a busca e os detalhes do jogo mostram a média dos jogadores (história, normal e 100%), e o campo é preenchido ao adicionar o jogo.
+- Clube do mês: "Zerei de novo" conta na hora quando o PC mediu pelo menos 60% do tempo para zerar desde a escolha; caso contrário, outro membro confirma.
+- Clube do mês: selo de verificação para quem zerou (Steam, horas no PC ou confirmação do clube).
+- Corrige os botões "Zerei de novo" e "Platinei de novo", que não funcionavam na 1.1.3.
