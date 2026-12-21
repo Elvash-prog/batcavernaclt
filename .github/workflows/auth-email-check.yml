@@ -1,4 +1,4 @@
-name: Conferir e-mails de autenticação
+name: Ajustar e-mails de autenticação
 on:
   push:
     branches: [claude/awesome-ptolemy-o0425p]
@@ -6,12 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  brand:
     runs-on: ubuntu-latest
     steps:
-      - name: Ler remetente e assuntos (sem senhas)
+      - name: Trocar o nome antigo nos e-mails (remetente, assuntos e textos)
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
         run: |
-          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects/luoqlhgfmixvfqbfcdoc/config/auth \
-          | jq '{smtp_host, smtp_port, smtp_user, smtp_admin_email, smtp_sender_name, site_url, uri_allow_list, mailer_subjects_recovery, mailer_subjects_confirmation, mailer_subjects_email_change, mailer_templates_recovery_content, mailer_templates_confirmation_content}'
+          set -euo pipefail
+          api=https://api.supabase.com/v1/projects/luoqlhgfmixvfqbfcdoc/config/auth
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" > current.json
+          jq '[to_entries[] | select(.key|startswith("mailer_subjects_") or startswith("mailer_templates_")) | select(.value|type=="string") | .value |= (gsub("BatCaverna CLT";"Caverna dos CLTs") | gsub("BatCaverna";"Caverna dos CLTs"))] | from_entries + {smtp_sender_name:"Caverna dos CLTs"}' current.json > patch.json
+          if [ -n "${SMTP_APP_PASSWORD:-}" ]; then
+            jq --arg p "$SMTP_APP_PASSWORD" '. + {smtp_admin_email:"batcavernaclts@gmail.com", smtp_user:"batcavernaclts@gmail.com", smtp_pass:$p, smtp_host:"smtp.gmail.com", smtp_port:"465"}' patch.json > p2.json && mv p2.json patch.json
+            echo "Remetente: batcavernaclts@gmail.com"
+          else
+            echo "Sem SMTP_APP_PASSWORD: remetente mantido, só nomes e textos."
+          fi
+          curl -fsS -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data @patch.json "$api" > /dev/null
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq '{smtp_user, smtp_admin_email, smtp_sender_name, mailer_subjects_recovery, mailer_subjects_confirmation, mailer_subjects_email_change}'
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r 'to_entries[]|select(.key|startswith("mailer_"))|select(.value|type=="string")|select(.value|test("BatCaverna"))|.key' | sed 's/^/AINDA COM NOME ANTIGO: /'
