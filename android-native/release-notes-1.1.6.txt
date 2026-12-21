@@ -1,0 +1,3 @@
+Caverna dos CLTs 1.1.6
+
+- O aplicativo Android passa a exigir Android 7.0 ou superior, requisito da proteção da Google Play.

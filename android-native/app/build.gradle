@@ -11,10 +11,10 @@ android { namespace 'dev.gamersclt.batcaverna.nativeapp'; compileSdk 36
     defaultConfig {
         applicationId 'dev.gamersclt.batcaverna.nativeapp.preview'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        minSdk 23
+        minSdk 24
         targetSdk 36
-        versionCode 190
-        versionName '1.1.5'
+        versionCode 191
+        versionName '1.1.6'
         buildConfigField 'String', 'SUPABASE_URL', '"https://luoqlhgfmixvfqbfcdoc.supabase.co"'
         buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', groovy.json.JsonOutput.toJson(publicSupabaseKey)
         buildConfigField 'boolean', 'PLAY_STORE', 'false'
