@@ -1,0 +1,4 @@
+Caverna dos CLTs 1.1.8
+
+- Bibliotecas internas do Android atualizadas, conforme recomendação da Google Play.
+- Barras do sistema ajustadas para o modo de tela de ponta a ponta do Android 15 e mais recentes.
