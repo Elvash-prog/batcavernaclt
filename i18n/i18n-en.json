@@ -4605,5 +4605,10 @@
  "História ~{}h": "Story ~{}h",
  "Normal ~{}h": "Normal ~{}h",
  "100% ~{}h": "100% ~{}h",
- "História ~{}h · Normal ~{}h · 100% ~{}h": "Story ~{}h · Normal ~{}h · 100% ~{}h"
+ "História ~{}h · Normal ~{}h · 100% ~{}h": "Story ~{}h · Normal ~{}h · 100% ~{}h",
+ "Capas com conteúdo sexual explícito ficam sempre ocultas no celular. O jogo continua aparecendo normalmente.": "Covers with explicit sexual content are always hidden on the phone. The game itself still shows up normally.",
+ "As capas encontradas têm conteúdo explícito e ficam ocultas no celular.": "The covers found have explicit content and stay hidden on the phone.",
+ "Conteúdo sexual explícito oculto": "Explicit sexual content hidden",
+ "Conteúdo sexual explícito oculto ·": "Explicit sexual content hidden ·",
+ "Conteúdo sexual explícito oculto · {}": "Explicit sexual content hidden · {}"
 }

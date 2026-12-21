@@ -1,0 +1,3 @@
+Caverna dos CLTs 1.1.7
+
+- Ajustes para a publicação na Google Play.

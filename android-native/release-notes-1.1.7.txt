@@ -1,0 +1,4 @@
+Caverna dos CLTs 1.1.7
+
+- Jogos com capa adulta agora aparecem sempre na busca do celular, com a capa explícita substituída por um aviso +18.
+- A opção "Mostrar conteúdo adulto" deixa de existir no Android, para atender às regras da Google Play.
