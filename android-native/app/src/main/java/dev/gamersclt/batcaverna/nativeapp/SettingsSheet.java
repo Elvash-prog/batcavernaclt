@@ -29,7 +29,7 @@ final class SettingsSheet {
    FontPreferences.controls(c,SettingsUi.content(c,look));
    LinearLayout covers=SettingsUi.card(c,panel,"Capas");
    android.view.View cardRow=SettingsUi.row(c,covers,"🗂","Layout dos cards","Cards por linha, formato e o que aparece em cada card.",null,false,()->CardLayout.show(c));cardRow.setTag("settings-card-layout");
-   LinearLayout filter=SettingsUi.content(c,covers);filter.addView(SensitiveCover.filter(c,null));
+   LinearLayout filter=SettingsUi.content(c,covers);filter.addView(SensitiveCover.note(c));
    SettingsUi.row(c,covers,"🧹","Limpar cache de imagens","Baixa as capas de novo na próxima vez.",null,false,()->{AccountImageLoader.clear();I18n.toast(c,"Cache limpo",Toast.LENGTH_SHORT).show();});
    LinearLayout profile=SettingsUi.card(c,panel,"Seu perfil");
    String[] labels={"Foto de perfil","Capa do perfil","Fundo do perfil"},fields={"avatar_url","banner_url","fundo"},icons={"🙂","🖼","🌌"};
