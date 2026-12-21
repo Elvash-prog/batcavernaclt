@@ -1,0 +1,3 @@
+Caverna dos CLTs 1.1.5
+
+- Novo logo do Caverna dos CLTs no ícone do aplicativo, no instalador, na tela de abertura e no site.

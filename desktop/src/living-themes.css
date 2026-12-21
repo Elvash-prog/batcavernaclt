@@ -48,7 +48,7 @@ body .login-screen.login5 .auth-switch { text-align: center; color: color-mix(in
 .first-run-ring svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
 .first-run-ring circle { fill: none; stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 5; }
 .first-run-ring .first-run-arc { stroke: var(--glow, var(--accent)); stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .4s ease; }
-.first-run-bat { position: absolute; left: 20%; top: 36%; width: 60%; fill: var(--accent); }
+.first-run-bat { position: absolute; left: 24%; top: 24%; width: 52%; height: 52%; border-radius: 22%; object-fit: cover; }
 .first-run h1 { margin: 0; font: 700 clamp(30px, 3.4vw, 44px)/1.05 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
 .first-run p { margin: 0; color: color-mix(in srgb, var(--text) 75%, transparent); font-size: 16px; }
 .first-run-card { width: 100%; padding: 22px 24px; border-radius: 20px; text-align: left; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); }
