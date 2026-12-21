@@ -5,11 +5,10 @@
  const KEY='bc-first-run-v1';
  const done=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return true}};
  const STEPS=[['account','Conectando à sua conta'],['library','Trazendo sua biblioteca'],['covers','Buscando capas e artes'],['theme','Aplicando seu tema']];
- const BAT='M50 16 C47 10 45 7 43 2 L44.5 12 C36 7.5 25 6.5 12 11 C19 14.5 21.5 20 19.5 27 C25.5 22.5 31.5 24 34 30.5 C38.5 26.5 44.5 27 50 35 C55.5 27 61.5 26.5 66 30.5 C68.5 24 74.5 22.5 80.5 27 C78.5 20 81 14.5 88 11 C75 6.5 64 7.5 55.5 12 L57 2 C55 7 53 10 50 16 Z';
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  function overlay(){
   const node=document.createElement('section');node.id='firstRun';node.className='first-run';node.setAttribute('role','status');node.setAttribute('aria-live','polite');
-  node.innerHTML=`<div class="first-run-box"><div class="first-run-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="first-run-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><svg class="first-run-bat" viewBox="10 0 80 36" aria-hidden="true"><path d="${BAT}"/></svg></div><h1>Preparando sua caverna</h1><p>Isso só demora assim na primeira vez. Nas próximas, o app abre direto.</p><div class="first-run-card"><ul>${STEPS.map(([k,l])=>`<li data-step="${k}"><i aria-hidden="true"></i><span>${l}</span><small>na fila</small></li>`).join('')}</ul><div class="first-run-bar"><b></b></div></div><small class="first-run-tip">Dica: <strong>Ctrl + K</strong> procura nas Configurações.</small></div>`;
+  node.innerHTML=`<div class="first-run-box"><div class="first-run-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="first-run-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><img class="first-run-bat" src="icon.png" alt=""></div><h1>Preparando sua caverna</h1><p>Isso só demora assim na primeira vez. Nas próximas, o app abre direto.</p><div class="first-run-card"><ul>${STEPS.map(([k,l])=>`<li data-step="${k}"><i aria-hidden="true"></i><span>${l}</span><small>na fila</small></li>`).join('')}</ul><div class="first-run-bar"><b></b></div></div><small class="first-run-tip">Dica: <strong>Ctrl + K</strong> procura nas Configurações.</small></div>`;
   document.body.append(node);return node;
  }
  function step(node,key,status,info){
