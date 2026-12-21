@@ -1,4 +1,4 @@
-name: Ajustar e-mails de autenticação
+name: Ajustar e-mails de autenticação (remetente)
 on:
   push:
     branches: [claude/awesome-ptolemy-o0425p]
