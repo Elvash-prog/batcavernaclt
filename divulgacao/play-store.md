@@ -43,7 +43,7 @@ https://batcavernaclt.gamersclt.workers.dev/privacidade
 Exclusão de conta (campo "URL para exclusão de conta" da Play Console): https://batcavernaclt.gamersclt.workers.dev/privacidade#excluir-conta
 
 ## Imagens
-- Ícone 512×512: `desktop/src-tauri/icons/icon.png`
+- Ícone 512×512 sem transparência (a Play arredonda sozinha): `divulgacao/play-icon-512.png`
 - Imagem de destaque 1024×500: `divulgacao/feature-graphic-1024x500.png`
 - Capturas do celular (de 2 a 8, retrato): prontas em `divulgacao/android/` (login, início, biblioteca, conquistas, perfil, feed, widgets e amigos), feitas com dados de demonstração.
 
