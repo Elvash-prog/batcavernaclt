@@ -53,7 +53,7 @@ public final class MainActivity extends Activity {
         AppContextHolder.context=getApplicationContext();alerts=new NativeAlerts(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         applyWindowTheme();
-        if(Build.VERSION.SDK_INT>=30) getWindow().setDecorFitsSystemWindows(true);
+        if(Build.VERSION.SDK_INT>=30&&Build.VERSION.SDK_INT<35) getWindow().setDecorFitsSystemWindows(true);
 
         SharedPreferences prefs=SessionPreferences.get(this);
         if(!prefs.getBoolean("remember_session",true)&&!SupabaseAuthClient.sessionInProcess)prefs.edit().remove("access_token").remove("refresh_token").remove("user_id").remove("user_email").remove("expires_at").putBoolean("authenticated",false).apply();
@@ -72,7 +72,11 @@ public final class MainActivity extends Activity {
         view.requestApplyInsets();
     }
     public void openProfile(){if(home==null&&SessionPreferences.get(this).getBoolean("native_alerts",true))askNotificationPermission(false);login=null;AppShortcuts.publish(this,true);home=new HomeView(this);home.setForeground(foreground);display(home);FirstRunView.showIfNeeded(this);RulesGate.check(this);handleNotificationIntent();}
-    private void applyWindowTheme(){getWindow().setStatusBarColor(NativeTheme.backgroundStart(this));getWindow().setNavigationBarColor(NativeTheme.backgroundEnd(this));int flags=NativeTheme.light(this)?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;if(Build.VERSION.SDK_INT>=26&&NativeTheme.light(this))flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(flags);}
+    private void applyWindowTheme(){boolean light=NativeTheme.light(this);
+        // Android 15+ desenha de ponta a ponta: as barras ficam transparentes sobre o fundo do tema e o conteúdo recebe os recuos.
+        if(Build.VERSION.SDK_INT<35){getWindow().setStatusBarColor(NativeTheme.backgroundStart(this));getWindow().setNavigationBarColor(NativeTheme.backgroundEnd(this));}
+        if(Build.VERSION.SDK_INT>=30){getWindow().getDecorView();android.view.WindowInsetsController c=getWindow().getInsetsController();if(c!=null){int mask=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;c.setSystemBarsAppearance(light?mask:0,mask);}return;}
+        int flags=light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;if(Build.VERSION.SDK_INT>=26&&light)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(flags);}
     public void applyTheme(){setTheme(NativeTheme.light(this)?R.style.AppThemeLight:R.style.AppTheme);applyWindowTheme();if(home!=null)openProfile();else showLogin();}
     @Override protected void onResume(){super.onResume();foreground=true;AppUpdater.automatic(this);UpdateWatch.schedule(this);AppUpdater.attach(this);updateHandler.removeCallbacks(updateTick);updateHandler.postDelayed(updateTick,60000);PushSetup.register(this);if(alerts!=null)alerts.foreground(true);if(home!=null)home.setForeground(true);}
     @Override protected void onPause(){foreground=false;updateHandler.removeCallbacks(updateTick);if(alerts!=null)alerts.foreground(false);if(home!=null)home.setForeground(false);super.onPause();}
