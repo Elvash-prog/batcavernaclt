@@ -1,0 +1,17 @@
+name: Conferir e-mails de autenticação
+on:
+  push:
+    branches: [claude/awesome-ptolemy-o0425p]
+    paths: [.github/workflows/auth-email-check.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler remetente e assuntos (sem senhas)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects/luoqlhgfmixvfqbfcdoc/config/auth \
+          | jq '{smtp_host, smtp_port, smtp_user, smtp_admin_email, smtp_sender_name, site_url, uri_allow_list, mailer_subjects_recovery, mailer_subjects_confirmation, mailer_subjects_email_change, mailer_templates_recovery_content, mailer_templates_confirmation_content}'
