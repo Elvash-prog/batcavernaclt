@@ -45,7 +45,7 @@ Exclusão de conta (campo "URL para exclusão de conta" da Play Console): https:
 ## Imagens
 - Ícone 512×512 sem transparência (a Play arredonda sozinha): `divulgacao/play-icon-512.png`
 - Imagem de destaque 1024×500: `divulgacao/feature-graphic-1024x500.png`
-- Capturas do celular (de 2 a 8, retrato): prontas em `divulgacao/android/` (login, início, biblioteca, conquistas, perfil, feed, widgets e amigos), feitas com dados de demonstração.
+- Capturas do celular (de 2 a 8, retrato, 1080×2160): em `divulgacao/android/`. Com o logo novo e na ordem sugerida para a Play: `02-inicio`, `03-biblioteca`, `09-detalhes-do-jogo`, `04-conquistas`, `10-clube-do-mes`. As demais (login, perfil, feed, widgets e amigos) ainda mostram o logo antigo.
 
 ## Segurança dos dados (formulário da Play Console)
 
