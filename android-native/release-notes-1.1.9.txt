@@ -1,0 +1,1 @@
+Imagens enviadas (fotos, chat, feed e fundos) agora são reduzidas antes do envio: sobem mais rápido e carregam mais leves para os amigos.
