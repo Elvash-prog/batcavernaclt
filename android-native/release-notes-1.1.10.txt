@@ -1,0 +1,1 @@
+O app consulta o servidor com menos frequência quando o tempo real está conectado: menos uso de rede e bateria, com notificações e mensagens chegando na hora do mesmo jeito.
