@@ -38,6 +38,7 @@ pub fn message(body: &str, status: u16) -> String {
             404 => "O recurso não está disponível. Atualize o aplicativo e tente novamente.",
             409 => "Os dados mudaram ou já existem. Atualize antes de tentar novamente.",
             413 => "O arquivo ou conteúdo ultrapassa o tamanho permitido.",
+            402 => "O servidor da Caverna atingiu o limite de uso do mês e está pausado. Seus dados estão guardados; tudo volta no início do próximo ciclo.",
             429 => "Muitas tentativas. Aguarde antes de tentar novamente.",
             500..=599 => "O serviço está indisponível. Tente novamente mais tarde.",
             _ => "Não foi possível concluir a operação. Confira os dados e tente novamente.",
