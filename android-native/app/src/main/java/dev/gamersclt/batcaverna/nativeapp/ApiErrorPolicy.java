@@ -38,6 +38,7 @@ final class ApiErrorPolicy {
                     case 404:return "O recurso não está disponível. Atualize o aplicativo e tente novamente.";
                     case 409:return "Os dados mudaram ou já existem. Atualize antes de tentar novamente.";
                     case 413:return "O arquivo ou conteúdo ultrapassa o tamanho permitido.";
+                    case 402:return "O servidor da Caverna atingiu o limite de uso do mês e está pausado. Seus dados estão guardados; tudo volta no início do próximo ciclo.";
                     case 429:return "Muitas tentativas. Aguarde antes de tentar novamente.";
                     default:return status>=500&&status<=599?"O serviço está indisponível. Tente novamente mais tarde.":"Não foi possível concluir a operação. Confira os dados e tente novamente.";
                 }

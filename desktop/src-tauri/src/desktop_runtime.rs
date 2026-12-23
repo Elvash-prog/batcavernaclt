@@ -163,7 +163,8 @@ pub fn realtime_notification(app: &tauri::AppHandle, owner: &str, notice: &Value
 fn start_notifications(app: tauri::AppHandle) {
     tauri::async_runtime::spawn(async move {
         let mut owner = String::new(); let mut initialized = false; let mut seen = HashSet::new();
-        let mut interval = tokio::time::interval(Duration::from_secs(15));
+        // Reserva: as notificações novas chegam pelo tempo real (v06); consultar a cada 15 s enchia a cota de logs.
+        let mut interval = tokio::time::interval(Duration::from_secs(180));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             interval.tick().await;

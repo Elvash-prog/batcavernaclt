@@ -4610,5 +4610,6 @@
  "As capas encontradas têm conteúdo explícito e ficam ocultas no celular.": "The covers found have explicit content and stay hidden on the phone.",
  "Conteúdo sexual explícito oculto": "Explicit sexual content hidden",
  "Conteúdo sexual explícito oculto ·": "Explicit sexual content hidden ·",
- "Conteúdo sexual explícito oculto · {}": "Explicit sexual content hidden · {}"
+ "Conteúdo sexual explícito oculto · {}": "Explicit sexual content hidden · {}",
+ "O servidor da Caverna atingiu o limite de uso do mês e está pausado. Seus dados estão guardados; tudo volta no início do próximo ciclo.": "The Caverna server reached this month's usage limit and is paused. Your data is safe; everything comes back at the start of the next cycle."
 }

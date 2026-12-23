@@ -240,7 +240,7 @@ function createPcPlayTracker({send,now,uuid,onProgress}){
  try{
   if(owner!==user){owner=user;rows=[];loaded=nextSteam=cursor=0;tracker.reset()}
   await call('progress_sync',{input:{op:'flush',owner:user}}).then(result=>{if(user===state.userId)window.dispatchEvent(new CustomEvent('batcaverna:sync-state',{detail:result}))});
-  if(manual||Date.now()-loaded>60000){try{rows=await api.library('jogos');loaded=Date.now()}catch{loaded=Date.now();if(!rows.length)return}}if(user!==state.userId)return;
+  if(manual||Date.now()-loaded>300000){try{rows=await api.library('jogos');loaded=Date.now()}catch{loaded=Date.now();if(!rows.length)return}}if(user!==state.userId)return;
   const prefs=await pcGamePreferences.load(user);if(user!==state.userId)return;
   let mappings=Array.isArray(prefs.mappings)?prefs.mappings:[];
   let row=null;if(prefs.trackTime!==false){const detected=await call('detect_pc_game',{input:{names:rows.map(r=>r.nome),mappings}});if(user!==state.userId)return;row=rows.find(r=>r.nome===detected?.name)||null;foundName=row?.nome||'';showPcDetection(user,row?'Jogo detectado: '+row.nome+'.':'Nenhum jogo reconhecido.');
