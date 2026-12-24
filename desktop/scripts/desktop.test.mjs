@@ -507,7 +507,7 @@ test('desktop 0.17 mantém XP, diversifica missões e combina ofertas Steam',()=
  assert.match(fixes,/collection-overview['"]\)\?\.remove\(\)/);assert.doesNotMatch(alignment,/sidebarCommunity['"]\)\?\.remove\(\)/);
  assert.match(community,/clt_progression_v2/);assert.match(community,/clt_claim_mission_v2/);assert.doesNotMatch(rust,/\/api\/steam-free/);
  assert.doesNotMatch(worker,/store\.steampowered\.com\/api\//);assert.match(sql,/clt_xp_events/);assert.match(sql,/watch_episode/);assert.match(sql,/revoke all on function clt_private\.ensure_missions/);assert.doesNotMatch(sql,/delete from public\.clt_xp_events/i);
- assert.match(read('src/redesign.js'),/Date\.now\(\)-friendRefreshAt>\(ui\.connection==='connected'\?180000:60000\)/);
+ assert.match(read('src/redesign.js'),/now-friendRefreshAt>\(awake\?\(live\?300000:60000\):1800000\)/);
 });
 
 test('perfil desktop centraliza conteúdo e inicia dados independentes em paralelo',()=>{
@@ -695,4 +695,21 @@ test('desktop 2.3.0: configurações por abas e apoio pelo Ko-fi só na página 
  assert.match(v4,/s\.hidden=s\.dataset\.v4Tab!==tab/,'só a aba escolhida aparece');
  assert.ok(v4.includes("KOFI='https://ko-fi.com/elvash'"));
  assert.match(rust,/host == "ko-fi\.com" \{ return matches!\(url\.path\(\), "\/elvash" \| "\/elvash\/"\)/);
+});
+
+test('1.1.11: janela parada espera a pessoa voltar para consultar o servidor',()=>{
+ const listeners={},c=vm.createContext({window:{addEventListener:(name,fn)=>{listeners[name]=fn},dispatchEvent(){}},document:{hasFocus:()=>true,hidden:false},Date,Event});vm.runInContext(read('src/activity-state.js'),c);
+ let clock=0,focus=true,hidden=false,woke=0;const a=c.window.BatActivity.create({now:()=>clock,hasFocus:()=>focus,hidden:()=>hidden,woke:()=>woke++});
+ assert.equal(a.awake(),true);focus=false;a.blurred();clock=60000;assert.equal(a.awake(),true,'troca rápida de janela');
+ clock=121000;assert.equal(a.awake(),false,'atrás do jogo');focus=true;a.focused();assert.equal(woke,1);assert.equal(a.awake(),true);
+ focus=false;a.blurred();clock+=5000;focus=true;a.focused();assert.equal(woke,1,'volta rápida não recarrega tudo');hidden=true;assert.equal(a.awake(),false,'bandeja');
+ assert.match(read('src/main.tsx'),/import '\.\/activity-state\.js'/);
+});
+test('1.1.11: horas de jogo ficam no PC e o total vai ao fechar o jogo',async()=>{
+ const s=read('src/cavern-shell.js'),a=s.indexOf('function createPcPlayTracker'),b=s.indexOf('\n(()=>{let owner=',a),c=vm.createContext({});vm.runInContext(s.slice(a,b),c);
+ let clock=0;const calls=[];const tracker=c.createPcPlayTracker({now:()=>clock,uuid:()=>'s',onProgress:()=>{},send:async x=>{calls.push({...x})}});
+ for(;clock<=3600000;clock+=30000)await tracker.update({id:1});
+ assert.ok(calls.every(x=>x.close===false));assert.equal(calls.at(-1).seconds,3600);
+ clock=3610000;await tracker.update(null);assert.equal(calls.at(-1).close,true);assert.equal(calls.at(-1).seconds,3610);
+ assert.match(s,/defer:!close/);assert.match(read('src-tauri/src/progress_outbox.rs'),/input\["defer"\]!=true/);
 });

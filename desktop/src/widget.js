@@ -39,5 +39,5 @@ $('[data-close]').addEventListener('click',()=>{localStorage.setItem('bc-widget'
 $('[data-open]').addEventListener('click',()=>invoke?.('desktop_widget',{action:'main'}));
 window.addEventListener('storage',e=>{if(e.key==='bc-widget-now')paint();if(e.key==='bc-widget-refresh')load(true)});
 window.addEventListener('focus',()=>load());
-setInterval(()=>load(),180000);setInterval(paint,30000);
+setInterval(()=>load(),600000);setInterval(paint,30000);
 load(true);

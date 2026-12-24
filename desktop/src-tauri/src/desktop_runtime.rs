@@ -162,7 +162,7 @@ pub fn realtime_notification(app: &tauri::AppHandle, owner: &str, notice: &Value
 }
 fn start_notifications(app: tauri::AppHandle) {
     tauri::async_runtime::spawn(async move {
-        let mut owner = String::new(); let mut initialized = false; let mut seen = HashSet::new();
+        let mut owner = String::new(); let mut initialized = false; let mut seen = HashSet::new(); let mut last_read = Instant::now();
         // Reserva: as notificações novas chegam pelo tempo real (v06); consultar a cada 15 s enchia a cota de logs.
         let mut interval = tokio::time::interval(Duration::from_secs(180));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -171,6 +171,9 @@ fn start_notifications(app: tauri::AppHandle) {
             let state = app.state::<AppState>();
             let Ok(session) = current(&state).await else { owner.clear(); initialized = false; seen.clear(); continue; };
             if owner != session.user.id { owner = session.user.id.clone(); initialized = false; seen.clear(); }
+            // Conectado ao tempo real, uma leitura a cada 30 min basta; após reconectar, lê de novo para não perder nada.
+            if initialized && crate::v06::realtime_live() && !crate::v06::take_reconnected() && last_read.elapsed() < Duration::from_secs(1800) { continue; }
+            last_read = Instant::now();
             let Ok(data) = get(&state.client, &format!("/rest/v1/notificacoes?select=id,mensagem,tipo,referencia_id,actor_id,read,created_at&destinatario_id=eq.{owner}&order=created_at.desc,id.desc&limit=100"), &session.access_token).await else { continue; };
             let same_owner = state.session.lock().ok().and_then(|s| s.as_ref().map(|s| s.user.id.clone())).as_deref() == Some(owner.as_str());
             if !same_owner { continue; }
