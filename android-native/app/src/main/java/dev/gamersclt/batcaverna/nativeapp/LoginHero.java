@@ -12,7 +12,7 @@ final class LoginHero extends LinearLayout {
  private static final float LEFT=166,RIGHT=608,HEAD=187,FEET=576;
  private final Bitmap art;private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG),fade=new Paint();
  private final Rect source=new Rect();private final RectF target=new RectF();private float unit;
- LoginHero(Context c){super(c);setOrientation(VERTICAL);setGravity(Gravity.BOTTOM);setWillNotDraw(false);BitmapFactory.Options o=new BitmapFactory.Options();o.inScaled=false;art=BitmapFactory.decodeResource(getResources(),R.drawable.launcher_art,o);if(art!=null)unit=art.getWidth()/768f;}
+ LoginHero(Context c){super(c);setOrientation(VERTICAL);setGravity(Gravity.BOTTOM);setWillNotDraw(false);BitmapFactory.Options o=new BitmapFactory.Options();o.inScaled=false;Bitmap image=null;try{image=BitmapFactory.decodeResource(getResources(),R.drawable.launcher_art,o);}catch(android.content.res.Resources.NotFoundException ignored){/* A entrada funciona mesmo sem a arte. */}art=image;if(art!=null)unit=art.getWidth()/768f;}
  @Override protected void onDraw(Canvas canvas){
   int w=getWidth(),h=getHeight();if(art==null||w==0||h==0)return;
   float d=getResources().getDisplayMetrics().density,title=getChildCount()>0?getChildAt(0).getTop():h,room=title-28*d;
