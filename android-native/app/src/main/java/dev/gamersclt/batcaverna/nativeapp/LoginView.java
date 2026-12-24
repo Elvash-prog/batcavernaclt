@@ -141,7 +141,7 @@ public final class LoginView extends FrameLayout {
         return field;
     }
     private EditText input(String caption,String hint,int input,int max){
-        EditText field=new EditText(getContext());field.setSingleLine(true);field.setInputType(input);field.setTextSize(16);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setMinHeight(dp(Math.max(56,ResponsivePolicy.controlHeight(getResources().getConfiguration().fontScale))));field.setPadding(dp(16),0,dp(16),0);field.setContentDescription(caption);field.setHint(hint);if(max>0)field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
+        EditText field=new EditText(getContext());field.setSingleLine(true);field.setInputType(input);field.setTypeface(Typeface.DEFAULT);field.setTextSize(16);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setMinHeight(dp(Math.max(56,ResponsivePolicy.controlHeight(getResources().getConfiguration().fontScale))));field.setPadding(dp(16),0,dp(16),0);field.setContentDescription(caption);field.setHint(hint);if(max>0)field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
         StateListDrawable background=new StateListDrawable();background.addState(new int[]{android.R.attr.state_focused},shape(FIELD,ACCENT));background.addState(new int[]{},shape(FIELD,LINE));field.setBackground(background);
         field.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         if(android.os.Build.VERSION.SDK_INT>=26&&!caption.equals("CÓDIGO"))field.setAutofillHints(caption.equals("USUÁRIO")?View.AUTOFILL_HINT_USERNAME:caption.equals("E-MAIL")?View.AUTOFILL_HINT_EMAIL_ADDRESS:caption.contains("SENHA")?View.AUTOFILL_HINT_PASSWORD:View.AUTOFILL_HINT_NAME);
