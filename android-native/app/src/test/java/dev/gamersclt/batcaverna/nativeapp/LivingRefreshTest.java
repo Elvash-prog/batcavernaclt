@@ -53,12 +53,23 @@ public class LivingRefreshTest {
   a.finish();
  }
 
- @Test public void loginSwitchesBetweenSignInAndRegistrationTabs(){
+ @Test public void loginOpensRegistrationAndReturnsToSignIn(){
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();LoginView login=new LoginView(a);a.setContentView(login);
-  assertTrue(login.getBackground() instanceof ThemeScene);assertNotNull(login.findViewWithTag("login-hero"));assertNotNull(login.findViewWithTag("login-panel"));
-  assertTrue(login.findViewWithTag("login-tab-signin").isSelected());assertNull(findDescription(login,"NOME DO PERFIL"));
-  login.findViewWithTag("login-tab-register").performClick();assertTrue(login.findViewWithTag("login-tab-register").isSelected());assertNotNull(findDescription(login,"NOME DO PERFIL"));assertNotNull(findDescription(login,"CONFIRMAR SENHA"));
-  assertTrue(login.back());assertTrue(login.findViewWithTag("login-tab-signin").isSelected());assertFalse(login.back());
+  assertTrue(login.findViewWithTag("login-hero") instanceof LoginHero);assertNull(findDescription(login,"NOME DO PERFIL"));assertNotNull(findDescription(login,"SENHA"));
+  login.findViewWithTag("login-create").performClick();assertNotNull(findDescription(login,"NOME DO PERFIL"));assertNotNull(findDescription(login,"CONFIRMAR SENHA"));
+  assertTrue(login.back());assertNotNull(login.findViewWithTag("login-create"));assertFalse(login.back());
+  View eye=findDescription(login,"Mostrar senha");assertTrue(eye.performClick());assertNull(((EditText)findDescription(login,"SENHA")).getTransformationMethod());assertNotNull(findDescription(login,"Ocultar senha"));
+  a.finish();
+ }
+
+ @Test public void confirmationCodeIsAStepOfTheLoginScreen(){
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();LoginView login=new LoginView(a);a.setContentView(login);
+  login.showCode("pessoa@example.com","pessoa","senha-de-teste",true,true);
+  assertEquals("pessoa@example.com",((TextView)login.findViewWithTag("login-code-email")).getText().toString());
+  EditText code=login.findViewWithTag("login-code");assertNotNull(code);assertFalse("espera um minuto para reenviar",login.findViewWithTag("login-code-resend").isEnabled());
+  code.setText("123");code.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);assertEquals("Digite o código completo.",((TextView)login.findViewWithTag("login-feedback")).getText().toString());
+  assertTrue(login.back());assertEquals("pessoa",((EditText)findDescription(login,"USUÁRIO")).getText().toString());assertNull(login.findViewWithTag("login-code"));
+  login.showCode("pessoa@example.com","pessoa","senha-de-teste",true,false);assertTrue(login.findViewWithTag("login-code-resend").isEnabled());
   a.finish();
  }
 

@@ -4611,5 +4611,20 @@
  "Conteúdo sexual explícito oculto": "Explicit sexual content hidden",
  "Conteúdo sexual explícito oculto ·": "Explicit sexual content hidden ·",
  "Conteúdo sexual explícito oculto · {}": "Explicit sexual content hidden · {}",
- "O servidor da Caverna atingiu o limite de uso do mês e está pausado. Seus dados estão guardados; tudo volta no início do próximo ciclo.": "The Caverna server reached this month's usage limit and is paused. Your data is safe; everything comes back at the start of the next cycle."
+ "O servidor da Caverna atingiu o limite de uso do mês e está pausado. Seus dados estão guardados; tudo volta no início do próximo ciclo.": "The Caverna server reached this month's usage limit and is paused. Your data is safe; everything comes back at the start of the next cycle.",
+ "Permanecer logado": "Stay signed in",
+ "Senha (mínimo 12 caracteres)": "Password (at least 12 characters)",
+ "Já tenho conta": "I already have an account",
+ "Confirme seu e-mail": "Confirm your email",
+ "Digite o código que enviamos para:": "Enter the code we sent to:",
+ "CÓDIGO": "CODE",
+ "Código": "Code",
+ "Confirmar e entrar": "Confirm and sign in",
+ "Não chegou? Olhe também a caixa de spam.": "Didn't get it? Check your spam folder too.",
+ "Reenviar código": "Resend code",
+ "Reenviar código em %d s": "Resend code in %d s",
+ "Código reenviado. Use o mais recente.": "Code sent again. Use the latest one.",
+ "Digite o código completo.": "Enter the full code.",
+ "Mostrar senha": "Show password",
+ "Ocultar senha": "Hide password"
 }

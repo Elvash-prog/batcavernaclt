@@ -71,16 +71,17 @@ public final class MainActivity extends Activity {
         });
         view.requestApplyInsets();
     }
-    public void openProfile(){if(home==null&&SessionPreferences.get(this).getBoolean("native_alerts",true))askNotificationPermission(false);login=null;AppShortcuts.publish(this,true);home=new HomeView(this);home.setForeground(foreground);display(home);FirstRunView.showIfNeeded(this);RulesGate.check(this);handleNotificationIntent();}
-    private void applyWindowTheme(){boolean light=NativeTheme.light(this);
+    public void openProfile(){if(home==null&&SessionPreferences.get(this).getBoolean("native_alerts",true))askNotificationPermission(false);login=null;AppShortcuts.publish(this,true);home=new HomeView(this);applyWindowTheme();home.setForeground(foreground);display(home);FirstRunView.showIfNeeded(this);RulesGate.check(this);handleNotificationIntent();}
+    private void applyWindowTheme(){// A entrada é sempre escura, qualquer que seja o tema da conta.
+        boolean entry=home==null,light=!entry&&NativeTheme.light(this);
         // Android 15+ desenha de ponta a ponta: as barras ficam transparentes sobre o fundo do tema e o conteúdo recebe os recuos.
-        if(Build.VERSION.SDK_INT<35){getWindow().setStatusBarColor(NativeTheme.backgroundStart(this));getWindow().setNavigationBarColor(NativeTheme.backgroundEnd(this));}
+        if(Build.VERSION.SDK_INT<35){getWindow().setStatusBarColor(entry?LoginHero.TOP:NativeTheme.backgroundStart(this));getWindow().setNavigationBarColor(entry?LoginHero.BASE:NativeTheme.backgroundEnd(this));}
         if(Build.VERSION.SDK_INT>=30){getWindow().getDecorView();android.view.WindowInsetsController c=getWindow().getInsetsController();if(c!=null){int mask=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;c.setSystemBarsAppearance(light?mask:0,mask);}return;}
         int flags=light?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;if(Build.VERSION.SDK_INT>=26&&light)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(flags);}
     public void applyTheme(){setTheme(NativeTheme.light(this)?R.style.AppThemeLight:R.style.AppTheme);applyWindowTheme();if(home!=null)openProfile();else showLogin();}
     @Override protected void onResume(){super.onResume();foreground=true;AppUpdater.automatic(this);UpdateWatch.schedule(this);AppUpdater.attach(this);updateHandler.removeCallbacks(updateTick);updateHandler.postDelayed(updateTick,60000);PushSetup.register(this);if(alerts!=null)alerts.foreground(true);if(home!=null)home.setForeground(true);}
     @Override protected void onPause(){foreground=false;updateHandler.removeCallbacks(updateTick);if(alerts!=null)alerts.foreground(false);if(home!=null)home.setForeground(false);super.onPause();}
-    public void showLogin(){home=null;login=new LoginView(this);display(login);}
+    public void showLogin(){home=null;applyWindowTheme();login=new LoginView(this);display(login);}
     private boolean signingOut;
     public void logout(){
         if(signingOut)return;
