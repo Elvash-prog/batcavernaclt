@@ -117,7 +117,6 @@ pub async fn community(input:Value,state:tauri::State<'_,AppState>)->Result<Valu
    )?;
    if let Some(a)=detail.as_array_mut(){if a.is_empty(){a.push(json!({}));}if let (Some(obj),Some(p))=(a[0].as_object_mut(),personalization.as_object()){obj.extend(p.clone());}}
 
-   if input["light"].as_bool()==Some(true){return Ok(json!({"detail":detail}));}
    let (items,ranking)=tokio::try_join!(
      async {
        let mut items=Vec::new();

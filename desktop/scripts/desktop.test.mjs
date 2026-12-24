@@ -713,3 +713,10 @@ test('1.1.11: horas de jogo ficam no PC e o total vai ao fechar o jogo',async()=
  clock=3610000;await tracker.update(null);assert.equal(calls.at(-1).close,true);assert.equal(calls.at(-1).seconds,3610);
  assert.match(s,/defer:!close/);assert.match(read('src-tauri/src/progress_outbox.rs'),/input\["defer"\]!=true/);
 });
+
+test('1.1.12: lista de amigos usa uma consulta e não abre o perfil de ninguém',()=>{
+ const s=read('src/redesign.js'),a=s.indexOf('async function refreshFriends'),body=s.slice(a,s.indexOf('\n',a));
+ assert.doesNotMatch(body,/profile_bundle|Promise\.all/);assert.match(body,/api\.friends\(\)/);
+ const rust=read('src-tauri/src/main.rs'),f=rust.slice(rust.indexOf('async fn friends('));assert.match(f.slice(0,f.indexOf('\n}\n')),/"clt_friends_list"/);
+ assert.match(s,/noticePollAt\|\|0\)>=\(awake\?\(live\?600000:15000\)/);
+});

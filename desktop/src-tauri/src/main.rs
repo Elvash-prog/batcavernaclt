@@ -769,11 +769,9 @@ fn open_external(url: String) -> Result<(), String> {
 
 #[tauri::command]
 async fn friends(state: tauri::State<'_, AppState>) -> Result<Value, String> {
-    let session = current(&state).await?; let user = &session.user.id; let token = &session.access_token;
-    let rows = get(&state.client, &format!("/rest/v1/amigos?select=amigo_id&user_id=eq.{user}&order=amigo_id.asc&limit=200"), token).await?;
-    let ids: Vec<&str> = rows.as_array().into_iter().flatten().filter_map(|r| r.get("amigo_id").and_then(Value::as_str)).collect();
-    if ids.is_empty() { return Ok(json!([])); }
-    get(&state.client, &format!("/rest/v1/perfis_publicos_clt?select=id,nome,slug,avatar_url&id=in.({})&order=nome.asc", ids.join(",")), token).await
+    // Uma consulta para todos os amigos, só com o que a lista mostra.
+    let session = current(&state).await?;
+    rpc(&state.client, "clt_friends_list", json!({}), &session.access_token).await
 }
 
 #[tauri::command]
