@@ -4,6 +4,7 @@ import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import AppShell from './AppShell';
 import './image-shrink.js';
+import './activity-state.js';
 import './appearance.js';
 import './card-layout.js';
 import './screen-cache.js';

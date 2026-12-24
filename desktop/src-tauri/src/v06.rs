@@ -194,7 +194,16 @@ pub async fn realtime_start(input:Value,app:tauri::AppHandle,state:tauri::State<
 }
 #[tauri::command]
 pub fn realtime_presence(input:Value)->Result<(),String>{*PRESENCE.lock().map_err(|_|"Presença indisponível.")?=input;Ok(())}
+// Qual geração do tempo real está conectada (0 = nenhuma) e se houve reconexão desde a última consulta.
+static LIVE:AtomicU64=AtomicU64::new(0);
+static RECONNECTED:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
+pub fn realtime_live()->bool{let live=LIVE.load(Ordering::SeqCst);live!=0&&live==GENERATION.load(Ordering::SeqCst)}
+pub fn take_reconnected()->bool{RECONNECTED.swap(false,Ordering::SeqCst)}
+fn mark_live(generation:u64,on:bool){if on{LIVE.store(generation,Ordering::SeqCst);RECONNECTED.store(true,Ordering::SeqCst);}else{let _=LIVE.compare_exchange(generation,0,Ordering::SeqCst,Ordering::SeqCst);}}
+struct LiveGuard(u64);
+impl Drop for LiveGuard{fn drop(&mut self){mark_live(self.0,false);}}
 async fn realtime_loop(app:tauri::AppHandle,owner:String,generation:u64){
+ let _live=LiveGuard(generation);
  let url=format!("wss://luoqlhgfmixvfqbfcdoc.supabase.co/realtime/v1/websocket?apikey={SUPABASE_KEY}&vsn=1.0.0");
  let mut failures=0u32;
  while GENERATION.load(Ordering::SeqCst)==generation {
@@ -262,7 +271,7 @@ async fn realtime_loop(app:tauri::AppHandle,owner:String,generation:u64){
           if event=="presence_state" {presence_joined=true;}
           let _=app.emit("desktop-presence",json!({"userId":owner,"event":event,"data":v["payload"]}));
          }
-         if event=="system"&&v["topic"]==topic{let _=app.emit("desktop-connection",json!({"userId":owner,"status":if v["payload"]["status"]=="ok"{"connected"}else{"polling"}}));}
+         if event=="system"&&v["topic"]==topic{mark_live(generation,v["payload"]["status"]=="ok");let _=app.emit("desktop-connection",json!({"userId":owner,"status":if v["payload"]["status"]=="ok"{"connected"}else{"polling"}}));}
          if matches!(event,"phx_error"|"phx_close"){break;}
         }
        },
@@ -274,6 +283,7 @@ async fn realtime_loop(app:tauri::AppHandle,owner:String,generation:u64){
    }
    let _=ws.close(None).await;
   }
+  mark_live(generation,false);
   if GENERATION.load(Ordering::SeqCst)!=generation {return;}
   let _=app.emit("desktop-presence",json!({"userId":owner,"ready":false}));
   let _=app.emit("desktop-connection",json!({"userId":owner,"status":"polling"}));

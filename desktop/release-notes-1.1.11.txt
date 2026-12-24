@@ -1,0 +1,1 @@
+O app do PC quase não usa a internet quando está na bandeja, minimizado ou atrás de um jogo. As horas de jogo continuam sendo contadas no PC e são enviadas a cada 10 minutos e ao fechar o jogo. Mensagens e notificações continuam chegando na hora.

@@ -1,7 +1,9 @@
 //! Account-scoped durable progress. Two fsynced generations retain a valid copy
 //! if Windows terminates while replacing the other slot. Never stores tokens.
 use super::*;
-use std::{collections::BTreeMap,io::Write,path::{Path,PathBuf}};
+use std::{collections::{BTreeMap,HashSet},io::Write,path::{Path,PathBuf}};
+// Conquistas já confirmadas pelo servidor nesta execução: sem mudança, não são reenviadas a cada minuto.
+static CONFIRMED:std::sync::LazyLock<Mutex<HashSet<String>>>=std::sync::LazyLock::new(Default::default);
 static GATE:tokio::sync::Mutex<()>=tokio::sync::Mutex::const_new(());
 #[derive(Default,Serialize,Deserialize)]
 struct Outbox{generation:u64,#[serde(default)]plays:BTreeMap<String,Value>,#[serde(default)]achievements:BTreeMap<String,Value>,#[serde(default)]synced:BTreeMap<String,Value>}
@@ -26,8 +28,12 @@ async fn send(state:&AppState,who:&str,op:&str,input:Value)->Result<Value,String
  let session=current(state).await?;if session.user.id!=who{return Err("Conta alterada; o progresso permanece salvo na conta anterior.".into())}
  value(state.client.post(format!("{SUPABASE_URL}/rest/v1/rpc/{op}")).timeout(Duration::from_secs(8)).header("apikey",SUPABASE_KEY).bearer_auth(&session.access_token).json(&input).send().await.map_err(|_|"Aguardando conexão para sincronizar.".to_string())?).await
 }
-async fn flush(state:&AppState,who:&str,root:&Path,data:&mut Outbox)->Result<(),String>{
- for (key,play) in data.plays.clone().into_iter().take(20){
+fn same_achievements(old:&Value,new:&Value)->bool{
+ let size=|v:&Value|v["lista"].as_array().map(Vec::len);
+ old["pending"]==false&&size(old).is_some()&&size(old)==size(new)&&old["unlocked"].as_f64()==new["unlocked"].as_f64()&&old["total"].as_f64()==new["total"].as_f64()
+}
+async fn flush(state:&AppState,who:&str,root:&Path,data:&mut Outbox,plays:bool)->Result<(),String>{
+ for (key,play) in data.plays.clone().into_iter().take(if plays{20}else{0}){
   let hours=send(state,who,"clt_record_offline_play",json!({"p_item":play["item_id"],"p_session":key,"p_seconds":play["seconds"]})).await?;
   data.synced.insert(play["item_id"].to_string(),json!({"hours":hours,"at":crate::clock::utc_rfc3339()}));
   data.plays.remove(&key);save(root,data)?;
@@ -48,7 +54,8 @@ pub async fn progress_sync(input:Value,app:AppHandle,state:tauri::State<'_,AppSt
   let seconds=seconds.max(data.plays.get(key).and_then(|v|v["seconds"].as_u64()).unwrap_or(0));
   data.plays.insert(key.into(),json!({"item_id":id,"seconds":seconds}));save(&root,&mut data)?;
  }
- let error=if input["op"]!="status"{flush(&state,&who,&root,&mut data).await.err()}else{None};
+ // `defer`: o tempo fica salvo no disco e segue no próximo envio.
+ let error=if input["op"]!="status"&&input["defer"]!=true{flush(&state,&who,&root,&mut data,true).await.err()}else{None};
  let pending:Vec<Value>=data.plays.values().cloned().collect();
  // Status heartbeats carry summaries, not every cached achievement icon/description.
  let summaries:BTreeMap<String,Value>=data.achievements.iter().map(|(id,v)|(id.clone(),json!({"pending":v["pending"],"observed_at":v["observed_at"],"unlocked":v["unlocked"],"total":v["total"]}))).collect();
@@ -65,9 +72,11 @@ pub async fn steam_local_achievements(appid:u32,steam_id:Option<String>,owner_id
  if let Some(local)=local{
   let previous=data.achievements.get(&key).map(|v|json!({"achievements":v["lista"],"unlocked":v["unlocked"],"total":v["total"]}));
   let mut merged=steam_local::merge_snapshot(previous.as_ref(),&local,appid);merged["pending"]=json!(true);merged["persisted"]=json!(false);
-  data.achievements.insert(key.clone(),merged);save(&root,&mut data)?;
+  let known=CONFIRMED.lock().is_ok_and(|c|c.contains(&format!("{who}:{key}")));
+  if !known||!data.achievements.get(&key).is_some_and(|old|same_achievements(old,&merged)){data.achievements.insert(key.clone(),merged);save(&root,&mut data)?;}
  }
- let sync_error=flush(&state,&who,&root,&mut data).await.err();
+ let sync_error=flush(&state,&who,&root,&mut data,false).await.err();
+ if data.achievements.get(&key).is_some_and(|v|v["pending"]==false){if let Ok(mut c)=CONFIRMED.lock(){c.insert(format!("{who}:{key}"));}}
  if !data.achievements.contains_key(&key){
   if let Ok(session)=current(&state).await{if session.user.id==who{
    if let Ok(rows)=get(&state.client,&format!("/rest/v1/steam_local_progress?select=steam_appid,unlocked,total,achievements,observed_at&user_id=eq.{who}&steam_appid=eq.{appid}&limit=1"),&session.access_token).await{
@@ -79,6 +88,12 @@ pub async fn steam_local_achievements(appid:u32,steam_id:Option<String>,owner_id
  result["sync_error"]=json!(sync_error);Ok(result)
 }
 #[cfg(test)]mod tests{use super::*;
+ #[test]fn unchanged_achievements_are_not_sent_again(){
+  let old=json!({"lista":[{"id":"A"}],"unlocked":1,"total":10,"pending":false});
+  assert!(same_achievements(&old,&json!({"lista":[{"id":"A"}],"unlocked":1,"total":10,"pending":true})));
+  assert!(!same_achievements(&old,&json!({"lista":[{"id":"A"},{"id":"B"}],"unlocked":2,"total":10,"pending":true})));
+  let mut waiting=old.clone();waiting["pending"]=json!(true);assert!(!same_achievements(&waiting,&old));
+ }
  #[test]fn durable_restart_and_torn_write_keep_unacknowledged_progress(){
   let root=std::env::temp_dir().join(format!("bc-outbox-{}-{}",std::process::id(),now()));let mut data=Outbox::default();
   data.plays.insert("session".into(),json!({"item_id":1,"seconds":3600}));save(&root,&mut data).unwrap();

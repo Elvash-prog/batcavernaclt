@@ -226,7 +226,7 @@ function learnPcExecutable(mappings,row,detected){
 // Cumulative sessions remain idempotent when a heartbeat is retried.
 function createPcPlayTracker({send,now,uuid,onProgress}){
  let active=null;const pending=[];
- const flush=async session=>{const hours=await send({op:'record_pc_play',item_id:Number(session.id),session:session.key,seconds:session.seconds});if(hours!=null&&Number.isFinite(Number(hours))&&Number(hours)!==session.lastHours){session.lastHours=Number(hours);onProgress(session.id,Number(hours));}};
+ const flush=async session=>{const hours=await send({op:'record_pc_play',item_id:Number(session.id),session:session.key,seconds:session.seconds,close:session!==active});if(hours!=null&&Number.isFinite(Number(hours))&&Number(hours)!==session.lastHours){session.lastHours=Number(hours);onProgress(session.id,Number(hours));}};
  return {reset(){active=null;pending.length=0},async update(row){
   if(active&&String(active.id)!==String(row?.id)){active.seconds=Math.max(active.seconds,Math.floor((now()-active.start)/1000));pending.push(active);active=null;}
   if(row&&!active)active={id:row.id,key:uuid(),start:now(),seconds:0};
@@ -234,25 +234,29 @@ function createPcPlayTracker({send,now,uuid,onProgress}){
   if(active){active.seconds=Math.max(0,Math.floor((now()-active.start)/1000));await flush(active);}
  }};
 }
-(()=>{let owner='',rows=[],loaded=0,busy=false,nextSteam=0,nextLocal=0,cursor=0,lastError=0;
- const tracker=createPcPlayTracker({send:input=>{if(owner!==state.userId)throw Error('Conta alterada');return call('progress_sync',{input:{...input,op:'record',owner}}).then(result=>{if(owner!==state.userId)return;window.dispatchEvent(new CustomEvent('batcaverna:sync-state',{detail:result}));return result.synced?.[String(input.item_id)]?.hours})},now:()=>performance.now(),uuid:()=>crypto.randomUUID(),onProgress:()=>{if(owner!==state.userId)return;loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}});
+(()=>{let owner='',rows=[],loaded=0,busy=false,nextSteam=0,nextLocal=0,cursor=0,lastError=0,nextSync=0;const localUnlocked=new Map();
+ // O tempo é contado neste PC e gravado em disco a cada verificação; o servidor recebe o total a cada
+ // 10 minutos, ao fechar o jogo ou quando a pessoa volta para a janela.
+ const synced=result=>{nextSync=result?.error?Math.min(nextSync,Date.now()+120000):Date.now()+600000;return result};
+ window.addEventListener('batcaverna:awake',()=>{nextSync=0;tick()});
+ const tracker=createPcPlayTracker({send:input=>{if(owner!==state.userId)throw Error('Conta alterada');const {close,...play}=input;return call('progress_sync',{input:{...play,op:'record',defer:!close,owner}}).then(result=>{if(owner!==state.userId)return;if(close)synced(result);window.dispatchEvent(new CustomEvent('batcaverna:sync-state',{detail:result}));return result.synced?.[String(input.item_id)]?.hours})},now:()=>performance.now(),uuid:()=>crypto.randomUUID(),onProgress:()=>{if(owner!==state.userId)return;loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}});
  const tick=async event=>{const manual=event?.detail?.manual===true;if(busy||!state.userId||$('#appShell').hidden){if(manual)toast('A verificação já está em andamento.');return}busy=true;const user=state.userId;let foundName='';
  try{
-  if(owner!==user){owner=user;rows=[];loaded=nextSteam=cursor=0;tracker.reset()}
-  await call('progress_sync',{input:{op:'flush',owner:user}}).then(result=>{if(user===state.userId)window.dispatchEvent(new CustomEvent('batcaverna:sync-state',{detail:result}))});
-  if(manual||Date.now()-loaded>300000){try{rows=await api.library('jogos');loaded=Date.now()}catch{loaded=Date.now();if(!rows.length)return}}if(user!==state.userId)return;
+  if(owner!==user){owner=user;rows=[];loaded=nextSteam=nextLocal=nextSync=cursor=0;localUnlocked.clear();tracker.reset()}
+  if(manual||Date.now()>=nextSync)await call('progress_sync',{input:{op:'flush',owner:user}}).then(result=>{if(user!==state.userId)return;nextSync=Date.now()+600000;synced(result);window.dispatchEvent(new CustomEvent('batcaverna:sync-state',{detail:result}))});
+  if(manual||Date.now()-loaded>(window.BatActivity.awake()?300000:1800000)){try{rows=await api.library('jogos');loaded=Date.now()}catch{loaded=Date.now();if(!rows.length)return}}if(user!==state.userId)return;
   const prefs=await pcGamePreferences.load(user);if(user!==state.userId)return;
   let mappings=Array.isArray(prefs.mappings)?prefs.mappings:[];
   let row=null;if(prefs.trackTime!==false){const detected=await call('detect_pc_game',{input:{names:rows.map(r=>r.nome),mappings}});if(user!==state.userId)return;row=rows.find(r=>r.nome===detected?.name)||null;foundName=row?.nome||'';showPcDetection(user,row?'Jogo detectado: '+row.nome+'.':'Nenhum jogo reconhecido.');
    const learned=learnPcExecutable(mappings,row,detected);if(learned!==mappings){mappings=learned;const stored=await pcGamePreferences.update(user,current=>({mappings:learnPcExecutable(current.mappings,row,detected)}));if(user!==state.userId)return;toast(stored?`Executável reconhecido: ${row.nome} → ${detected.process}.exe`:`Jogo detectado: ${row.nome}. ${pcGamePreferences.error(user)}`);window.dispatchEvent(new CustomEvent('batcaverna:pc-mapping-learned',{detail:{user,name:row.nome,process:detected.process}}));if(state.current==='settings'&&state.settingsTab==='app')renderSettings().catch(()=>{});}else if(manual){toast(row?`Jogo detectado: ${row.nome}.`:'Nenhum jogo foi reconhecido. Use “Associar executável” para escolher o processo aberto.');}
   }
   if(row)rememberHomeGame(row);await tracker.update(row);if(user!==state.userId)return;widgetNow(user,row);
-  if(row?.steam_appid&&Date.now()>=nextLocal){nextLocal=Date.now()+60000;try{const local=await api.localSteamAchievements(row.steam_appid);if(local?.found){loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}}catch{nextLocal=Date.now()+120000}}
+  if(row?.steam_appid&&Date.now()>=nextLocal){nextLocal=Date.now()+60000;try{const local=await api.localSteamAchievements(row.steam_appid);if(!local?.found)nextLocal=Date.now()+600000;else if(localUnlocked.get(row.steam_appid)!==local.unlocked){localUnlocked.set(row.steam_appid,local.unlocked);loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}}catch{nextLocal=Date.now()+120000}}
   // Do not import the Steam total while the same game has a local active session.
   const linked=[...new Set(rows.filter(r=>String(r.id)!==String(row?.id)).map(r=>Number(r.steam_appid)).filter(id=>id>0))];
   // Horas da Steam: um lote de 5 jogos por minuto só com a janela aberta; depois de passar por toda a
   // biblioteca, espera 3 h. Antes rodava sem parar (inclusive na bandeja) e estourava o limite diário da conta.
-  if(linked.length&&state.profile?.steam_id&&!document.hidden&&Date.now()>=nextSteam){if(cursor>=linked.length)cursor=0;const batch=linked.slice(cursor,cursor+5);cursor=cursor+5>=linked.length?0:cursor+5;nextSteam=Date.now()+(cursor===0?3*3600000:60000);try{const result=await api.bright({op:'steamSync',appids:batch});if(result.updated){loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}}catch(error){nextSteam=Date.now()+(/Muitas tentativas|Limite/i.test(String(error?.message||error))?3600000:120000)}}
+  if(linked.length&&state.profile?.steam_id&&window.BatActivity.awake()&&Date.now()>=nextSteam){if(cursor>=linked.length)cursor=0;const batch=linked.slice(cursor,cursor+5);cursor=cursor+5>=linked.length?0:cursor+5;nextSteam=Date.now()+(cursor===0?3*3600000:60000);try{const result=await api.bright({op:'steamSync',appids:batch});if(result.updated){loaded=0;window.dispatchEvent(new Event('batcaverna:progress-updated'))}}catch(error){nextSteam=Date.now()+(/Muitas tentativas|Limite/i.test(String(error?.message||error))?3600000:120000)}}
  }catch(error){showPcDetection(user,foundName?'Jogo detectado: '+foundName+'. Não foi possível confirmar o registro de tempo agora.':'Não foi possível concluir a verificação. Tente novamente.');if(manual)toast(failure(error));else if(user===state.userId&&Date.now()-lastError>300000){lastError=Date.now();toast('Não foi possível registrar o tempo de jogo. Nova tentativa automática em 30 segundos.');}}
  finally{busy=false}};setTimeout(tick,10000);setInterval(tick,30000);
  window.addEventListener('batcaverna:pc-detect-now',tick);
