@@ -96,7 +96,7 @@ final class SocialWidgets {
  static JSONObject cached(Context c){SharedPreferences p=c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);String user=SessionPreferences.get(c).getString("user_id","");
   if(user.isEmpty()||!user.equals(p.getString("user","")))return null;try{return new JSONObject(p.getString("data","{}"));}catch(Exception e){return null;}}
  private static final Class<?>[] PROVIDERS={NowPlayingWidget.class,ClubWidget.class,FriendsWidget.class};
- private static boolean any(Context c){for(Class<?> k:PROVIDERS)if(ids(c,k).length>0)return true;return false;}
+ static boolean any(Context c){for(Class<?> k:PROVIDERS)if(ids(c,k).length>0)return true;return false;}
  static int[] ids(Context c,Class<?> k){try{return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c,k));}catch(RuntimeException e){return new int[0];}}
  /** Atualiza os widgets na tela inicial (se houver) com dados novos. */
  static void refresh(Context c){Context app=c.getApplicationContext();if(any(app)){WidgetSync.schedule(app);fetch(app,null);}}

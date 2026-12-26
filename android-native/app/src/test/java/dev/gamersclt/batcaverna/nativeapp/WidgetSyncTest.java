@@ -20,6 +20,10 @@ public class WidgetSyncTest {
   assertFalse(WidgetSync.anyWidget(c));
   WidgetSync.schedule(c);
   for(JobInfo j:js.getAllPendingJobs())assertNotEquals(WidgetSync.JOB_ID,j.getId());
-  assertEquals(15*60*1000L,WidgetSync.PERIOD);
+  assertEquals(30*60*1000L,WidgetSync.PERIOD);
+ }
+ @Test public void openAppPollsSlowlyWhileRealtimeIsConnected(){
+  assertEquals(600000,NativeAlerts.interval(true));assertEquals(20000,NativeAlerts.interval(false));
+  assertEquals(600000,HomeView.noticeDelay(true,false,false));assertEquals(120000,HomeView.noticeDelay(true,true,false));assertEquals(120000,HomeView.noticeDelay(true,false,true));assertEquals(20000,HomeView.noticeDelay(false,true,true));
  }
 }

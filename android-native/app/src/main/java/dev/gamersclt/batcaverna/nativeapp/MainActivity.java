@@ -72,6 +72,8 @@ public final class MainActivity extends Activity {
         view.requestApplyInsets();
     }
     public void openProfile(){if(home==null&&SessionPreferences.get(this).getBoolean("native_alerts",true))askNotificationPermission(false);login=null;AppShortcuts.publish(this,true);home=new HomeView(this);applyWindowTheme();home.setForeground(foreground);display(home);FirstRunView.showIfNeeded(this);RulesGate.check(this);handleNotificationIntent();}
+    void alertsLive(boolean ready){if(alerts!=null)alerts.realtime(ready);}
+    void alertsChanged(){if(alerts!=null)alerts.changed();}
     private void applyWindowTheme(){// A entrada é sempre escura, qualquer que seja o tema da conta.
         boolean entry=home==null,light=!entry&&NativeTheme.light(this);
         // Android 15+ desenha de ponta a ponta: as barras ficam transparentes sobre o fundo do tema e o conteúdo recebe os recuos.
