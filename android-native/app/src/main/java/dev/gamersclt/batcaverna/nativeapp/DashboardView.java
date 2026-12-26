@@ -10,7 +10,7 @@ final class DashboardView extends ScrollView {
  private final Runnable gamesTab,mediaTab,steamTab,retroTab;
  private final NativePresence presence;private final LinearLayout online;private JSONArray friends=new JSONArray();private TextView journey,friendsCount;private ProgressBar xpBar;private JSONObject peers=new JSONObject();private boolean active,socialBusy,presenceConnected;private final android.os.Handler timer=new android.os.Handler();
  private final NativePresence.Listener listener=(value,connected)->{peers=value;presenceConnected=connected;renderOnline(connected);};
- private final Runnable tick=new Runnable(){public void run(){if(!active)return;loadSocial();timer.postDelayed(this,45000);}};
+ private final Runnable tick=new Runnable(){public void run(){if(!active)return;loadSocial();timer.postDelayed(this,300000);}};
  void setForeground(boolean value){if(active==value)return;active=value;timer.removeCallbacks(tick);if(value){presence.listen(listener);tick.run();}else presence.remove(listener);}
  @Override protected void onDetachedFromWindow(){setForeground(false);super.onDetachedFromWindow();}
  private void loadSocial(){if(socialBusy)return;socialBusy=true;new AccountRepository(getContext()).socialHome((rows,error)->{socialBusy=false;if(!active)return;if(error!=null){online.removeAllViews();online.addView(text(error,13,ThemeTone.of(getContext(),0xffb7a6ff)));return;}JSONObject data=rows.optJSONObject(0);friends=data.optJSONArray("friends");if(friends==null)friends=new JSONArray();renderOnline(presenceConnected);});}

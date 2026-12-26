@@ -24,6 +24,9 @@ public final class MobileAppearanceTest {
    if(android.os.Build.VERSION.SDK_INT>=31){android.content.res.TypedArray splash=activity.obtainStyledAttributes(new int[]{android.R.attr.windowSplashScreenIconBackgroundColor,android.R.attr.windowSplashScreenAnimatedIcon});assertEquals(0,android.graphics.Color.alpha(splash.getColor(0,android.graphics.Color.WHITE)));assertNotNull(splash.getDrawable(1));splash.recycle();}
    android.graphics.Bitmap logo=android.graphics.BitmapFactory.decodeResource(activity.getResources(),R.drawable.app_icon);assertNotNull(logo);assertNotEquals(android.graphics.Color.WHITE,logo.getPixel(0,0));assertNotEquals(android.graphics.Color.WHITE,logo.getPixel(logo.getWidth()-1,logo.getHeight()-1));android.graphics.Bitmap displayedLogo=android.graphics.BitmapFactory.decodeResource(activity.getResources(),R.drawable.app_logo);assertNotNull(displayedLogo);assertTrue(logo.sameAs(displayedLogo));displayedLogo.recycle();logo.recycle();
    capture(activity,"login-android");
+   LoginView entry=(LoginView)((android.view.ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);
+   getInstrumentation().runOnMainSync(()->entry.findViewWithTag("login-create").performClick());getInstrumentation().waitForIdleSync();capture(activity,"login-cadastro-android");
+   getInstrumentation().runOnMainSync(()->entry.showCode("jogador@example.com","jogador","senha-de-exemplo",true,true));getInstrumentation().waitForIdleSync();android.os.SystemClock.sleep(500);capture(activity,"login-codigo-android");
    final Button[] primary=new Button[1];
    getInstrumentation().runOnMainSync(()->{
     LinearLayout body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(24,48,24,24);body.setBackgroundColor(NativeTheme.backgroundEnd(activity));

@@ -13,8 +13,8 @@ android { namespace 'dev.gamersclt.batcaverna.nativeapp'; compileSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         minSdk 24
         targetSdk 36
-        versionCode 196
-        versionName '1.1.11'
+        versionCode 197
+        versionName '1.1.12'
         buildConfigField 'String', 'SUPABASE_URL', '"https://luoqlhgfmixvfqbfcdoc.supabase.co"'
         buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', groovy.json.JsonOutput.toJson(publicSupabaseKey)
         buildConfigField 'boolean', 'PLAY_STORE', 'false'
@@ -51,9 +51,6 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
 // This keeps large binary uploads out of connector requests and verifies the exact bytes.
 tasks.register('restoreLogo') {
     doLast {
-        def wallpaper = file('src/main/res/drawable-nodpi/login_background.jpg')
-        wallpaper.parentFile.mkdirs()
-        wallpaper.bytes = rootProject.file('../desktop/src/login-cave.jpg').bytes
         def target = file('src/main/res/drawable-nodpi/app_logo.png')
         target.parentFile.mkdirs()
         target.bytes = rootProject.file('../desktop/src/icon.png').bytes

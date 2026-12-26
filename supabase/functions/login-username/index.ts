@@ -43,7 +43,13 @@ Deno.serve(async request => {
       headers:{apikey:SB_ANON,'content-type':'application/json'},
       body:JSON.stringify({email,password})
     });
-    if (!auth.ok) return reply({message:'Usuário ou senha inválidos.'},401);
+    if (!auth.ok) {
+      // O Auth só responde "não confirmado" depois de conferir a senha: quem recebe o e-mail é o dono da conta.
+      const failure = await auth.json().catch(()=>null);
+      if (failure?.error_code === 'email_not_confirmed' || failure?.code === 'email_not_confirmed')
+        return reply({code:'email_not_confirmed',message:'Confirme seu e-mail antes de entrar.',email},403);
+      return reply({message:'Usuário ou senha inválidos.'},401);
+    }
     const session = await auth.json();
     return reply(session);
   } catch { return reply({message:'Não foi possível concluir o login.'},503); }

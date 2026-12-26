@@ -1,0 +1,6 @@
+Nova tela de entrada e app mais leve
+
+- Entrada e criação de perfil com visual novo.
+- Quando a conta precisar de confirmação por e-mail, o campo do código aparece na mesma tela e você entra logo em seguida.
+- Bem menos consultas ao servidor com o app aberto. Mensagens e notificações continuam chegando na hora.
+- Os widgets se atualizam a cada 30 minutos em segundo plano e buscam só o que está na sua tela inicial.
