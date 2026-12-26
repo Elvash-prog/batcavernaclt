@@ -27,5 +27,12 @@ jobs:
           def content(v):return 'mailer_templates_'+v+'_content'
           show=['mailer_subjects_'+v for v in names.values()]+[content(v) for v in names.values()]+['mailer_autoconfirm','mailer_otp_exp','mailer_otp_length','smtp_max_frequency','rate_limit_email_sent']
           before=call('GET')
-          for k in show:print('ANTES',k,'=',before.get(k))
+          change={content('confirmation'):open('supabase/email-templates/confirmation.html').read()}
+          call('PATCH',change)
+          after=call('GET')
+          assert all(after.get(k)==v for k,v in change.items())
+          diff=[k for k in after if after.get(k)!=before.get(k)]
+          print('ALTERADOS',diff)
           PY
+      - name: Login por usuário
+        run: supabase functions deploy login-username --project-ref luoqlhgfmixvfqbfcdoc --no-verify-jwt --use-api --yes

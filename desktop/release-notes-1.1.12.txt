@@ -1,0 +1,4 @@
+Lista de amigos mais leve
+
+- A lista de amigos agora é carregada de uma vez só, com bem menos consultas ao servidor. O perfil completo só é buscado quando você abre a pessoa.
+- As notificações continuam chegando na hora. A verificação de reserva ficou mais espaçada.
